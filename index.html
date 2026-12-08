@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CueClub – Snooker club manager</title>
+<meta name="claude:search" content="A snooker club management app prototype. Staff see every table on a live floor view, start hourly or per-frame sessions, pause, transfer tables, and bill with cash, card, online or credit. Includes regular player profiles with balances, a daily summary and editable rates. Similar to a POS for snooker and pool halls.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--line:#d6dce2;--text:#14181c;--mute:#5d6872;--chalk:#2b6fd6;--chalk-t:#fff;--free:#1f9a5e;--busy:#d2342f;--pause:#c99700;--off:#7a838c;--shadow:0 1px 0 rgba(0,0,0,.04);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161a;--panel:#1b2127;--line:#2c353d;--text:#e9eef2;--mute:#92a0ab;--chalk:#6fb1ff;--chalk-t:#0b1a2b;--free:#3cc882;--busy:#ef5a54;--pause:#e8bd2e;--off:#7a838c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161a;--panel:#1b2127;--line:#2c353d;--text:#e9eef2;--mute:#92a0ab;--chalk:#6fb1ff;--chalk-t:#0b1a2b;--free:#3cc882;--busy:#ef5a54;--pause:#e8bd2e;--off:#7a838c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.brand{font:700 24px 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;border-radius:8px;color:var(--mute);font-weight:500}
+nav button.on{background:var(--chalk);color:var(--chalk-t)}
+.sp{flex:1}
+.clock{font:600 18px 'Barlow Condensed',sans-serif;color:var(--mute)}
+main{padding:20px;max-width:1100px;margin:0 auto}
+h2{font:700 28px 'Barlow Condensed',sans-serif;margin:0 0 14px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);margin-bottom:16px;font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{text-align:left;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--off);border-radius:10px;padding:14px 16px;min-height:150px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.card.free{border-left-color:var(--free)}.card.busy{border-left-color:var(--busy)}.card.paused{border-left-color:var(--pause)}.card.off{opacity:.6}
+.card .top{display:flex;justify-content:space-between;align-items:baseline}
+.card b{font:700 22px 'Barlow Condensed',sans-serif}
+.card small{color:var(--mute)}
+.time{font:600 40px/1.1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;margin-top:6px}
+.meta{color:var(--mute);font-size:14px}
+.amt{font-weight:600;margin-top:auto}
+.state{font-size:13px;font-weight:600}
+.free .state{color:var(--free)}.busy .state{color:var(--busy)}.paused .state{color:var(--pause)}.off .state{color:var(--off)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 16px;font-weight:600}
+.btn.pri{background:var(--chalk);color:var(--chalk-t);border-color:var(--chalk)}
+.btn.bad{color:var(--busy)}
+.btn.wide{width:100%}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:12px;font-weight:600}
+.seg button.on{border-color:var(--chalk);box-shadow:inset 0 0 0 1px var(--chalk);color:var(--chalk)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat span{color:var(--mute);font-size:14px}.stat div{font:700 32px 'Barlow Condensed',sans-serif}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+.modal h3{font:700 26px 'Barlow Condensed',sans-serif;margin:0 0 4px}
+.big{font:700 52px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;margin:8px 0}
+.mt{margin-top:14px}.mute{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:30}
+.tip{font-size:13px;color:var(--mute);margin-top:8px}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--text);font-size:16px}.chk input{width:18px;height:18px;padding:0}
+@media(prefers-reduced-motion:no-preference){.ov{animation:f .15s}@keyframes f{from{opacity:0}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">CueClub</div>
+  <nav id="nav"></nav>
+  <div class="sp"></div>
+  <div class="clock" id="sync" style="font-size:14px;margin-right:12px"></div>
+  <div class="clock" id="clock"></div>
+</header>
+<main id="main"></main>
+<div id="modal"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'Rs '+Math.round(n).toLocaleString('en-PK');
+const hms=ms=>{const s=Math.floor(ms/1000);return[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+const uid=()=>crypto.randomUUID();
+/* ---------- cloud (Supabase) ---------- */
+const SB_URL='https://varwmhdaaukstowosyni.supabase.co',SB_KEY='sb_publishable_u-dKCoSbE1XafY8iPs6Eqw_HwLw_Syw';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+let S=null,tab='floor',openId=null,CLUB=null,EMAIL='',snap={},recent={},saveT=null,syncing=false,again=false,lastErr='',chan=null;
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x);
+const toPlayer=r=>({id:r.id,name:r.name,phone:r.phone||'',visits:r.visits,spent:+r.spent,bal:+r.balance,created:new Date(r.created_at).getTime()});
+const fromPlayer=p=>({id:p.id,club_id:CLUB.id,name:p.name,phone:p.phone||null,visits:p.visits,spent:p.spent,balance:p.bal});
+const toTable=r=>({id:r.sort_order,dbid:r.id,name:r.name,type:r.type,status:r.status,s:r.session});
+const fromTable=t=>({id:t.dbid,club_id:CLUB.id,name:t.name,type:t.type,status:t.status,session:t.s||null,sort_order:t.id});
+function setSync(k){const e=$('#sync');if(!e)return;
+  e.textContent=k==='ok'?'● Saved':k==='busy'?'● Saving…':'⚠ Not saved';
+  e.style.color=k==='ok'?'var(--free)':k==='busy'?'var(--pause)':'var(--busy)';e.title=k==='err'?lastErr:'';}
+function save(){clearTimeout(saveT);if(S)saveT=setTimeout(sync,400)}
+async function sync(){
+  if(!S||!CLUB)return;
+  if(syncing){again=true;return}
+  syncing=true;
+  try{
+    const pr=[],tr=[];
+    S.players.forEach(p=>{const r=fromPlayer(p),k='p'+p.id,j=canon(r);if(snap[k]!==j)pr.push({r,k,j})});
+    S.tables.forEach(t=>{const r=fromTable(t),k='t'+t.dbid,j=canon(r);if(snap[k]!==j)tr.push({r,k,j})});
+    const cj=canon({rates:S.rates,round_mins:S.round}),nb=S.log.filter(l=>!l.bid);
+    if(!pr.length&&!tr.length&&cj===snap.club&&!nb.length){setSync('ok');return}
+    setSync('busy');
+    const mark=x=>x.forEach(o=>recent[o.k]=Date.now());
+    mark(pr);mark(tr);
+    if(pr.length){const e=(await sb.from('players').upsert(pr.map(o=>o.r))).error;if(e)throw e;pr.forEach(o=>snap[o.k]=o.j);mark(pr)}
+    if(tr.length){const e=(await sb.from('club_tables').upsert(tr.map(o=>o.r))).error;if(e)throw e;tr.forEach(o=>snap[o.k]=o.j);mark(tr)}
+    if(cj!==snap.club){const e=(await sb.from('clubs').update({rates:S.rates,round_mins:S.round}).eq('id',CLUB.id)).error;if(e)throw e;snap.club=cj}
+    if(nb.length){
+      nb.forEach(l=>l.bid=crypto.randomUUID());
+      const rows=nb.map(l=>({id:l.bid,club_id:CLUB.id,table_name:l.table||null,amount:l.amount||0,data:l,closed_at:new Date(l.ts).toISOString()}));
+      const e=(await sb.from('bills').upsert(rows,{onConflict:'id',ignoreDuplicates:true})).error;
+      if(e){nb.forEach(l=>delete l.bid);throw e}
+    }
+    setSync('ok');
+  }catch(e){lastErr=e.message||String(e);setSync('err');setTimeout(sync,5000)}
+  finally{syncing=false;if(again){again=false;setTimeout(sync,0)}}
+}
+window.addEventListener('beforeunload',e=>{if(S&&(syncing||saveT)&&$('#sync')&&$('#sync').textContent!=='● Saved'){e.preventDefault();e.returnValue=''}});
+
+function listen(){
+  const f='club_id=eq.'+CLUB.id,on=(t,k)=>({event:'*',schema:'public',table:t,filter:f});
+  chan=sb.channel('club-'+CLUB.id)
+   .on('postgres_changes',on('club_tables'),e=>onRT('t',e))
+   .on('postgres_changes',on('players'),e=>onRT('p',e))
+   .on('postgres_changes',on('bills'),e=>onRT('b',e))
+   .subscribe();
+}
+function onRT(k,e){
+  if(!S||e.eventType==='DELETE')return;const r=e.new;let ch=false;
+  if(k==='b'){if(!S.log.some(l=>l.bid===r.id)){S.log.push({...r.data,bid:r.id});S.log.sort((a,b)=>a.ts-b.ts);ch=true}}
+  else{
+    const key=k+r.id;if(Date.now()-(recent[key]||0)<4000)return;
+    if(k==='t'){const n=toTable(r),j=canon(fromTable(n));if(snap[key]===j)return;
+      const i=S.tables.findIndex(x=>x.dbid===r.id);if(i<0){S.tables.push(n);S.tables.sort((a,b)=>a.id-b.id)}else S.tables[i]=n;snap[key]=j;ch=true}
+    else{const n=toPlayer(r),j=canon(fromPlayer(n));if(snap[key]===j)return;
+      const i=S.players.findIndex(x=>x.id===r.id);if(i<0)S.players.push(n);else S.players[i]=n;snap[key]=j;ch=true}
+  }
+  if(ch&&$('#modal').innerHTML===''&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();
+}
+
+function msg(t,retry){$('#nav').innerHTML='';$('#sync').textContent='';$('#main').innerHTML=`<div class="panel" style="max-width:420px;margin:40px auto"><div>${esc(t)}</div>${retry?'<button class="btn pri mt" onclick="boot()">Try again</button>':''}</div>`}
+function authView(mode){
+  mode=mode||'in';const inn=mode==='in';
+  $('#nav').innerHTML='';$('#sync').textContent='';
+  $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto"><h2>${inn?'Log in':'Create your club account'}</h2>
+  <label>Email</label><input id="em" type="email" autocomplete="username" style="width:100%">
+  <label>Password (6+ characters)</label><input id="pw" type="password" autocomplete="${inn?'current-password':'new-password'}" style="width:100%" onkeydown="if(event.key==='Enter')doAuth('${mode}')">
+  <div id="aerr" class="tip" style="color:var(--busy)"></div>
+  <button class="btn pri wide mt" onclick="doAuth('${mode}')">${inn?'Log in':'Create account'}</button>
+  <div class="tip mt">${inn?'New club? <a href="#" onclick="authView(\'up\');return false">Create an account</a>':'Already have an account? <a href="#" onclick="authView(\'in\');return false">Log in</a>'}</div></div>`;
+}
+async function doAuth(mode){
+  const email=$('#em').value.trim(),password=$('#pw').value,er=$('#aerr');er.textContent='';
+  if(!email||password.length<6){er.textContent='Enter your email and a password of 6 or more characters.';return}
+  const r=mode==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
+  if(r.error){er.textContent=r.error.message;return}
+  if(!r.data.session){er.textContent='Check your email to confirm the account, then log in.';return}
+  boot();
+}
+function setupView(){
+  $('#nav').innerHTML='';$('#sync').textContent='';
+  $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto"><h2>Set up your club</h2>
+  <label>Club name</label><input id="cn" style="width:100%" placeholder="e.g. Royal Cue Club">
+  <label>Snooker tables</label><input id="sn" type="number" min="0" max="30" value="6" style="width:100%">
+  <label>Pool tables</label><input id="po" type="number" min="0" max="30" value="2" style="width:100%">
+  <div id="aerr" class="tip" style="color:var(--busy)"></div>
+  <button class="btn pri wide mt" id="cb" onclick="createClub()">Create club</button></div>`;
+}
+async function createClub(){
+  const name=$('#cn').value.trim(),n=Math.min(30,Math.max(0,+$('#sn').value||0)),p=Math.min(30,Math.max(0,+$('#po').value||0));
+  if(!name){$('#aerr').textContent='Enter your club name.';return}
+  if(n+p<1){$('#aerr').textContent='Add at least one table.';return}
+  $('#cb').disabled=true;
+  const r=await sb.rpc('create_club',{club_name:name,snooker_count:n,pool_count:p});
+  if(r.error){$('#aerr').textContent=r.error.message;$('#cb').disabled=false;return}
+  boot();
+}
+async function signOut(){
+  if(chan)sb.removeChannel(chan);chan=null;
+  await sb.auth.signOut();S=null;CLUB=null;snap={};recent={};authView();
+}
+async function boot(){
+  msg('Loading…');
+  try{
+    const g=await sb.auth.getSession();
+    if(!g.data.session){authView();return}
+    EMAIL=g.data.session.user.email||'';
+    const m=await sb.from('club_members').select('role,clubs(id,name,rates,round_mins)').limit(1);
+    if(m.error)throw m.error;
+    if(!m.data.length){setupView();return}
+    CLUB=m.data[0].clubs;CLUB.role=m.data[0].role;
+    const [t,p,b]=await Promise.all([
+      sb.from('club_tables').select('*').order('sort_order'),
+      sb.from('players').select('*'),
+      sb.from('bills').select('id,data,closed_at').order('closed_at',{ascending:false}).limit(2000)]);
+    for(const x of [t,p,b])if(x.error)throw x.error;
+    S={tables:t.data.map(toTable),players:p.data.map(toPlayer),rates:CLUB.rates,round:CLUB.round_mins,
+       log:b.data.reverse().map(r=>({...r.data,bid:r.id}))};
+    snap={club:canon({rates:S.rates,round_mins:S.round})};
+    S.tables.forEach(x=>snap['t'+x.dbid]=canon(fromTable(x)));
+    S.players.forEach(x=>snap['p'+x.id]=canon(fromPlayer(x)));
+    document.title=CLUB.name+' · CueClub';
+    if(chan)sb.removeChannel(chan);listen();setSync('ok');render();
+  }catch(e){msg('Could not load: '+(e.message||e),true)}
+}
+
+
+const serWins=(s,x)=>s.ser?s.ser.w.filter(v=>v===x).length:0;
+const nFr=s=>s.fl.length;
+const pend=s=>s.fl.length-(s.mark||0);
+const carryOf=s=>s.carry||{A:0,B:0};
+function sideFr(s,pick){const c=carryOf(s),o={A:c.A,B:c.B};o[pick]+=pend(s);return o}
+function sideAmts(t,dc,pick){
+  const s=t.s,fr=sideFr(s,pick),n=fr.A+fr.B,tot=Math.max(0,cost(t)-dc),amt={};
+  amt.A=n?Math.round(tot*fr.A/n):0;amt.B=tot-amt.A;return{fr,amt,tot};
+}
+const el=s=>s.acc+(s.last?Date.now()-s.last:0);
+function cost(t){
+  const s=t.s,r=S.rates[t.type];
+  if(s.mode==='frame')return nFr(s)*r.fr*(s.fmt==='2v2'?2:1);
+  const q=S.round,m=el(s)/60000,mins=Math.max(q,Math.ceil(m/q)*q);
+  return Math.round(mins/60*r.hr);
+}
+const player=id=>S.players.find(p=>p.id===id);
+const F={pl:{q:'',sort:'new',owe:false},st:{q:'',sort:'az',owe:false}};
+const SORTS=[['new','Newest first'],['az','Name A–Z'],['owe','Udhaar: owes most'],['visits','Most visits'],['spent','Top spenders']];
+function plist(f,keep){
+  const q=f.q.trim().toLowerCase(),qd=q.replace(/[\s-]/g,'');
+  const a=S.players.map((p,i)=>({p,i})).filter(({p})=>(keep&&keep.includes(p.id))||((!q||p.name.toLowerCase().includes(q)||(qd&&(p.phone||'').replace(/[\s-]/g,'').includes(qd)))&&(!f.owe||p.bal>0)));
+  const byName=(x,y)=>x.p.name.localeCompare(y.p.name);
+  const c={new:(x,y)=>(y.p.created||0)-(x.p.created||0)||y.i-x.i,az:byName,owe:(x,y)=>y.p.bal-x.p.bal||byName(x,y),visits:(x,y)=>y.p.visits-x.p.visits||byName(x,y),spent:(x,y)=>y.p.spent-x.p.spent||byName(x,y)};
+  return a.sort(c[f.sort]).map(x=>x.p);
+}
+function fbar(k,cb){const f=F[k];return `<div class="row"><input type="search" placeholder="Search name or phone" value="${esc(f.q)}" oninput="F['${k}'].q=this.value;${cb}()" style="flex:2;min-width:150px"><select onchange="F['${k}'].sort=this.value;${cb}()" style="flex:1;min-width:140px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select><label class="chk" style="margin:0"><input type="checkbox" ${f.owe?'checked':''} onchange="F['${k}'].owe=this.checked;${cb}()">Owes only</label></div>`}
+const owesTag=p=>p.bal?` <span style="color:var(--busy)">· owes ${money(p.bal)}</span>`:'';
+const pname=id=>player(id)?player(id).name:'Walk-in';
+const nm=id=>id?pname(id):'Walk-in';
+function who(s){
+  if(s.mode==='frame')return s.A.map(nm).join(' & ')+' vs '+s.B.map(nm).join(' & ');
+  const n=s.pids.length+s.extra;return n+' player'+(n===1?'':'s');
+}
+const tbl=id=>S.tables.find(t=>t.id===id);
+const stateLabel={free:'Free',busy:'Playing',paused:'Paused',off:'Out of service'};
+
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function modal(html){$('#modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal">'+html+'</div></div>'}
+function closeM(){$('#modal').innerHTML='';openId=null}
+
+/* ---------- views ---------- */
+function drawNav(){
+  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['rates','Rates']];
+  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+}
+function go(k){tab=k;render()}
+function render(){if(!S)return;drawNav();({floor,players,summary,rates}[tab])();save()}
+
+function floor(){
+  const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
+  $('#main').innerHTML=`<h2>Tables</h2>
+  <div class="legend"><span><i class="dot" style="background:var(--free)"></i>${c.free} free</span><span><i class="dot" style="background:var(--busy)"></i>${c.busy} playing</span><span><i class="dot" style="background:var(--pause)"></i>${c.paused} paused</span></div>
+  <div class="grid">${S.tables.map(t=>{
+    const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
+    return `<button class="card ${t.status}" onclick="tapTable(${t.id})">
+      <div class="top"><b>${esc(t.name)}</b><small>${t.type==='snooker'?'Snooker':'Pool'}</small></div>
+      <div class="state">${stateLabel[t.status]}</div>
+      ${live?`<div class="time" data-tm="${t.id}">${s.mode==='frame'?s.fl.length+' frame'+(s.fl.length===1?'':'s'):hms(el(s))}</div>
+      <div class="meta">${s.mode==='frame'?s.fmt:'Hourly'} · ${esc(who(s))}</div>
+      <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`:`<div class="meta" style="margin-top:auto">${t.status==='free'?'Tap to start a session':'Tap to return to service'}</div>`}
+    </button>`}).join('')}</div>`;
+}
+
+function players(){
+  $('#main').innerHTML=`<h2>Regular players</h2>
+  <div class="panel"><div class="row"><input id="pn" placeholder="Full name" style="flex:2;min-width:160px"><input id="pp" placeholder="Phone" style="flex:1;min-width:130px"><button class="btn pri" onclick="addPlayer()">Add player</button></div></div>
+  <div class="panel">${fbar('pl','plRows')}</div>
+  <div class="panel wrap"><table><thead><tr><th>Name</th><th>Phone</th><th class="n">Visits</th><th class="n">Total spent</th><th class="n">Owes</th><th></th></tr></thead><tbody>
+  <tbody id="plb"></tbody></table></div>`;plRows();
+}
+function plRows(){
+  const L=plist(F.pl);
+  $('#plb').innerHTML=L.length?L.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.phone||'–')}</td><td class="n">${p.visits}</td><td class="n">${money(p.spent)}</td><td class="n" style="color:${p.bal?'var(--busy)':'inherit'}">${money(p.bal)}</td><td class="n">${p.bal?`<button class="btn" onclick="settleM('${p.id}')">Settle</button>`:''}</td></tr>`).join(''):`<tr><td colspan="6" class="mute">${S.players.length?'No players match your search.':'No players yet. Add your first regular above.'}</td></tr>`;
+}
+function addPlayer(){
+  const n=$('#pn').value.trim();if(!n){toast('Enter the player’s name');return}
+  S.players.push({id:uid(),name:n,phone:$('#pp').value.trim(),visits:0,spent:0,bal:0,created:Date.now()});F.pl.q='';F.pl.owe=false;
+  toast('Player added');render();
+}
+function settleM(id){
+  const p=player(id);
+  modal(`<h3>Settle balance</h3><div class="mute">${esc(p.name)} owes ${money(p.bal)}</div>
+  <label>Amount received (Rs)</label><input id="sa" type="number" min="0" value="${p.bal}" style="width:100%">
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="settle('${id}')">Record payment</button></div>`);
+}
+function settle(id){
+  const p=player(id),a=Math.min(p.bal,Math.max(0,+$('#sa').value||0));
+  if(!a){toast('Enter an amount');return}
+  p.bal-=a;S.log.push({ts:Date.now(),kind:'settle',pid:id,amount:a,method:'cash'});
+  closeM();toast('Payment recorded');render();
+}
+
+function dayLog(){const d=new Date().toDateString();return S.log.filter(l=>new Date(l.ts).toDateString()===d)}
+function summary(){
+  const L=dayLog(),ses=L.filter(l=>l.kind==='session'),set=L.filter(l=>l.kind==='settle');
+  const by={cash:0,card:0,online:0,credit:0};ses.forEach(l=>(l.parts||[{amount:l.amount,method:l.method}]).forEach(q=>by[q.method]+=q.amount));
+  const mins=ses.reduce((a,l)=>a+(l.mins||0),0);
+  const cashIn=by.cash+by.card+by.online+set.reduce((a,l)=>a+l.amount,0);
+  $('#main').innerHTML=`<h2>Today</h2>
+  <div class="stats"><div class="stat"><span>Table revenue</span><div>${money(ses.reduce((a,l)=>a+l.amount,0))}</div></div>
+  <div class="stat"><span>Money received</span><div>${money(cashIn)}</div></div>
+  <div class="stat"><span>Sessions</span><div>${ses.length}</div></div>
+  <div class="stat"><span>Hours played</span><div>${(mins/60).toFixed(1)}</div></div></div>
+  <div class="panel wrap"><table><thead><tr><th>Payment method</th><th class="n">Amount</th></tr></thead><tbody>
+  <tr><td>Cash</td><td class="n">${money(by.cash)}</td></tr><tr><td>Card</td><td class="n">${money(by.card)}</td></tr>
+  <tr><td>Online (JazzCash, Easypaisa)</td><td class="n">${money(by.online)}</td></tr>
+  <tr><td>Put on credit (udhaar)</td><td class="n">${money(by.credit)}</td></tr>
+  <tr><td>Old credit collected (cash)</td><td class="n">${money(set.reduce((a,l)=>a+l.amount,0))}</td></tr></tbody></table></div>
+  <div class="panel wrap"><table><thead><tr><th>Time</th><th>Table</th><th>Players</th><th>Billing</th><th class="n">Bill</th></tr></thead><tbody>
+  ${ses.length?ses.slice().reverse().map(l=>`<tr><td>${new Date(l.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">Paid by ${esc(l.payer)}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n">${money(l.amount)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">No sessions billed yet today.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function rates(){
+  const r=S.rates;
+  const f=(ty,k,l)=>`<label>${l}</label><input type="number" min="0" value="${r[ty][k]}" onchange="setRate('${ty}','${k}',this.value)" style="width:100%">`;
+  $('#main').innerHTML=`<h2>Rates</h2><div class="row" style="align-items:stretch">
+  <div class="panel" style="flex:1;min-width:240px"><b>Snooker tables</b>${f('snooker','hr','Per hour (Rs)')}${f('snooker','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div>
+  <div class="panel" style="flex:1;min-width:240px"><b>Pool tables</b>${f('pool','hr','Per hour (Rs)')}${f('pool','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div></div>
+  <div class="panel"><b>Hourly rounding</b><div class="tip">Time is rounded up to the next block. Every hourly session bills at least one block.</div>
+  <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>
+  <div class="panel"><b>Account</b><div class="tip">${esc(CLUB.name)} · signed in as ${esc(EMAIL)}. Rate changes on another device show after a reload.</div>
+  <button class="btn mt" onclick="signOut()">Sign out</button></div>`;
+}
+function setRate(ty,k,v){S.rates[ty][k]=Math.max(0,+v||0);save();toast('Rate saved')}
+
+/* ---------- table actions ---------- */
+function tapTable(id){
+  const t=tbl(id);openId=id;
+  if(t.status==='free')startM(t);
+  else if(t.status==='off'){t.status='free';toast(t.name+' is back in service');render()}
+  else sessM(t);
+}
+let pickMode='hour',pickFmt='1v1',pay='cash',sel='',curT=null;
+const slot=(id,lbl)=>`<label>${lbl}</label><select id="${id}" style="width:100%"><option value="">Walk-in</option></select>`;
+function stRows(){
+  const hp=[...document.querySelectorAll('input[name=hp]:checked')].map(x=>x.value),ids=['a1','a2','b1','b2'];
+  const cur=ids.map(i=>$('#'+i).value),L=plist(F.st,hp.concat(cur.filter(Boolean)));
+  $('#hpList').innerHTML=L.map(p=>`<label class="chk"><input type="checkbox" name="hp" value="${p.id}" ${hp.includes(p.id)?'checked':''}>${esc(p.name)}${owesTag(p)}</label>`).join('')||'<div class="tip">No players match your search.</div>';
+  ids.forEach((i,k)=>{$('#'+i).innerHTML='<option value="">Walk-in</option>'+L.map(p=>`<option value="${p.id}" ${cur[k]===p.id?'selected':''}>${esc(p.name)}${p.bal?' · owes '+money(p.bal):''}</option>`).join('')});
+}
+function payers(s,x){return s.mode==='frame'?s[x].filter(Boolean):(x?[x]:[])}
+function payerName(s,x){return s.mode==='frame'?s[x].map(nm).join(' & '):nm(x)}
+
+function startM(t){
+  pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};
+  const r=S.rates[t.type];
+  modal(`<h3>${esc(t.name)}</h3><div class="mute">${t.type==='snooker'?'Snooker':'Pool'} · ${money(r.hr)}/hour · ${money(r.fr)}/frame</div>
+  <label>How are they paying?</label>
+  <div class="seg" id="seg"><button class="on" onclick="seg('hour')">By the hour</button><button onclick="seg('frame')">By the frame</button></div>
+  <label>Find a regular player</label>${fbar('st','stRows')}
+  <div id="hourBox"><label>Regular players (tick who is playing)</label><div id="hpList"></div>
+  <label>Other players (walk-ins)</label><input id="ex" type="number" min="0" max="10" value="2" style="width:100%">
+  <div class="tip">2 to 10 players. The loser pays for the whole hour.</div></div>
+  <div id="frameBox" style="display:none">
+  <div class="seg mt" id="fmt"><button class="on" onclick="fmt('1v1')">1 v 1</button><button onclick="fmt('2v2')">2 v 2</button></div>
+  <div class="tip" id="ftip"></div>
+  ${slot('a1','Side A, player 1')}<div id="a2w" style="display:none">${slot('a2','Side A, player 2')}</div>
+  ${slot('b1','Side B, player 1')}<div id="b2w" style="display:none">${slot('b2','Side B, player 2')}</div></div>
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="startS(${t.id})">Start session</button></div>
+  <div class="mt"><button class="btn bad wide" onclick="tbl(${t.id}).status='off';closeM();render()">Mark out of service</button></div>`);stRows();
+}
+function seg(m){
+  pickMode=m;[...$('#seg').children].forEach((b,i)=>b.classList.toggle('on',(i===0)===(m==='hour')));
+  $('#hourBox').style.display=m==='hour'?'':'none';$('#frameBox').style.display=m==='frame'?'':'none';
+  if(m==='frame')fmt(pickFmt);
+}
+function fmt(f){
+  pickFmt=f;[...$('#fmt').children].forEach((b,i)=>b.classList.toggle('on',(i===0)===(f==='1v1')));
+  const two=f==='2v2',fr=S.rates[curT.type].fr;
+  $('#a2w').style.display=$('#b2w').style.display=two?'':'none';
+  $('#ftip').textContent=(two?money(fr*2)+' per frame (double for 2v2)':money(fr)+' per frame')+'. The losing side pays.';
+}
+function startS(id){
+  const t=tbl(id),base={acc:0,last:Date.now()};let s;
+  if(pickMode==='hour'){
+    const pids=[...document.querySelectorAll('input[name=hp]:checked')].map(x=>x.value),extra=Math.max(0,+$('#ex').value||0),n=pids.length+extra;
+    if(n<2||n>10){toast('Hourly games need 2 to 10 players');return}
+    s={mode:'hour',pids,extra,...base};
+  }else{
+    const two=pickFmt==='2v2',g=i=>$(i).value||null;
+    const A=[g('#a1')].concat(two?[g('#a2')]:[]),B=[g('#b1')].concat(two?[g('#b2')]:[]);
+    const all=A.concat(B).filter(Boolean);
+    if(new Set(all).size<all.length){toast('A player can only be on one side');return}
+    s={mode:'frame',fmt:pickFmt,A,B,fl:[],...base};
+  }
+  t.s=s;t.status='busy';closeM();toast(t.name+' started');render();
+}
+function sessM(t){
+  if(t.s)delete t.s.ser;
+  const s=t.s,fr=s.mode==='frame',free=S.tables.filter(x=>x.status==='free');
+  const n=fr?s.fl.length:0,pa=fr?s.fl.slice(s.mark||0).filter(x=>x==='A').length:0,la=fr?carryOf(s).A+pa:0,lb=fr?carryOf(s).B+(n-(s.mark||0)-pa):0;
+  modal(`<h3>${esc(t.name)}</h3><div class="mute">${fr?s.fmt+' · per frame':'Hourly'} · ${stateLabel[t.status]}</div>
+  ${fr?`<div class="big">${n} frame${n===1?'':'s'}</div>
+  <div class="meta"><b>A</b> ${esc(s.A.map(nm).join(' & '))} · lost ${la}<br><b>B</b> ${esc(s.B.map(nm).join(' & '))} · lost ${lb}</div>`
+  :`<div class="big" data-tm="${t.id}">${hms(el(s))}</div><div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`}
+  <div style="font:700 26px 'Barlow Condensed',sans-serif;margin-top:6px" data-amt="${t.id}">${money(cost(t))}</div>
+  <div class="row mt">${fr?`${s.ser?'':`<button class="btn" style="flex:1" onclick="frameLost(${t.id},'A')">A lost a frame</button><button class="btn" style="flex:1" onclick="frameLost(${t.id},'B')">B lost a frame</button>`}`
+  :`<button class="btn" style="flex:1" onclick="togglePause(${t.id})">${t.status==='paused'?'Resume':'Pause'}</button>`}</div>
+  ${fr?serUI(t):''}
+  <div class="row mt"><button class="btn pri" style="flex:1" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${t.id})`}">Stop and bill</button></div>
+  ${free.length?`<label>Move players to another table</label><div class="row"><select id="tt" style="flex:1">${free.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="btn" onclick="transfer(${t.id})">Move</button></div>`:''}
+  <div class="mt"><button class="btn wide" onclick="closeM()">Close</button></div>`);
+}
+let pickBest=3;
+function serUI(t){
+  const s=t.s,id=t.id,c=carryOf(s),p=pend(s),canSnap=s.snap&&s.fl.length===s.snap.flLen+1;
+  return `${c.A+c.B?`<div class="meta mt">Settled by deciders: Side A owes ${c.A} frame${c.A===1?'':'s'}, Side B owes ${c.B}. Unsettled frames: ${p}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' (Side '+d.L+' lost)').join(', '):''}</div>`:''}
+  ${p>0?`<div class="mt"><button class="btn wide" onclick="undoFrame(${id})">Undo last frame</button></div>`:''}
+  ${canSnap?`<div class="mt"><button class="btn wide" onclick="undoSettle(${id})">Undo decider</button></div>`:''}
+  <label>Decider format</label>
+  <div class="seg" style="flex-wrap:wrap">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" onclick="pickBest=${b};sessM(tbl(${id}))">Best of ${b}</button>`).join('')}</div>
+  <label>Who lost the best of ${pickBest} decider?</label>
+  <div class="row"><button class="btn" style="flex:1" ${s.fl.length?'':'disabled'} onclick="decider(${id},'A')">A lost the decider</button><button class="btn" style="flex:1" ${s.fl.length?'':'disabled'} onclick="decider(${id},'B')">B lost the decider</button></div>
+  <div class="tip">The loser gets one extra frame, and ${(pickBest-1)/2} frame${pickBest===3?'':'s'} move${pickBest===3?'s':''} from the winner to the loser (best of ${pickBest}).</div>`;
+}
+function decider(id,L){
+  const t=tbl(id),s=t.s,W=L==='A'?'B':'A',c=carryOf(s),cnt={A:c.A,B:c.B};
+  s.fl.slice(s.mark||0).forEach(x=>cnt[x]++);
+  s.snap={flLen:s.fl.length,mark:s.mark||0,carry:{A:c.A,B:c.B}};
+  const m=Math.min(cnt[W],(pickBest-1)/2);cnt[L]++;cnt[W]-=m;cnt[L]+=m;
+  s.carry={A:cnt.A,B:cnt.B};s.fl.push(L);s.mark=s.fl.length;
+  s.decs=(s.decs||[]).concat({best:pickBest,L});toast('Best of '+pickBest+' decider recorded: Side '+L+' lost');render();sessM(t);
+}
+function undoSettle(id){
+  const t=tbl(id),s=t.s,n=s.snap;s.fl.pop();s.decs=(s.decs||[]).slice(0,-1);s.mark=n.mark;s.carry=n.carry;delete s.snap;render();sessM(t);
+}
+function frameLost(id,side){const t=tbl(id);delete t.s.ser;t.s.fl.push(side);render();sessM(t)}
+function undoFrame(id){const t=tbl(id);if(t.s.ser||pend(t.s)<1)return;t.s.fl.pop();render();sessM(t)}
+function togglePause(id){
+  const t=tbl(id),s=t.s;
+  if(t.status==='paused'){s.last=Date.now();t.status='busy'}else{s.acc=el(s);s.last=0;t.status='paused'}
+  render();sessM(t);
+}
+function transfer(id){
+  const a=tbl(id),b=tbl(+$('#tt').value);
+  b.s=a.s;b.status=a.status;a.s=null;a.status='free';
+  closeM();toast('Moved to '+b.name);render();
+}
+let sm={A:'cash',B:'cash'};
+function billS(id,reset,pick){
+  const t=tbl(id),s=t.s,keep=reset?0:+(($('#dc')||{}).value)||0,n=s.fl.length,p=pend(s),c=carryOf(s);
+  if(reset){sm={A:'cash',B:'cash'};sel=p?s.fl[n-1]:'A'}else if(pick)sel=pick;
+  const dc=Math.min(cost(t),keep),{fr,amt,tot}=sideAmts(t,dc,sel),u=S.rates[t.type].fr*(s.fmt==='2v2'?2:1);
+  const rows=['A','B'].filter(x=>fr[x]>0).map(x=>{
+    const can=payers(s,x).length>0;if(!can&&sm[x]==='credit')sm[x]='cash';
+    return `<div class="panel" style="padding:10px;margin-top:10px"><div class="row" style="justify-content:space-between"><b>Side ${x}: ${esc(payerName(s,x))}</b><b>${money(amt[x])}</b></div>
+    <div class="meta">${fr[x]} frame${fr[x]===1?'':'s'} × ${money(u)}</div>
+    <div class="seg" style="flex-wrap:wrap;margin-top:6px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===sm[x]?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="sm['${x}']='${k}';billS(${id})">${l}</button>`).join('')}</div></div>`}).join('');
+  const who_=p?`<label>Who pays for the ${p} unsettled frame${p===1?'':'s'}?</label><div class="seg"><button class="${sel==='A'?'on':''}" onclick="billS(${id},false,'A')">Side A</button><button class="${sel==='B'?'on':''}" onclick="billS(${id},false,'B')">Side B</button></div>`:'';
+  modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${n} frame${n===1?'':'s'}${s.fmt==='2v2'?' at double rate':''}</div>
+  ${c.A+c.B?`<div class="tip">Frames settled by deciders are already assigned. Unsettled frames go to the side chosen below.</div>`:''}${who_}${rows}
+  <label>Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" value="${keep||''}" oninput="billS(${id})" style="width:100%">
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total</span><span class="big" style="margin:0">${money(tot)}</span></div>
+  <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="payS(${id})">Confirm payment</button></div>`);
+  const d=$('#dc');if(keep&&d){d.focus();d.setSelectionRange(d.value.length,d.value.length)}
+}
+function payS(id){
+  const t=tbl(id),s=t.s,dc=Math.min(cost(t),+(($('#dc')||{}).value)||0),{fr,amt,tot}=sideAmts(t,dc,sel),parts=[],names=[];
+  ['A','B'].filter(x=>fr[x]>0).forEach(x=>{
+    const ps=payers(s,x);parts.push({side:x,amount:amt[x],method:sm[x]});names.push(payerName(s,x)+(parts.length>1||fr.A*fr.B>0?' '+money(amt[x]):''));
+    ps.forEach(pid=>{const q=player(pid),share=Math.round(amt[x]/ps.length);if(q){q.spent+=share;if(sm[x]==='credit')q.bal+=share}});
+  });
+  s.A.concat(s.B).filter(Boolean).forEach(pid=>{const q=player(pid);if(q)q.visits++});
+  S.log.push({ts:Date.now(),kind:'session',table:t.name,who:who(s),payer:names.join(' + '),mode:'frame',frames:nFr(s),mins:el(s)/60000,amount:tot,method:parts[0]?parts[0].method:'cash',parts});
+  t.s=null;t.status='free';closeM();toast('Paid '+money(tot)+' · '+t.name+' is free');render();
+}
+function billM(id,pick){
+  if(tbl(id).s.mode==='frame')return billS(id,pick===undefined);
+  const t=tbl(id),s=t.s,fr=s.mode==='frame',keep=+(($('#dc')||{}).value)||0,n=fr?s.fl.length:0;
+  if(pick===undefined){pay='cash';sel=fr?(n?s.fl[n-1]:'A'):(s.pids[0]||'')}else sel=pick;
+  const can=payers(s,sel).length>0;if(!can&&pay==='credit')pay='cash';
+  const opts=fr?`<div class="seg"><button class="${sel==='A'?'on':''}" onclick="billM(${id},'A')">Side A</button><button class="${sel==='B'?'on':''}" onclick="billM(${id},'B')">Side B</button></div><div class="tip">${esc(payerName(s,sel))} pays for all ${n} frame${n===1?'':'s'}.</div>`
+  :`<select style="width:100%" onchange="billM(${id},this.value)"><option value="">Walk-in / other player</option>${s.pids.map(p=>`<option value="${p}" ${sel===p?'selected':''}>${esc(nm(p))}${player(p)&&player(p).bal?' · owes '+money(player(p).bal):''}</option>`).join('')}</select>`;
+  modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${fr?n+' frame'+(n===1?'':'s')+(s.fmt==='2v2'?' at double rate':''):Math.ceil(el(s)/60000)+' min played'}</div>
+  <label>Who lost and pays?</label>${opts}
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Table charge</span><b>${money(cost(t))}</b></div>
+  <label>Discount (Rs)</label><input id="dc" type="number" min="0" value="${keep}" oninput="billTot(${id})" style="width:100%">
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total to pay</span><span class="big" id="tot" style="margin:0"></span></div>
+  <label>Payment method</label>
+  <div class="seg" id="pm" style="flex-wrap:wrap">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===pay?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="setPay('${k}',this)">${l}</button>`).join('')}</div>
+  ${can?'':'<div class="tip">Credit needs a registered player as the payer.</div>'}
+  <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="pay_(${id})">Confirm payment</button></div>`);
+  billTot(id);
+}
+function discount(t){return Math.min(cost(t),Math.max(0,+($('#dc')||{}).value||0))}
+function billTot(id){$('#tot').textContent=money(cost(tbl(id))-discount(tbl(id)))}
+function setPay(k,b){pay=k;[...$('#pm').children].forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function pay_(id){
+  const t=tbl(id),s=t.s,amt=cost(t)-discount(t),ps=payers(s,sel);
+  (s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean).forEach(pid=>{const p=player(pid);if(p)p.visits++});
+  ps.forEach(pid=>{const p=player(pid),share=Math.round(amt/ps.length);if(p){p.spent+=share;if(pay==='credit')p.bal+=share}});
+  S.log.push({ts:Date.now(),kind:'session',table:t.name,who:who(s),payer:payerName(s,sel),mode:s.mode,frames:s.fl?s.fl.length:0,mins:el(s)/60000,amount:amt,method:pay});
+  t.s=null;t.status='free';closeM();toast('Paid '+money(amt)+' · '+t.name+' is free');render();
+}
+
+/* ---------- live tick ---------- */
+function tick(){
+  $('#clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  document.querySelectorAll('[data-tm]').forEach(n=>{
+    const t=tbl(+n.dataset.tm);if(!t||!t.s)return;
+    if(t.s.mode==='hour')n.textContent=hms(el(t.s));
+  });
+  document.querySelectorAll('[data-amt]').forEach(n=>{
+    const t=tbl(+n.dataset.amt);if(t&&t.s)n.textContent=money(cost(t));
+  });
+}
+setInterval(tick,1000);
+tick();boot();
+</script>
+</body>
+</html>
