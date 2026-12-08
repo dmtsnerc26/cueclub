@@ -63,6 +63,8 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .wrap{overflow-x:auto}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.cb{position:relative}.cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cbl.on{display:block}.cbl div{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.cbl div:last-child{border-bottom:0}.cbl div:hover,.cbl div.hi{background:rgba(255,255,255,.07)}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .stat span{color:var(--mute);font-size:14px}.stat div{font:700 32px 'Barlow Condensed',sans-serif}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -318,7 +320,22 @@ function players(){
 }
 function plRows(){
   const L=plist(F.pl);
-  $('#plb').innerHTML=L.length?L.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.phone||'–')}</td><td class="n">${p.visits}</td><td class="n">${money(p.spent)}</td><td class="n" style="color:${p.bal?'var(--busy)':'inherit'}">${money(p.bal)}</td><td class="n"><button class="btn" onclick="ledger('${p.id}')">Udhaar</button></td></tr>`).join(''):`<tr><td colspan="6" class="mute">${S.players.length?'No players match your search.':'No players yet. Add your first regular above.'}</td></tr>`;
+  $('#plb').innerHTML=L.length?L.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.phone||'–')}</td><td class="n">${p.visits}</td><td class="n">${money(p.spent)}</td><td class="n" style="color:${p.bal?'var(--busy)':'inherit'}">${money(p.bal)}</td><td class="n"><div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap"><button class="btn" onclick="editPM('${p.id}')">Edit</button><button class="btn" onclick="ledger('${p.id}')">Udhaar</button></div></td></tr>`).join(''):`<tr><td colspan="6" class="mute">${S.players.length?'No players match your search.':'No players yet. Add your first regular above.'}</td></tr>`;
+}
+function editPM(id){
+  const p=player(id);
+  modal(`<h3>Edit player</h3><label>Full name</label><input id="en" value="${esc(p.name)}" style="width:100%">
+  <label>Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%">
+  <div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div>
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`);
+  $('#en').focus();
+}
+function editP(id){
+  const p=player(id),n=$('#en').value.trim(),ph=$('#ep').value.trim(),d=x=>x.replace(/[\s-]/g,'');
+  if(n.length<2){toast('Enter the player’s name');return}
+  const dup=ph&&S.players.find(q=>q.id!==id&&q.phone&&d(q.phone)===d(ph));
+  if(dup){toast('That phone number belongs to '+dup.name);return}
+  p.name=n;p.phone=ph;closeM();toast('Player updated');render();
 }
 function addPlayer(){
   const n=$('#pn').value.trim();if(!n){toast('Enter the player’s name');return}
@@ -553,12 +570,28 @@ function tapTable(id){
   else sessM(t);
 }
 let pickMode='hour',pickFmt='1v1',pay='cash',sel='',curT=null;
-const slot=(id,lbl)=>`<label>${lbl}</label><select id="${id}" style="width:100%"><option value="">Walk-in</option></select>`;
+const slot=(id,lbl)=>`<label>${lbl}</label><div class="cb"><input type="hidden" id="${id}" value=""><input id="${id}q" type="search" autocomplete="off" placeholder="Walk-in. Tap and type a name or phone" onfocus="this.select();cbOpen('${id}')" oninput="cbHi=0;cbOpen('${id}')" onblur="setTimeout(()=>cbClose('${id}'),180)" onkeydown="cbKey(event,'${id}')" style="width:100%"><div class="cbl" id="${id}l"></div></div>`;
+let cbHi=0,cbL=[];
+function cbOpen(id){
+  const box=$('#'+id+'l'),inp=$('#'+id+'q'),cur=$('#'+id).value,q=inp.value===(cur?nm(cur):'')?'':inp.value;
+  const other=['a1','a2','b1','b2'].filter(x=>x!==id).map(x=>$('#'+x).value).filter(Boolean);
+  cbL=[''].concat(plist({q,sort:F.st.sort,owe:false}).filter(p=>!other.includes(p.id)).map(p=>p.id));
+  if(q)cbL.shift();
+  if(cbHi>=cbL.length)cbHi=0;
+  box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div class="${i===cbHi?'hi':''}" onmousedown="event.preventDefault();cbPick('${id}','${pid}')">${pid?esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute" onmousedown="event.preventDefault()">No player found. Clear the box for a walk-in.</div>';
+  box.classList.add('on');
+}
+function cbPick(id,pid){$('#'+id).value=pid;const i=$('#'+id+'q');i.value=pid?nm(pid):'';$('#'+id+'l').classList.remove('on');cbHi=0;i.blur()}
+function cbClose(id){const l=$('#'+id+'l'),i=$('#'+id+'q');if(!l||!i)return;l.classList.remove('on');const cur=$('#'+id).value;if(!i.value.trim())$('#'+id).value='';else i.value=cur?nm(cur):''}
+function cbKey(e,id){
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cbHi=Math.max(0,Math.min(cbL.length-1,cbHi+(e.key==='ArrowDown'?1:-1)));cbOpen(id)}
+  else if(e.key==='Enter'){e.preventDefault();if(cbL.length)cbPick(id,cbL[cbHi])}
+  else if(e.key==='Escape'){$('#'+id+'l').classList.remove('on')}
+}
 function stRows(){
   const hp=[...document.querySelectorAll('input[name=hp]:checked')].map(x=>x.value),ids=['a1','a2','b1','b2'];
   const cur=ids.map(i=>$('#'+i).value),L=plist(F.st,hp.concat(cur.filter(Boolean)));
   $('#hpList').innerHTML=L.map(p=>`<label class="chk"><input type="checkbox" name="hp" value="${p.id}" ${hp.includes(p.id)?'checked':''}>${esc(p.name)}${owesTag(p)}</label>`).join('')||'<div class="tip">No players match your search.</div>';
-  ids.forEach((i,k)=>{$('#'+i).innerHTML='<option value="">Walk-in</option>'+L.map(p=>`<option value="${p.id}" ${cur[k]===p.id?'selected':''}>${esc(p.name)}${p.bal?' · owes '+money(p.bal):''}</option>`).join('')});
 }
 function payers(s,x){return s.mode==='frame'?s[x].filter(Boolean):(x?[x]:[])}
 function payerName(s,x){return s.mode==='frame'?s[x].map(nm).join(' & '):nm(x)}
@@ -569,8 +602,7 @@ function startM(t){
   modal(`<h3>${esc(t.name)}</h3><div class="mute">${t.type==='snooker'?'Snooker':'Pool'} · ${money(r.hr)}/hour · ${money(r.fr)}/frame</div>
   <label>How are they paying?</label>
   <div class="seg" id="seg"><button class="on" onclick="seg('hour')">By the hour</button><button onclick="seg('frame')">By the frame</button></div>
-  <label>Find a regular player</label>${fbar('st','stRows')}
-  <div id="hourBox"><label>Regular players (tick who is playing)</label><div id="hpList"></div>
+  <div id="hourBox"><label>Find a regular player</label>${fbar('st','stRows')}<label>Regular players (tick who is playing)</label><div id="hpList"></div>
   <label>Other players (walk-ins)</label><input id="ex" type="number" min="0" max="10" value="2" style="width:100%">
   <div class="tip">2 to 10 players. The loser pays for the whole hour.</div></div>
   <div id="frameBox" style="display:none">
