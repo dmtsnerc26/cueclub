@@ -24,7 +24,9 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
-.brand{font:700 24px 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}
+.brand{font:700 24px 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em;line-height:1.05;min-width:0}
+.brand .cn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+.brand small{display:block;font:500 11px Barlow,sans-serif;letter-spacing:.04em;opacity:.55}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button{border:0;background:none;padding:8px 14px;border-radius:8px;color:var(--mute);font-weight:500}
 nav button.on{background:var(--chalk);color:var(--chalk-t)}
@@ -284,6 +286,7 @@ function closeM(){$('#modal').innerHTML='';openId=null}
 
 /* ---------- views ---------- */
 function drawNav(){
+  if(CLUB)$('.brand').innerHTML=`<span class="cn">${esc(CLUB.name)}</span><small>CueClub</small>`;
   const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['rates','Rates']];
   $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
 }
@@ -385,9 +388,17 @@ function rates(){
   <div class="panel" style="flex:1;min-width:240px"><b>Pool tables</b>${f('pool','hr','Per hour (Rs)')}${f('pool','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div></div>
   <div class="panel"><b>Hourly rounding</b><div class="tip">Time is rounded up to the next block. Every hourly session bills at least one block.</div>
   <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>
-  <div class="panel"><b>Account</b><div class="tip">${esc(CLUB.name)} · signed in as ${esc(EMAIL)}. Rate changes on another device show after a reload.</div>
+  <div class="panel"><b>Club name</b><div class="row" style="margin-top:8px"><input id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn" onclick="renameClub()">Save name</button></div></div>
+  <div class="panel"><b>Account</b><div class="tip">Signed in as ${esc(EMAIL)}. Rate changes on another device show after a reload.</div>
   ${deferredInstall?'<button class="btn pri mt" onclick="installApp()">Install CueClub on this device</button>':'<div class="tip">To install: on Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}
   <button class="btn mt" onclick="signOut()">Sign out</button></div>`;
+}
+async function renameClub(){
+  const n=$('#cname').value.trim();if(n.length<2){toast('Enter the club name');return}
+  if(n===CLUB.name)return;if(!navigator.onLine){toast('Connect to the internet to rename the club');return}
+  const e=(await sb.from('clubs').update({name:n}).eq('id',CLUB.id)).error;
+  if(e){toast('Could not save: '+e.message);return}
+  CLUB.name=n;document.title=n+' · CueClub';writeCache();toast('Club name saved');render();
 }
 function setRate(ty,k,v){S.rates[ty][k]=Math.max(0,+v||0);save();toast('Rate saved')}
 
