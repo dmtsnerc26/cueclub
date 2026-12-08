@@ -639,6 +639,7 @@ function startS(id){
   }
   t.s=s;t.status='busy';closeM();toast(t.name+' started');render();
 }
+const sn=(s,x)=>s[x].some(Boolean)?s[x].map(nm).join(' & '):'Side '+x;
 function sessM(t){
   if(t.s)delete t.s.ser;
   const s=t.s,fr=s.mode==='frame',free=S.tables.filter(x=>x.status==='free');
@@ -648,7 +649,7 @@ function sessM(t){
   <div class="meta"><b>A</b> ${esc(s.A.map(nm).join(' & '))} · lost ${la}<br><b>B</b> ${esc(s.B.map(nm).join(' & '))} · lost ${lb}</div>`
   :`<div class="big" data-tm="${t.id}">${hms(el(s))}</div><div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`}
   <div style="font:700 26px 'Barlow Condensed',sans-serif;margin-top:6px" data-amt="${t.id}">${money(cost(t))}</div>
-  <div class="row mt">${fr?`${s.ser?'':`<button class="btn" style="flex:1" onclick="frameLost(${t.id},'A')">A lost a frame</button><button class="btn" style="flex:1" onclick="frameLost(${t.id},'B')">B lost a frame</button>`}`
+  <div class="row mt">${fr?`${s.ser?'':`<button class="btn" style="flex:1" onclick="frameLost(${t.id},'A')">${esc(sn(s,'A'))} lost a frame</button><button class="btn" style="flex:1" onclick="frameLost(${t.id},'B')">${esc(sn(s,'B'))} lost a frame</button>`}`
   :`<button class="btn" style="flex:1" onclick="togglePause(${t.id})">${t.status==='paused'?'Resume':'Pause'}</button>`}</div>
   ${fr?serUI(t):''}
   <div class="row mt"><button class="btn pri" style="flex:1" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${t.id})`}">Stop and bill</button></div>
@@ -658,13 +659,13 @@ function sessM(t){
 let pickBest=3;
 function serUI(t){
   const s=t.s,id=t.id,c=carryOf(s),p=pend(s),canSnap=s.snap&&s.fl.length===s.snap.flLen+1;
-  return `${s.fl.length?(o=>`<div class="meta mt">Side A owes ${o.A} frame${o.A===1?'':'s'}, Side B owes ${o.B} frame${o.B===1?'':'s'}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' (Side '+d.L+' lost)').join(', '):''}</div>`)(sideFr(s)):''}
+  return `${s.fl.length?(o=>`<div class="meta mt">${esc(sn(s,'A'))} owes ${o.A} frame${o.A===1?'':'s'}, ${esc(sn(s,'B'))} owes ${o.B} frame${o.B===1?'':'s'}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', '):''}</div>`)(sideFr(s)):''}
   ${p>0?`<div class="mt"><button class="btn wide" onclick="undoFrame(${id})">Undo last frame</button></div>`:''}
   ${canSnap?`<div class="mt"><button class="btn wide" onclick="undoSettle(${id})">Undo decider</button></div>`:''}
   <label>Decider format</label>
   <div class="seg" style="flex-wrap:wrap">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" onclick="pickBest=${b};sessM(tbl(${id}))">Best of ${b}</button>`).join('')}</div>
   <label>Who lost the best of ${pickBest} decider?</label>
-  <div class="row"><button class="btn" style="flex:1" ${s.fl.length?'':'disabled'} onclick="decider(${id},'A')">A lost the decider</button><button class="btn" style="flex:1" ${s.fl.length?'':'disabled'} onclick="decider(${id},'B')">B lost the decider</button></div>
+  <div class="row"><button class="btn" style="flex:1" ${s.fl.length?'':'disabled'} onclick="decider(${id},'A')">${esc(sn(s,'A'))} lost the decider</button><button class="btn" style="flex:1" ${s.fl.length?'':'disabled'} onclick="decider(${id},'B')">${esc(sn(s,'B'))} lost the decider</button></div>
   <div class="tip">The loser gets one extra frame, and ${(pickBest-1)/2} frame${pickBest===3?'':'s'} move${pickBest===3?'s':''} from the winner to the loser (best of ${pickBest}).</div>`;
 }
 function decider(id,L){
