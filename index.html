@@ -358,7 +358,8 @@ function ledger(id){
     if(l.kind==='session'){const a=mine(l);if(a)rows.push({ts:l.ts,t:'Credit bill · '+l.table+(l.mode==='frame'?' · '+l.frames+' frame'+(l.frames===1?'':'s'):' · '+Math.round(l.mins)+' min'),a})}
     else if(l.kind==='settle'&&l.pid===id)rows.push({ts:l.ts,t:'Payment received · '+(l.method==='online'?'Online':'Cash'),a:-l.amount})
     else if(l.kind==='credit'&&l.pid===id)rows.push({ts:l.ts,t:'Udhaar added'+(l.note?' · '+l.note:''),a:l.amount})
-    else if(l.kind==='void'){const a=mine(byK[l.ref]);if(a)rows.push({ts:l.ts,t:'Bill voided · '+l.reason,a:-a})}
+    else if(l.kind==='edit'){const a=mine({fx:l.fx})-mine({fx:l.ofx});if(a)rows.push({ts:l.ts,t:'Bill edited · '+l.reason,a})}
+    else if(l.kind==='void'){const a=mine(eff(byK[l.ref]));if(a)rows.push({ts:l.ts,t:'Bill voided · '+l.reason,a:-a})}
   });
   rows.sort((x,y)=>x.ts-y.ts);
   let run=p.bal-rows.reduce((x,r)=>x+r.a,0);
@@ -374,7 +375,7 @@ function ledger(id){
 
 function dayLog(){const d=new Date().toDateString();return S.log.filter(l=>new Date(l.ts).toDateString()===d)}
 function summary(){
-  const L=dayLog(),V=voids(),all=L.filter(l=>l.kind==='session'),ses=all.filter(l=>!V[lkey(l)]),set=L.filter(l=>l.kind==='settle'),vd=L.filter(l=>l.kind==='void');
+  const L=dayLog(),V=voids(),E=edits(),all=L.filter(l=>l.kind==='session').map(l=>eff(l,E)),ses=all.filter(l=>!V[lkey(l)]),set=L.filter(l=>l.kind==='settle'),vd=L.filter(l=>l.kind==='void'||l.kind==='edit');
   const by={cash:0,card:0,online:0,credit:0};ses.forEach(l=>(l.parts||[{amount:l.amount,method:l.method}]).forEach(q=>by[q.method]+=q.amount));
   const mins=ses.reduce((a,l)=>a+(l.mins||0),0),hm=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const cashIn=by.cash+by.card+by.online+set.reduce((a,l)=>a+l.amount,0);
@@ -389,10 +390,10 @@ function summary(){
   <tr><td>Put on credit (udhaar)</td><td class="n">${money(by.credit)}</td></tr>
   <tr><td>Old credit collected</td><td class="n">${money(set.reduce((a,l)=>a+l.amount,0))}</td></tr></tbody></table></div>
   <div class="panel wrap"><table><thead><tr><th>Time</th><th>Table</th><th>Players</th><th>Billing</th><th class="n">Bill</th></tr></thead><tbody>
-  ${all.length?all.slice().reverse().map(l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button></div>`:''}</td></tr>`}).join(''):'<tr><td colspan="5" class="mute">No sessions billed yet today.</td></tr>'}
+  ${all.length?all.slice().reverse().map(l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" style="padding:3px 10px;font-size:12px;margin:4px 0 0 4px" onclick="editM('${k}')">Edit</button>`:''}</div>`:''}</td></tr>`}).join(''):'<tr><td colspan="5" class="mute">No sessions billed yet today.</td></tr>'}
   </tbody></table></div>
-  <div class="panel wrap"><b>Voided today</b><table class="mt"><thead><tr><th>Time</th><th>Bill</th><th>Voided by</th><th>Reason</th></tr></thead><tbody>
-  ${vd.length?vd.slice().reverse().map(l=>`<tr><td>${hm(l.ts)}</td><td>${esc(l.table||'')} · ${money(l.was||0)}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">No bills voided today.</td></tr>'}
+  <div class="panel wrap"><b>Voided and edited today</b><table class="mt"><thead><tr><th>Time</th><th>Bill</th><th>By</th><th>Reason</th></tr></thead><tbody>
+  ${vd.length?vd.slice().reverse().map(l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">No bills voided or edited today.</td></tr>'}
   </tbody></table></div>`;
 }
 
@@ -400,7 +401,7 @@ function summary(){
 const lkey=l=>l.lid||l.bid;
 const voids=()=>{const m={};S.log.forEach(l=>{if(l.kind==='void')m[l.ref]=l});return m};
 function voidM(k){
-  const l=S.log.find(x=>lkey(x)===k);if(!l)return;
+  const l=eff(S.log.find(x=>lkey(x)===k));if(!l)return;
   modal(`<h3>Void bill</h3><div class="mute">${esc(l.table)} · ${esc(l.who)} · ${money(l.amount)}</div>
   <div class="tip">${l.fx?'The players’ spending and any credit (udhaar) from this bill will be reversed.':'This bill was made before voiding existed, so players’ totals and udhaar won’t change. Adjust them by hand if needed.'} The void is saved with your account name and can’t be undone.</div>
   <label>Reason (required)</label><input id="vr" placeholder="For example: wrong table, entered twice" style="width:100%">
@@ -408,11 +409,43 @@ function voidM(k){
 }
 function voidB(k){
   const r=$('#vr').value.trim();if(r.length<3){toast('Write a reason for the void');return}
-  const l=S.log.find(x=>lkey(x)===k);if(!l||voids()[k]){closeM();return}
+  const l=eff(S.log.find(x=>lkey(x)===k));if(!l||voids()[k]){closeM();return}
   (l.fx||[]).forEach(f=>{const p=player(f.pid);if(p){p.spent-=f.spent;p.bal-=f.bal}});
   (l.vis||[]).forEach(id=>{const p=player(id);if(p)p.visits=Math.max(0,p.visits-1)});
   S.log.push({ts:Date.now(),kind:'void',ref:k,reason:r,by:EMAIL,amount:0,table:l.table,who:l.who,was:l.amount});
   closeM();toast('Bill voided');render();
+}
+
+/* ---------- edit bills ---------- */
+const edits=()=>{const m={};S.log.forEach(l=>{if(l.kind==='edit')m[l.ref]=l});return m};
+function eff(l,E){const e=l&&(E||edits())[lkey(l)];return e?{...l,amount:e.total,parts:e.parts,method:e.parts[0].method,fx:e.fx,ed:e}:l}
+const partsOf=l=>(l.parts||[{side:'',amount:l.amount,method:l.method}]).map(q=>({side:q.side||'',amount:q.amount,method:q.method}));
+function fxSides(l){        // which part of the bill each player's share belongs to
+  const fx=(l.fx||[]).map(f=>({...f})),P=partsOf(l);if(fx.every(f=>f.pi!==undefined))return fx;
+  let i=0,acc=0;fx.forEach(f=>{f.pi=i;acc+=f.spent;if(i<P.length-1&&acc>=P[i].amount-1){i++;acc=0}});return fx;
+}
+let em=[];
+function editM(k){
+  const l=eff(S.log.find(x=>lkey(x)===k));if(!l)return;
+  const P=partsOf(l),fx=fxSides(l);em=P.map(q=>q.method);
+  modal(`<h3>Edit bill</h3><div class="mute">${esc(l.table)} · ${esc(l.who)}</div>
+  ${P.map((q,i)=>{const ps=fx.filter(f=>f.pi===i);return `<div class="panel" style="padding:10px;margin-top:10px"><b>${q.side?'Side '+esc(q.side)+': ':'Paid by '}${esc(ps.map(f=>nm(f.pid)).join(' & ')||'walk-in')}</b>
+  <label>Amount (Rs)</label><input id="ea${i}" type="number" min="0" value="${q.amount}" style="width:100%">
+  <div class="seg" style="flex-wrap:wrap;margin-top:8px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([m,t])=>`<button class="${em[i]===m?'on':''}" ${m==='credit'&&!ps.length?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="em[${i}]='${m}';[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${t}</button>`).join('')}</div></div>`}).join('')}
+  <label>Reason (required)</label><input id="er" placeholder="For example: paid online, not cash" style="width:100%">
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="editB('${k}')">Save changes</button></div>`);
+}
+function editB(k){
+  const r=$('#er').value.trim();if(r.length<3){toast('Write a reason for the change');return}
+  const o=S.log.find(x=>lkey(x)===k);if(!o||voids()[k]){closeM();return}
+  const l=eff(o),P=partsOf(l),ofx=fxSides(l);
+  const parts=P.map((q,i)=>({side:q.side,amount:Math.max(0,Math.round(+$('#ea'+i).value||0)),method:em[i]}));
+  if(canon(parts)===canon(P)){toast('Nothing changed');return}
+  const fx=[];parts.forEach((q,i)=>{const ps=ofx.filter(f=>f.pi===i);ps.forEach(f=>{const sh=Math.round(q.amount/ps.length);fx.push({pid:f.pid,pi:i,spent:sh,bal:q.method==='credit'?sh:0})})});
+  ofx.forEach(f=>{const p=player(f.pid);if(p){p.spent-=f.spent;p.bal-=f.bal}});
+  fx.forEach(f=>{const p=player(f.pid);if(p){p.spent+=f.spent;p.bal+=f.bal}});
+  S.log.push({ts:Date.now(),kind:'edit',ref:k,reason:r,by:EMAIL,total:parts.reduce((x,q)=>x+q.amount,0),parts,fx,ofx,was:l.amount,table:l.table,who:l.who,lid:uid()});
+  closeM();toast('Bill updated');render();
 }
 
 function rates(){
@@ -572,7 +605,7 @@ function payS(id){
   const t=tbl(id),s=t.s,dc=Math.min(cost(t),+(($('#dc')||{}).value)||0),{fr,amt,tot}=sideAmts(t,dc,sel),parts=[],names=[],fx=[];
   ['A','B'].filter(x=>fr[x]>0).forEach(x=>{
     const ps=payers(s,x);parts.push({side:x,amount:amt[x],method:sm[x]});names.push(payerName(s,x)+(parts.length>1||fr.A*fr.B>0?' '+money(amt[x]):''));
-    ps.forEach(pid=>{const q=player(pid),share=Math.round(amt[x]/ps.length);if(q){q.spent+=share;if(sm[x]==='credit')q.bal+=share;fx.push({pid,spent:share,bal:sm[x]==='credit'?share:0})}});
+    ps.forEach(pid=>{const q=player(pid),share=Math.round(amt[x]/ps.length);if(q){q.spent+=share;if(sm[x]==='credit')q.bal+=share;fx.push({pid,pi:parts.length-1,spent:share,bal:sm[x]==='credit'?share:0})}});
   });
   s.A.concat(s.B).filter(Boolean).forEach(pid=>{const q=player(pid);if(q)q.visits++});
   S.log.push({ts:Date.now(),kind:'session',table:t.name,who:who(s),payer:names.join(' + '),mode:'frame',frames:nFr(s),mins:el(s)/60000,amount:tot,method:parts[0]?parts[0].method:'cash',parts,lid:uid(),by:EMAIL,dc,fx,vis:s.A.concat(s.B).filter(Boolean)});
@@ -602,7 +635,7 @@ function setPay(k,b){pay=k;[...$('#pm').children].forEach(x=>x.classList.remove(
 function pay_(id){
   const t=tbl(id),s=t.s,amt=cost(t)-discount(t),ps=payers(s,sel),fx=[],vis=(s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean);
   (s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean).forEach(pid=>{const p=player(pid);if(p)p.visits++});
-  ps.forEach(pid=>{const p=player(pid),share=Math.round(amt/ps.length);if(p){p.spent+=share;if(pay==='credit')p.bal+=share;fx.push({pid,spent:share,bal:pay==='credit'?share:0})}});
+  ps.forEach(pid=>{const p=player(pid),share=Math.round(amt/ps.length);if(p){p.spent+=share;if(pay==='credit')p.bal+=share;fx.push({pid,pi:0,spent:share,bal:pay==='credit'?share:0})}});
   S.log.push({ts:Date.now(),kind:'session',table:t.name,who:who(s),payer:payerName(s,sel),mode:s.mode,frames:s.fl?s.fl.length:0,mins:el(s)/60000,amount:amt,method:pay,lid:uid(),by:EMAIL,dc:discount(t),fx,vis});
   t.s=null;t.status='free';closeM();toast('Paid '+money(amt)+' · '+t.name+' is free');render();
 }
