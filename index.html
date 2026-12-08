@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <title>CueClub – Snooker club manager</title>
 <meta name="claude:search" content="A snooker club management app prototype. Staff see every table on a live floor view, start hourly or per-frame sessions, pause, transfer tables, and bill with cash, card, online or credit. Includes regular player profiles with balances, a daily summary and editable rates. Similar to a POS for snooker and pool halls.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CueClub">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,26 +94,31 @@ const uid=()=>crypto.randomUUID();
 /* ---------- cloud (Supabase) ---------- */
 const SB_URL='https://varwmhdaaukstowosyni.supabase.co',SB_KEY='sb_publishable_u-dKCoSbE1XafY8iPs6Eqw_HwLw_Syw';
 const sb=supabase.createClient(SB_URL,SB_KEY);
-let S=null,tab='floor',openId=null,CLUB=null,EMAIL='',snap={},recent={},saveT=null,syncing=false,again=false,lastErr='',chan=null;
+let S=null,tab='floor',openId=null,CLUB=null,EMAIL='',UID='',snap={},recent={},saveT=null,syncing=false,again=false,dirty=false,lastErr='',chan=null,lastLoad=0,deferredInstall=null;
+const CK='cueclub-cache-v1';
+const isNet=e=>!navigator.onLine||/fetch|network|offline|load failed/i.test((e&&e.message)||'');
+function writeCache(){if(!S||!CLUB)return;try{localStorage.setItem(CK,JSON.stringify({uid:UID,CLUB,EMAIL,S,snap}))}catch(e){}}
+function readCache(){try{const c=JSON.parse(localStorage.getItem(CK));return c&&c.S&&c.CLUB?c:null}catch(e){return null}}
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x);
 const toPlayer=r=>({id:r.id,name:r.name,phone:r.phone||'',visits:r.visits,spent:+r.spent,bal:+r.balance,created:new Date(r.created_at).getTime()});
 const fromPlayer=p=>({id:p.id,club_id:CLUB.id,name:p.name,phone:p.phone||null,visits:p.visits,spent:p.spent,balance:p.bal});
 const toTable=r=>({id:r.sort_order,dbid:r.id,name:r.name,type:r.type,status:r.status,s:r.session});
 const fromTable=t=>({id:t.dbid,club_id:CLUB.id,name:t.name,type:t.type,status:t.status,session:t.s||null,sort_order:t.id});
 function setSync(k){const e=$('#sync');if(!e)return;
-  e.textContent=k==='ok'?'● Saved':k==='busy'?'● Saving…':'⚠ Not saved';
-  e.style.color=k==='ok'?'var(--free)':k==='busy'?'var(--pause)':'var(--busy)';e.title=k==='err'?lastErr:'';}
-function save(){clearTimeout(saveT);if(S)saveT=setTimeout(sync,400)}
+  e.textContent=k==='ok'?'● Saved':k==='busy'?'● Saving…':k==='off'?'○ Offline · will sync':'⚠ Not saved';
+  e.style.color=k==='ok'?'var(--free)':(k==='busy'||k==='off')?'var(--pause)':'var(--busy)';e.title=k==='err'?lastErr:'';}
+function save(){if(!S)return;dirty=true;writeCache();clearTimeout(saveT);saveT=setTimeout(sync,400)}
 async function sync(){
-  if(!S||!CLUB)return;
-  if(syncing){again=true;return}
-  syncing=true;
+  if(!S||!CLUB)return true;
+  if(syncing){again=true;return false}
+  if(!navigator.onLine){setSync('off');return false}
+  syncing=true;dirty=false;
   try{
     const pr=[],tr=[];
     S.players.forEach(p=>{const r=fromPlayer(p),k='p'+p.id,j=canon(r);if(snap[k]!==j)pr.push({r,k,j})});
     S.tables.forEach(t=>{const r=fromTable(t),k='t'+t.dbid,j=canon(r);if(snap[k]!==j)tr.push({r,k,j})});
     const cj=canon({rates:S.rates,round_mins:S.round}),nb=S.log.filter(l=>!l.bid);
-    if(!pr.length&&!tr.length&&cj===snap.club&&!nb.length){setSync('ok');return}
+    if(!pr.length&&!tr.length&&cj===snap.club&&!nb.length){setSync('ok');return true}
     setSync('busy');
     const mark=x=>x.forEach(o=>recent[o.k]=Date.now());
     mark(pr);mark(tr);
@@ -119,11 +131,16 @@ async function sync(){
       const e=(await sb.from('bills').upsert(rows,{onConflict:'id',ignoreDuplicates:true})).error;
       if(e){nb.forEach(l=>delete l.bid);throw e}
     }
-    setSync('ok');
-  }catch(e){lastErr=e.message||String(e);setSync('err');setTimeout(sync,5000)}
-  finally{syncing=false;if(again){again=false;setTimeout(sync,0)}}
+    setSync('ok');return true;
+  }catch(e){lastErr=e.message||String(e);setSync(isNet(e)?'off':'err');setTimeout(sync,5000);return false}
+  finally{syncing=false;writeCache();if(again){again=false;setTimeout(sync,0)}}
 }
-window.addEventListener('beforeunload',e=>{if(S&&(syncing||saveT)&&$('#sync')&&$('#sync').textContent!=='● Saved'){e.preventDefault();e.returnValue=''}});
+window.addEventListener('online',()=>{sync().then(()=>boot(true))});
+window.addEventListener('offline',()=>setSync('off'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()-lastLoad>60000)boot(true)});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&tab==='rates')render()});
+window.addEventListener('appinstalled',()=>{deferredInstall=null});
+async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render()}
 
 function listen(){
   const f='club_id=eq.'+CLUB.id,on=(t,k)=>({event:'*',schema:'public',table:t,filter:f});
@@ -185,31 +202,42 @@ async function createClub(){
 }
 async function signOut(){
   if(chan)sb.removeChannel(chan);chan=null;
-  await sb.auth.signOut();S=null;CLUB=null;snap={};recent={};authView();
+  await sb.auth.signOut();try{localStorage.removeItem(CK)}catch(e){}S=null;CLUB=null;snap={};recent={};authView();
 }
-async function boot(){
-  msg('Loading…');
+async function boot(quiet){
+  if(quiet&&(!S||$('#modal').innerHTML!==''))return;
+  if(!quiet)msg('Loading…');
+  const c=readCache();
   try{
+    if(!navigator.onLine)throw new Error('offline');
     const g=await sb.auth.getSession();
-    if(!g.data.session){authView();return}
-    EMAIL=g.data.session.user.email||'';
+    if(!g.data.session){if(g.error)throw g.error;S=null;CLUB=null;authView();return}
+    UID=g.data.session.user.id;EMAIL=g.data.session.user.email||'';
+    if(!S&&c&&c.uid===UID){S=c.S;CLUB=c.CLUB;snap=c.snap||{}}   // send changes made while offline first
+    if(S&&CLUB&&!(await sync()))throw new Error('offline');
     const m=await sb.from('club_members').select('role,clubs(id,name,rates,round_mins)').limit(1);
     if(m.error)throw m.error;
-    if(!m.data.length){setupView();return}
-    CLUB=m.data[0].clubs;CLUB.role=m.data[0].role;
+    if(!m.data.length){S=null;setupView();return}
+    const club=m.data[0].clubs;club.role=m.data[0].role;
     const [t,p,b]=await Promise.all([
       sb.from('club_tables').select('*').order('sort_order'),
       sb.from('players').select('*'),
       sb.from('bills').select('id,data,closed_at').order('closed_at',{ascending:false}).limit(2000)]);
     for(const x of [t,p,b])if(x.error)throw x.error;
+    if(quiet&&(dirty||$('#modal').innerHTML!==''))return;       // user changed something meanwhile; keep theirs
+    CLUB=club;
     S={tables:t.data.map(toTable),players:p.data.map(toPlayer),rates:CLUB.rates,round:CLUB.round_mins,
        log:b.data.reverse().map(r=>({...r.data,bid:r.id}))};
     snap={club:canon({rates:S.rates,round_mins:S.round})};
     S.tables.forEach(x=>snap['t'+x.dbid]=canon(fromTable(x)));
     S.players.forEach(x=>snap['p'+x.id]=canon(fromPlayer(x)));
-    document.title=CLUB.name+' · CueClub';
-    if(chan)sb.removeChannel(chan);listen();setSync('ok');render();
-  }catch(e){msg('Could not load: '+(e.message||e),true)}
+    document.title=CLUB.name+' · CueClub';lastLoad=Date.now();
+    if(chan)sb.removeChannel(chan);listen();setSync('ok');writeCache();render();
+  }catch(e){
+    if(!S&&c){S=c.S;CLUB=c.CLUB;EMAIL=c.EMAIL;UID=c.uid;snap=c.snap||{}}
+    if(S){if(!quiet){document.title=CLUB.name+' · CueClub';lastErr=e.message||String(e);setSync(isNet(e)?'off':'err');render()}return}
+    msg('Could not load: '+(e.message||e),true);
+  }
 }
 
 
@@ -336,6 +364,7 @@ function rates(){
   <div class="panel"><b>Hourly rounding</b><div class="tip">Time is rounded up to the next block. Every hourly session bills at least one block.</div>
   <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>
   <div class="panel"><b>Account</b><div class="tip">${esc(CLUB.name)} · signed in as ${esc(EMAIL)}. Rate changes on another device show after a reload.</div>
+  ${deferredInstall?'<button class="btn pri mt" onclick="installApp()">Install CueClub on this device</button>':'<div class="tip">To install: on Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}
   <button class="btn mt" onclick="signOut()">Sign out</button></div>`;
 }
 function setRate(ty,k,v){S.rates[ty][k]=Math.max(0,+v||0);save();toast('Rate saved')}
@@ -523,6 +552,7 @@ function tick(){
 }
 setInterval(tick,1000);
 tick();boot();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
