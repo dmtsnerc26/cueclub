@@ -698,16 +698,19 @@ function billS(id,reset,pick){
   const dc=Math.min(cost(t),keep),{fr,amt,tot}=sideAmts(t,dc,sel),u=rateOf(t).fr*(s.fmt==='2v2'?2:1);
   const rows=['A','B'].filter(x=>fr[x]>0).map(x=>{
     const can=payers(s,x).length>0;if(!can&&sm[x]==='credit')sm[x]='cash';
-    return `<div class="panel" style="padding:10px;margin-top:10px"><div class="row" style="justify-content:space-between"><b>Side ${x}: ${esc(payerName(s,x))}</b><b>${money(amt[x])}</b></div>
+    return `<div class="panel" style="padding:10px;margin-top:10px"><div class="row" style="justify-content:space-between"><b>Side ${x}: ${esc(payerName(s,x))}</b><b id="amt${x}">${money(amt[x])}</b></div>
     <div class="meta">${fr[x]} frame${fr[x]===1?'':'s'} × ${money(u)}</div>
     <div class="seg" style="flex-wrap:wrap;margin-top:6px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===sm[x]?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="sm['${x}']='${k}';billS(${id})">${l}</button>`).join('')}</div></div>`}).join('');
   const who_=`<div class="tip">Each side pays for the frames it lost${c.A+c.B?', including frames settled by deciders':''}.</div>`;
   modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${n} frame${n===1?'':'s'}${s.fmt==='2v2'?' at double rate':''}</div>
   ${who_}${rows}
-  <label>Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" value="${keep||''}" oninput="billS(${id})" style="width:100%">
-  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total</span><span class="big" style="margin:0">${money(tot)}</span></div>
+  <label>Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billUpd(${id})" style="width:100%">
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total</span><span class="big" id="ftot" style="margin:0">${money(tot)}</span></div>
   <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="payS(${id})">Confirm payment</button></div>`);
-  const d=$('#dc');if(keep&&d){d.focus();d.setSelectionRange(d.value.length,d.value.length)}
+}
+function billUpd(id){
+  const t=tbl(id),dc=Math.min(cost(t),Math.max(0,+$('#dc').value||0)),{amt,tot}=sideAmts(t,dc,sel);
+  ['A','B'].forEach(x=>{const e=$('#amt'+x);if(e)e.textContent=money(amt[x])});$('#ftot').textContent=money(tot);
 }
 function payS(id){
   const t=tbl(id),s=t.s,dc=Math.min(cost(t),+(($('#dc')||{}).value)||0),{fr,amt,tot}=sideAmts(t,dc,sel),parts=[],names=[],fx=[];
@@ -729,7 +732,7 @@ function billM(id,pick){
   modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${fr?n+' frame'+(n===1?'':'s')+(s.fmt==='2v2'?' at double rate':''):Math.ceil(el(s)/60000)+' min played'}</div>
   <label>Who lost and pays?</label>${opts}
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Table charge</span><b>${money(cost(t))}</b></div>
-  <label>Discount (Rs)</label><input id="dc" type="number" min="0" value="${keep}" oninput="billTot(${id})" style="width:100%">
+  <label>Discount (Rs)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billTot(${id})" style="width:100%">
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total to pay</span><span class="big" id="tot" style="margin:0"></span></div>
   <label>Payment method</label>
   <div class="seg" id="pm" style="flex-wrap:wrap">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===pay?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="setPay('${k}',this)">${l}</button>`).join('')}</div>
