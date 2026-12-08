@@ -245,7 +245,7 @@ const serWins=(s,x)=>s.ser?s.ser.w.filter(v=>v===x).length:0;
 const nFr=s=>s.fl.length;
 const pend=s=>s.fl.length-(s.mark||0);
 const carryOf=s=>s.carry||{A:0,B:0};
-function sideFr(s,pick){const c=carryOf(s),o={A:c.A,B:c.B};o[pick]+=pend(s);return o}
+function sideFr(s){const c=carryOf(s),o={A:c.A,B:c.B};s.fl.slice(s.mark||0).forEach(x=>o[x]++);return o}
 function sideAmts(t,dc,pick){
   const s=t.s,fr=sideFr(s,pick),n=fr.A+fr.B,tot=Math.max(0,cost(t)-dc),amt={};
   amt.A=n?Math.round(tot*fr.A/n):0;amt.B=tot-amt.A;return{fr,amt,tot};
@@ -472,7 +472,7 @@ function sessM(t){
 let pickBest=3;
 function serUI(t){
   const s=t.s,id=t.id,c=carryOf(s),p=pend(s),canSnap=s.snap&&s.fl.length===s.snap.flLen+1;
-  return `${c.A+c.B?`<div class="meta mt">Settled by deciders: Side A owes ${c.A} frame${c.A===1?'':'s'}, Side B owes ${c.B}. Unsettled frames: ${p}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' (Side '+d.L+' lost)').join(', '):''}</div>`:''}
+  return `${s.fl.length?(o=>`<div class="meta mt">Side A owes ${o.A} frame${o.A===1?'':'s'}, Side B owes ${o.B} frame${o.B===1?'':'s'}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' (Side '+d.L+' lost)').join(', '):''}</div>`)(sideFr(s)):''}
   ${p>0?`<div class="mt"><button class="btn wide" onclick="undoFrame(${id})">Undo last frame</button></div>`:''}
   ${canSnap?`<div class="mt"><button class="btn wide" onclick="undoSettle(${id})">Undo decider</button></div>`:''}
   <label>Decider format</label>
@@ -514,9 +514,9 @@ function billS(id,reset,pick){
     return `<div class="panel" style="padding:10px;margin-top:10px"><div class="row" style="justify-content:space-between"><b>Side ${x}: ${esc(payerName(s,x))}</b><b>${money(amt[x])}</b></div>
     <div class="meta">${fr[x]} frame${fr[x]===1?'':'s'} × ${money(u)}</div>
     <div class="seg" style="flex-wrap:wrap;margin-top:6px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===sm[x]?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="sm['${x}']='${k}';billS(${id})">${l}</button>`).join('')}</div></div>`}).join('');
-  const who_=p?`<label>Who pays for the ${p} unsettled frame${p===1?'':'s'}?</label><div class="seg"><button class="${sel==='A'?'on':''}" onclick="billS(${id},false,'A')">Side A</button><button class="${sel==='B'?'on':''}" onclick="billS(${id},false,'B')">Side B</button></div>`:'';
+  const who_=`<div class="tip">Each side pays for the frames it lost${c.A+c.B?', including frames settled by deciders':''}.</div>`;
   modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${n} frame${n===1?'':'s'}${s.fmt==='2v2'?' at double rate':''}</div>
-  ${c.A+c.B?`<div class="tip">Frames settled by deciders are already assigned. Unsettled frames go to the side chosen below.</div>`:''}${who_}${rows}
+  ${who_}${rows}
   <label>Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" value="${keep||''}" oninput="billS(${id})" style="width:100%">
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total</span><span class="big" style="margin:0">${money(tot)}</span></div>
   <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="payS(${id})">Confirm payment</button></div>`);
