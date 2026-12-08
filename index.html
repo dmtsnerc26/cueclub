@@ -254,11 +254,12 @@ function sideAmts(t,dc,pick){
 }
 const el=s=>s.acc+(s.last?Date.now()-s.last:0);
 function cost(t){
-  const s=t.s,r=S.rates[t.type];
+  const s=t.s,r=rateOf(t);
   if(s.mode==='frame')return nFr(s)*r.fr*(s.fmt==='2v2'?2:1);
   const q=S.round,m=el(s)/60000,mins=Math.max(q,Math.ceil(m/q)*q);
   return Math.round(mins/60*r.hr);
 }
+const rateOf=t=>{const d=S.rates[t.type],o=(S.rates.tables||{})[t.dbid]||{};return{hr:o.hr!=null?o.hr:d.hr,fr:o.fr!=null?o.fr:d.fr}};
 const player=id=>S.players.find(p=>p.id===id);
 const F={pl:{q:'',sort:'new',owe:false},st:{q:'',sort:'az',owe:false}};
 const SORTS=[['new','Newest first'],['az','Name A–Z'],['owe','Udhaar: owes most'],['visits','Most visits'],['spent','Top spenders']];
@@ -355,7 +356,7 @@ function ledger(id){
   const p=player(id),byK={},rows=[],mine=l=>(l&&l.fx||[]).filter(f=>f.pid===id).reduce((x,f)=>x+f.bal,0);
   S.log.forEach(l=>{const k=lkey(l);if(k)byK[k]=l});
   S.log.forEach(l=>{
-    if(l.kind==='session'){const a=mine(l);if(a)rows.push({ts:l.ts,t:'Credit bill · '+l.table+(l.mode==='frame'?' · '+l.frames+' frame'+(l.frames===1?'':'s'):' · '+Math.round(l.mins)+' min'),a})}
+    if(l.kind==='session'){const a=mine(l);if(a)rows.push({ts:l.ts,t:'Credit bill · '+l.table+(l.mode==='frame'?' · '+l.frames+' frame'+(l.frames===1?'':'s'):' · '+Math.round(l.mins)+' min')+(l.who?' · '+l.who:''),a})}
     else if(l.kind==='settle'&&l.pid===id)rows.push({ts:l.ts,t:'Payment received · '+(l.method==='online'?'Online':'Cash'),a:-l.amount})
     else if(l.kind==='credit'&&l.pid===id)rows.push({ts:l.ts,t:'Udhaar added'+(l.note?' · '+l.note:''),a:l.amount})
     else if(l.kind==='edit'){const a=mine({fx:l.fx})-mine({fx:l.ofx});if(a)rows.push({ts:l.ts,t:'Bill edited · '+l.reason,a})}
@@ -519,6 +520,10 @@ function rates(){
   $('#main').innerHTML=`<h2>Rates</h2><div class="row" style="align-items:stretch">
   <div class="panel" style="flex:1;min-width:240px"><b>Snooker tables</b>${f('snooker','hr','Per hour (Rs)')}${f('snooker','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div>
   <div class="panel" style="flex:1;min-width:240px"><b>Pool tables</b>${f('pool','hr','Per hour (Rs)')}${f('pool','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div></div>
+  <div class="panel wrap"><b>Rates for each table</b><div class="tip">Leave a box empty to use the snooker or pool rate above. Fill it in for a table that charges differently, for example a VIP table.</div>
+  <table class="mt"><thead><tr><th>Table</th><th>Per hour (Rs)</th><th>Per frame, 1v1 (Rs)</th></tr></thead><tbody>
+  ${S.tables.map(t=>{const o=(r.tables||{})[t.dbid]||{},d=r[t.type];return `<tr><td>${esc(t.name)}<div class="meta">${t.type==='pool'?'Pool':'Snooker'}</div></td>${['hr','fr'].map(k=>`<td><input type="number" min="0" value="${o[k]!=null?o[k]:''}" placeholder="${d[k]}" onchange="setTRate('${t.dbid}','${k}',this.value)" style="width:100%;min-width:90px"></td>`).join('')}</tr>`}).join('')}
+  </tbody></table></div>
   <div class="panel"><b>Hourly rounding</b><div class="tip">Time is rounded up to the next block. Every hourly session bills at least one block.</div>
   <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>
   <div class="panel"><b>Club name</b><div class="row" style="margin-top:8px"><input id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn" onclick="renameClub()">Save name</button></div></div>
@@ -532,6 +537,11 @@ async function renameClub(){
   const e=(await sb.from('clubs').update({name:n}).eq('id',CLUB.id)).error;
   if(e){toast('Could not save: '+e.message);return}
   CLUB.name=n;document.title=n+' · CueClub';writeCache();toast('Club name saved');render();
+}
+function setTRate(id,k,v){
+  const T=S.rates.tables=S.rates.tables||{},o=T[id]=T[id]||{};
+  if(v===''||v==null)delete o[k];else o[k]=Math.max(0,+v||0);
+  if(!Object.keys(o).length)delete T[id];save();toast(v===''?'Table uses the standard rate':'Table rate saved');
 }
 function setRate(ty,k,v){S.rates[ty][k]=Math.max(0,+v||0);save();toast('Rate saved')}
 
@@ -652,7 +662,7 @@ let sm={A:'cash',B:'cash'};
 function billS(id,reset,pick){
   const t=tbl(id),s=t.s,keep=reset?0:+(($('#dc')||{}).value)||0,n=s.fl.length,p=pend(s),c=carryOf(s);
   if(reset){sm={A:'cash',B:'cash'};sel=p?s.fl[n-1]:'A'}else if(pick)sel=pick;
-  const dc=Math.min(cost(t),keep),{fr,amt,tot}=sideAmts(t,dc,sel),u=S.rates[t.type].fr*(s.fmt==='2v2'?2:1);
+  const dc=Math.min(cost(t),keep),{fr,amt,tot}=sideAmts(t,dc,sel),u=rateOf(t).fr*(s.fmt==='2v2'?2:1);
   const rows=['A','B'].filter(x=>fr[x]>0).map(x=>{
     const can=payers(s,x).length>0;if(!can&&sm[x]==='credit')sm[x]='cash';
     return `<div class="panel" style="padding:10px;margin-top:10px"><div class="row" style="justify-content:space-between"><b>Side ${x}: ${esc(payerName(s,x))}</b><b>${money(amt[x])}</b></div>
@@ -701,7 +711,7 @@ function pay_(id){
   const t=tbl(id),s=t.s,amt=cost(t)-discount(t),ps=payers(s,sel),fx=[],vis=(s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean);
   (s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean).forEach(pid=>{const p=player(pid);if(p)p.visits++});
   ps.forEach(pid=>{const p=player(pid),share=Math.round(amt/ps.length);if(p){p.spent+=share;if(pay==='credit')p.bal+=share;fx.push({pid,pi:0,spent:share,bal:pay==='credit'?share:0})}});
-  S.log.push({ts:Date.now(),kind:'session',table:t.name,who:who(s),payer:payerName(s,sel),mode:s.mode,frames:s.fl?s.fl.length:0,mins:el(s)/60000,amount:amt,method:pay,lid:uid(),by:EMAIL,dc:discount(t),fx,vis});
+  S.log.push({ts:Date.now(),kind:'session',table:t.name,who:s.mode==='frame'?who(s):s.pids.map(nm).concat(s.extra?[s.extra+' walk-in'+(s.extra>1?'s':'')]:[]).join(', '),payer:payerName(s,sel),mode:s.mode,frames:s.fl?s.fl.length:0,mins:el(s)/60000,amount:amt,method:pay,lid:uid(),by:EMAIL,dc:discount(t),fx,vis});
   t.s=null;t.status='free';closeM();toast('Paid '+money(amt)+' · '+t.name+' is free');render();
 }
 
