@@ -603,7 +603,7 @@ function startM(t){
   <label>How are they paying?</label>
   <div class="seg" id="seg"><button class="on" onclick="seg('hour')">By the hour</button><button onclick="seg('frame')">By the frame</button></div>
   <div id="hourBox"><label>Find a regular player</label>${fbar('st','stRows')}<label>Regular players (tick who is playing)</label><div id="hpList"></div>
-  <label>Other players (walk-ins)</label><input id="ex" type="number" min="0" max="10" value="2" style="width:100%">
+  <label>Other players (walk-ins)</label><input id="ex" type="number" min="0" max="10" value="0" inputmode="numeric" onfocus="this.select()" style="width:100%">
   <div class="tip">2 to 10 players. The loser pays for the whole hour.</div></div>
   <div id="frameBox" style="display:none">
   <div class="seg mt" id="fmt"><button class="on" onclick="fmt('1v1')">1 v 1</button><button onclick="fmt('2v2')">2 v 2</button></div>
