@@ -287,11 +287,11 @@ function closeM(){$('#modal').innerHTML='';openId=null}
 /* ---------- views ---------- */
 function drawNav(){
   if(CLUB)$('.brand').innerHTML=`<span class="cn">${esc(CLUB.name)}</span><small>CueClub</small>`;
-  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['rates','Rates']];
+  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['rates','Rates']];
   $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
 }
 function go(k){tab=k;render()}
-function render(){if(!S)return;drawNav();({floor,players,summary,rates}[tab])();save()}
+function render(){if(!S)return;drawNav();({floor,players,summary,reports,rates}[tab])();save()}
 
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
@@ -446,6 +446,71 @@ function editB(k){
   fx.forEach(f=>{const p=player(f.pid);if(p){p.spent+=f.spent;p.bal+=f.bal}});
   S.log.push({ts:Date.now(),kind:'edit',ref:k,reason:r,by:EMAIL,total:parts.reduce((x,q)=>x+q.amount,0),parts,fx,ofx,was:l.amount,table:l.table,who:l.who,lid:uid()});
   closeM();toast('Bill updated');render();
+}
+
+/* ---------- reports ---------- */
+let R={p:'month',from:'',to:''},RX=null,RXk='',RC=null;
+const DAY=864e5,d0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const dlab=ts=>new Date(ts).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'});
+function rRange(){
+  const t=d0(Date.now());let a,b=new Date(+t+DAY);
+  if(R.p==='today')a=t;else if(R.p==='yday'){a=new Date(+t-DAY);b=t}
+  else if(R.p==='week')a=new Date(+t-6*DAY);
+  else if(R.p==='month')a=new Date(t.getFullYear(),t.getMonth(),1);
+  else if(R.p==='lmonth'){a=new Date(t.getFullYear(),t.getMonth()-1,1);b=new Date(t.getFullYear(),t.getMonth(),1)}
+  else{a=d0(R.from?R.from+'T00:00':Date.now());b=new Date(+d0(R.to?R.to+'T00:00':Date.now())+DAY);if(b<=a)b=new Date(+a+DAY)}
+  return[+a,+b];
+}
+function rCalc(){
+  const[a,b]=rRange(),m=new Map();S.log.concat(RX||[]).forEach(l=>{const k=lkey(l)||Math.random();if(!m.has(k))m.set(k,l)});
+  const all=[...m.values()],V={},E={},inR=l=>l.ts>=a&&l.ts<b;
+  all.forEach(l=>{if(l.kind==='void')V[l.ref]=l;if(l.kind==='edit'&&(!E[l.ref]||E[l.ref].ts<l.ts))E[l.ref]=l});
+  const bills=all.filter(l=>l.kind==='session'&&inR(l)).map(l=>eff(l,E)).sort((x,y)=>x.ts-y.ts),ok=bills.filter(l=>!V[lkey(l)]);
+  const by={cash:0,card:0,online:0,credit:0},days={},tabs={},pl={};
+  ok.forEach(l=>{partsOf(l).forEach(q=>by[q.method]+=q.amount);
+    const d=ymd(l.ts),D=days[d]=days[d]||{ts:l.ts,n:0,rev:0,cr:0};D.n++;D.rev+=l.amount;D.cr+=partsOf(l).filter(q=>q.method==='credit').reduce((x,q)=>x+q.amount,0);
+    const T=tabs[l.table]=tabs[l.table]||{n:0,mins:0,rev:0};T.n++;T.mins+=l.mins||0;T.rev+=l.amount;
+    (l.vis||[]).forEach(id=>{(pl[id]=pl[id]||{v:0,sp:0}).v++});(l.fx||[]).forEach(f=>{(pl[f.pid]=pl[f.pid]||{v:0,sp:0}).sp+=f.spent})});
+  const coll=all.filter(l=>l.kind==='settle'&&inR(l)).reduce((x,l)=>x+l.amount,0),rev=ok.reduce((x,l)=>x+l.amount,0);
+  return RC={a,b,bills,V,ok,by,days,tabs,pl,coll,rev,mins:ok.reduce((x,l)=>x+(l.mins||0),0),dc:ok.reduce((x,l)=>x+(l.dc||0),0),
+    vd:bills.filter(l=>V[lkey(l)]),recv:by.cash+by.card+by.online+coll};
+}
+function reports(){
+  rDraw();const[a]=rRange(),k=R.p+R.from+R.to;
+  if(RXk!==k&&S.log.length>=1900&&navigator.onLine&&a<S.log[0].ts){RXk=k;$('#rnote').textContent='Loading older bills…';
+    const[x,y]=rRange().map(t=>new Date(t).toISOString());
+    Promise.all([sb.from('bills').select('id,data').gte('closed_at',x).lt('closed_at',y).limit(20000),
+      sb.from('bills').select('id,data').filter('data->>kind','in','(void,edit)').limit(20000)])
+    .then(([p,q])=>{if(p.error||q.error)throw p.error||q.error;RX=p.data.concat(q.data).map(r=>({...r.data,bid:r.id}));if(tab==='reports')rDraw()})
+    .catch(e=>{RXk='';const n=$('#rnote');if(n)n.textContent='Could not load older bills: '+(e.message||e)});}
+}
+function rDraw(){
+  const c=rCalc(),P=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['lmonth','Last month'],['custom','Custom']];
+  const st=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`,tb=(h,rows,e)=>`<div class="panel wrap"><table><thead><tr>${h}</tr></thead><tbody>${rows||`<tr><td colspan="9" class="mute">${e}</td></tr>`}</tbody></table></div>`;
+  const top=Object.entries(c.pl).filter(([id])=>player(id)).sort((x,y)=>y[1].sp-x[1].sp).slice(0,10);
+  $('#main').innerHTML=`<h2>Reports</h2>
+  <div class="panel"><div class="seg" style="flex-wrap:wrap">${P.map(([k,l])=>`<button class="${R.p===k?'on':''}" onclick="R.p='${k}';reports()">${l}</button>`).join('')}</div>
+  ${R.p==='custom'?`<div class="row mt"><label class="chk" style="margin:0">From <input type="date" value="${R.from}" onchange="R.from=this.value;reports()"></label><label class="chk" style="margin:0">To <input type="date" value="${R.to}" onchange="R.to=this.value;reports()"></label></div>`:''}
+  <div class="row mt" style="justify-content:space-between"><span class="mute">${dlab(c.a)} to ${dlab(c.b-1)}</span><button class="btn" onclick="rCSV()">Export to Excel (CSV)</button></div><div class="tip" id="rnote">${S.log.length>=1900&&!navigator.onLine?'Offline: only recent bills are included.':''}</div></div>
+  <div class="stats">${st('Table revenue',money(c.rev))}${st('Money received',money(c.recv))}${st('Sessions',c.ok.length)}${st('Hours played',(c.mins/60).toFixed(1))}
+  ${st('Udhaar given',money(c.by.credit))}${st('Udhaar collected',money(c.coll))}${st('Discounts given',money(c.dc))}${st('Voided bills',c.vd.length+' · '+money(c.vd.reduce((x,l)=>x+l.amount,0)))}</div>
+  ${tb('<th>Payment method</th><th class="n">Amount</th>',[['Cash','cash'],['Card','card'],['Online','online'],['Credit (udhaar)','credit']].map(([l,k])=>`<tr><td>${l}</td><td class="n">${money(c.by[k])}</td></tr>`).join('')+`<tr><td>Old udhaar collected</td><td class="n">${money(c.coll)}</td></tr>`)}
+  ${tb('<th>Day</th><th class="n">Sessions</th><th class="n">Revenue</th><th class="n">On credit</th>',Object.values(c.days).reverse().map(d=>`<tr><td>${new Date(d.ts).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}</td><td class="n">${d.n}</td><td class="n">${money(d.rev)}</td><td class="n">${money(d.cr)}</td></tr>`).join(''),'No bills in this period.')}
+  ${tb('<th>Table</th><th class="n">Sessions</th><th class="n">Hours</th><th class="n">Revenue</th>',Object.entries(c.tabs).sort((x,y)=>y[1].rev-x[1].rev).map(([n,t])=>`<tr><td>${esc(n)}</td><td class="n">${t.n}</td><td class="n">${(t.mins/60).toFixed(1)}</td><td class="n">${money(t.rev)}</td></tr>`).join(''),'No tables used in this period.')}
+  ${tb('<th>Top players</th><th class="n">Visits</th><th class="n">Paid</th>',top.map(([id,p])=>`<tr><td>${esc(nm(id))}</td><td class="n">${p.v}</td><td class="n">${money(p.sp)}</td></tr>`).join(''),'No regular players billed in this period.')}`;
+}
+function rCSV(){
+  const c=RC||rCalc(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nmM={cash:'Cash',card:'Card',online:'Online',credit:'Credit'};
+  const rows=[[CLUB.name+' · CueClub report'],['From',ymd(c.a),'To',ymd(c.b-1)],[],
+    ['Table revenue',c.rev],['Money received',c.recv],['Sessions',c.ok.length],['Hours played',(c.mins/60).toFixed(1)],
+    ['Cash',c.by.cash],['Card',c.by.card],['Online',c.by.online],['Udhaar given',c.by.credit],['Udhaar collected',c.coll],['Discounts',c.dc],['Voided bills',c.vd.length],[],
+    ['Date','Time','Table','Players','Paid by','Billing','Amount','Payment','Discount','Status','Note']];
+  c.bills.forEach(l=>{const v=c.V[lkey(l)];rows.push([ymd(l.ts),new Date(l.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),l.table,l.who,l.payer,
+    l.mode==='frame'?l.frames+' frames':Math.round(l.mins)+' min',l.amount,partsOf(l).map(p=>nmM[p.method]+(partsOf(l).length>1?' '+p.amount:'')).join(' + '),l.dc||0,
+    v?'Voided':l.ed?'Edited':'Paid',v?v.reason:l.ed?l.ed.reason:''])});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download=CLUB.name.replace(/[^\w-]+/g,'_')+'_'+ymd(c.a)+'_to_'+ymd(c.b-1)+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Report downloaded');
 }
 
 function rates(){
