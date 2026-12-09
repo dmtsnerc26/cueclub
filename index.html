@@ -706,23 +706,28 @@ function sessM(t){
 }
 let pickBest=3;
 function serUI(t){
-  const s=t.s,id=t.id,c=carryOf(s),p=pend(s),canSnap=s.snap&&s.fl.length===s.snap.flLen+1,can=canDec(s);
+  const s=t.s,id=t.id,c=carryOf(s),p=pend(s),canSnap=s.snap&&s.fl.length===s.snap.flLen+1,can=canDec(s);while(pickBest>3&&!fmtOk(t,pickBest))pickBest-=2;
   return `${s.fl.length?(o=>`<div class="meta mt">${esc(sn(s,'A'))} owes ${o.A} frame${o.A===1?'':'s'}, ${esc(sn(s,'B'))} owes ${o.B} frame${o.B===1?'':'s'}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', '):''}</div>`)(sideFr(s)):''}
   ${p>0?`<div class="mt"><button class="btn wide" onclick="undoFrame(${id})">Undo last frame</button></div>`:''}
   ${canSnap?`<div class="mt"><button class="btn wide" onclick="undoSettle(${id})">Undo decider</button></div>`:''}
   ${(s.ud||[]).length?`<div class="tip">Old udhaar cleared when this is billed: ${s.ud.map(u=>esc(nm(u.pid))+' '+money(u.amt)).join(', ')}</div>`:''}
   <label>Decider format</label>
-  <div class="seg" style="flex-wrap:wrap">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" onclick="pickBest=${b};sessM(tbl(${id}))">Best of ${b}</button>`).join('')}</div>
+  <div class="seg" style="flex-wrap:wrap">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" ${fmtOk(t,b)?'':'disabled style="opacity:.35;cursor:not-allowed"'} onclick="pickBest=${b};sessM(tbl(${id}))">Best of ${b}</button>`).join('')}</div>
   <label>Who lost the best of ${pickBest} decider?</label>
-  <div class="row"><button class="btn" style="flex:1" ${can?'':'disabled'} onclick="decider(${id},'A')">${esc(sn(s,'A'))} lost the decider</button><button class="btn" style="flex:1" ${can?'':'disabled'} onclick="decider(${id},'B')">${esc(sn(s,'B'))} lost the decider</button></div>
-  <div class="tip">${can?`The loser gets one extra frame, and ${(pickBest-1)/2} frame${pickBest===3?'':'s'} move${pickBest===3?'s':''} from the winner to the loser. If the winner owes no frames, that frame price comes off their old udhaar instead, and the loser pays it.`:'A decider needs both players to owe at least 1 frame, or to have old udhaar.'}</div>`;
+  <div class="row"><button class="btn" style="flex:1" ${btnOk(t,'A',pickBest)?'':'disabled'} onclick="decider(${id},'A')">${esc(sn(s,'A'))} lost the decider</button><button class="btn" style="flex:1" ${btnOk(t,'B',pickBest)?'':'disabled'} onclick="decider(${id},'B')">${esc(sn(s,'B'))} lost the decider</button></div>
+  <div class="tip">${can?`The loser gets one extra frame, and ${(pickBest-1)/2} frame${pickBest===3?'':'s'} move${pickBest===3?'s':''} from the winner to the loser. If the winner owes no frames, that frame price comes off their old udhaar instead, and the loser pays it.`:'A decider needs both players to owe at least 1 frame, or to have old udhaar.'}${can&&pickBest>3&&!(btnOk(t,'A',pickBest)&&btnOk(t,'B',pickBest))?` A side that owes fewer than ${(pickBest-1)/2} frames cannot be the winner of a best of ${pickBest}, so its opponent’s button is off.`:''}${can&&[5,7,9,11].some(b=>!fmtOk(t,b))?' Longer formats unlock when a player owes enough frames to give.':''}</div>`;
 }
 const udOf=(s,pid)=>(s.ud||[]).filter(u=>u.pid===pid).reduce((x,u)=>x+u.amt,0);
 const avail=(s,pid)=>Math.max(0,((player(pid)||{}).bal||0)-udOf(s,pid));
 const sideUd=(s,x)=>s[x].filter(Boolean).reduce((a,pid)=>a+avail(s,pid),0);
 const canDec=s=>{const o=sideFr(s);return['A','B'].every(x=>o[x]>=1||sideUd(s,x)>0)};
+const unitOf=t=>rateOf(t).fr*(t.s.fmt==='2v2'?2:1);
+const capOf=(t,x)=>{const u=unitOf(t);return sideFr(t.s)[x]+(u>0?Math.floor(sideUd(t.s,x)/u):0)};
+const fmtOk=(t,b)=>b<=3||Math.max(capOf(t,'A'),capOf(t,'B'))>=(b-1)/2;
+const btnOk=(t,L,b)=>canDec(t.s)&&(b<=3||capOf(t,L==='A'?'B':'A')>=(b-1)/2);
 function decider(id,L){
   const t=tbl(id),s=t.s;if(!canDec(s)){toast('Both players need a frame owed or old udhaar for a decider');return}
+  if(!btnOk(t,L,pickBest)){toast('The winner does not owe enough frames for a best of '+pickBest);return}
   const W=L==='A'?'B':'A',c=carryOf(s),cnt=sideFr(s),k=(pickBest-1)/2,unit=rateOf(t).fr*(s.fmt==='2v2'?2:1);
   s.snap={flLen:s.fl.length,mark:s.mark||0,carry:{A:c.A,B:c.B},ud:(s.ud||[]).length,xf:s.xf||0};
   const m=Math.min(cnt[W],k),cov=unit>0?Math.min(k-m,Math.floor(sideUd(s,W)/unit)):0;
