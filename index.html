@@ -715,7 +715,7 @@ function serUI(t){
   <div class="seg" style="flex-wrap:wrap">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" ${fmtOk(t,b)?'':'disabled style="opacity:.35;cursor:not-allowed"'} onclick="pickBest=${b};sessM(tbl(${id}))">Best of ${b}</button>`).join('')}</div>
   <label>Who lost the best of ${pickBest} decider?</label>
   <div class="row"><button class="btn" style="flex:1" ${btnOk(t,'A',pickBest)?'':'disabled'} onclick="decider(${id},'A')">${esc(sn(s,'A'))} lost the decider</button><button class="btn" style="flex:1" ${btnOk(t,'B',pickBest)?'':'disabled'} onclick="decider(${id},'B')">${esc(sn(s,'B'))} lost the decider</button></div>
-  <div class="tip">${can?`The loser gets one extra frame, and ${(pickBest-1)/2} frame${pickBest===3?'':'s'} move${pickBest===3?'s':''} from the winner to the loser. If the winner owes no frames, that frame price comes off their old udhaar instead, and the loser pays it.`:'A decider needs both players to owe at least 1 frame, or to have old udhaar.'}${can&&pickBest>3&&!(btnOk(t,'A',pickBest)&&btnOk(t,'B',pickBest))?` A side that owes fewer than ${(pickBest-1)/2} frames cannot be the winner of a best of ${pickBest}, so its opponent’s button is off.`:''}${can&&[5,7,9,11].some(b=>!fmtOk(t,b))?' Longer formats unlock when a player owes enough frames to give.':''}</div>`;
+  <div class="tip">${can?`The loser gets one extra frame, and ${(pickBest-1)/2} frame${pickBest===3?'':'s'} move${pickBest===3?'s':''} from the winner to the loser. If the winner owes no frames, that frame price comes off their old udhaar instead, and the loser pays it.`:'A decider needs both players to owe at least 1 frame, or to have old udhaar.'}${can&&[5,7,9,11].some(b=>!fmtOk(t,b))?' A longer format needs both players to have enough frames (or udhaar worth that many frames) to give, because either one could win.':''}</div>`;
 }
 const udOf=(s,pid)=>(s.ud||[]).filter(u=>u.pid===pid).reduce((x,u)=>x+u.amt,0);
 const avail=(s,pid)=>Math.max(0,((player(pid)||{}).bal||0)-udOf(s,pid));
@@ -723,8 +723,8 @@ const sideUd=(s,x)=>s[x].filter(Boolean).reduce((a,pid)=>a+avail(s,pid),0);
 const canDec=s=>{const o=sideFr(s);return['A','B'].every(x=>o[x]>=1||sideUd(s,x)>0)};
 const unitOf=t=>rateOf(t).fr*(t.s.fmt==='2v2'?2:1);
 const capOf=(t,x)=>{const u=unitOf(t);return sideFr(t.s)[x]+(u>0?Math.floor(sideUd(t.s,x)/u):0)};
-const fmtOk=(t,b)=>b<=3||Math.max(capOf(t,'A'),capOf(t,'B'))>=(b-1)/2;
-const btnOk=(t,L,b)=>canDec(t.s)&&(b<=3||capOf(t,L==='A'?'B':'A')>=(b-1)/2);
+const fmtOk=(t,b)=>b<=3||Math.min(capOf(t,'A'),capOf(t,'B'))>=(b-1)/2;
+const btnOk=(t,L,b)=>canDec(t.s)&&fmtOk(t,b);
 function decider(id,L){
   const t=tbl(id),s=t.s;if(!canDec(s)){toast('Both players need a frame owed or old udhaar for a decider');return}
   if(!btnOk(t,L,pickBest)){toast('The winner does not owe enough frames for a best of '+pickBest);return}
