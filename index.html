@@ -145,7 +145,9 @@ const hms=ms=>{const s=Math.floor(ms/1000);return[s/3600|0,(s/60|0)%60,s%60].map
 const uid=()=>crypto.randomUUID();
 /* ---------- cloud (Supabase) ---------- */
 const SB_URL='https://varwmhdaaukstowosyni.supabase.co',SB_KEY='sb_publishable_u-dKCoSbE1XafY8iPs6Eqw_HwLw_Syw';
+let RECOVERY=/type=recovery/.test(location.hash),LINKERR=/error_description=/.test(location.hash)?(new URLSearchParams(location.hash.slice(1)).get('error_description')||'').replace(/\+/g,' '):'';
 const sb=supabase.createClient(SB_URL,SB_KEY);
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;recoveryView()}});
 let S=null,tab='floor',openId=null,CLUB=null,EMAIL='',UID='',snap={},recent={},saveT=null,syncing=false,again=false,dirty=false,lastErr='',chan=null,lastLoad=0,deferredInstall=null;
 const CK='cueclub-cache-v1';
 const isNet=e=>!navigator.onLine||/fetch|network|offline|load failed/i.test((e&&e.message)||'');
@@ -222,8 +224,9 @@ function authView(mode){
   $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto"><h2>${inn?'Log in':'Create your club account'}</h2>
   <label>Email</label><input id="em" type="email" autocomplete="username" style="width:100%">
   <label>Password (6+ characters)</label><input id="pw" type="password" autocomplete="${inn?'current-password':'new-password'}" style="width:100%" onkeydown="if(event.key==='Enter')doAuth('${mode}')">
-  <div id="aerr" class="tip" style="color:var(--busy)"></div>
+  <div id="aerr" class="tip" style="color:var(--busy)">${LINKERR?'That reset link has expired or was already used. Use Forgot password to get a new one.':''}</div>
   <button class="btn pri wide mt" onclick="doAuth('${mode}')">${inn?'Log in':'Create account'}</button>
+  ${inn?'<div class="tip mt"><a href="#" onclick="forgotView();return false">Forgot password?</a></div>':''}
   <div class="tip mt">${inn?'New club? <a href="#" onclick="authView(\'up\');return false">Create an account</a>':'Already have an account? <a href="#" onclick="authView(\'in\');return false">Log in</a>'}</div></div>`;
 }
 async function doAuth(mode){
@@ -233,6 +236,54 @@ async function doAuth(mode){
   if(r.error){er.textContent=r.error.message;return}
   if(!r.data.session){er.textContent='Check your email to confirm the account, then log in.';return}
   boot();
+}
+function forgotView(){
+  $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto"><h2>Reset your password</h2>
+  <div class="tip">Enter your account email. We will email you a link to choose a new password.</div>
+  <label>Email</label><input id="em" type="email" autocomplete="username" style="width:100%" onkeydown="if(event.key==='Enter')sendReset()">
+  <div id="aerr" class="tip"></div>
+  <button class="btn pri wide mt" id="rb" onclick="sendReset()">Send reset link</button>
+  <div class="tip mt"><a href="#" onclick="authView('in');return false">Back to log in</a></div></div>`;
+}
+async function sendReset(){
+  const email=$('#em').value.trim(),er=$('#aerr');if(!email){er.style.color='var(--busy)';er.textContent='Enter your email.';return}
+  $('#rb').disabled=true;er.style.color='';er.textContent='Sending…';
+  const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  $('#rb').disabled=false;
+  if(r.error){er.style.color='var(--busy)';er.textContent=r.error.message;return}
+  er.textContent='If that email has an account, a reset link is on its way. Check your inbox and spam folder.';
+}
+function recoveryView(){
+  $('#nav').innerHTML='';$('#sync').textContent='';
+  $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto"><h2>Choose a new password</h2>
+  <label>New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
+  <label>Type it again</label><input id="np2" type="password" autocomplete="new-password" style="width:100%" onkeydown="if(event.key==='Enter')saveNewPw()">
+  <div id="aerr" class="tip" style="color:var(--busy)"></div>
+  <button class="btn pri wide mt" id="nb" onclick="saveNewPw()">Save new password</button></div>`;
+}
+async function saveNewPw(){
+  const a=$('#np').value,b=$('#np2').value,er=$('#aerr');
+  if(a.length<6){er.textContent='Use 6 or more characters.';return}
+  if(a!==b){er.textContent='The two passwords do not match.';return}
+  $('#nb').disabled=true;
+  const r=await sb.auth.updateUser({password:a});
+  if(r.error){er.textContent=r.error.message;$('#nb').disabled=false;return}
+  RECOVERY=false;history.replaceState(null,'',location.pathname);toast('Password changed');boot();
+}
+function changePwM(){
+  modal(`<h3>Change password</h3><label>New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
+  <label>Type it again</label><input id="np2" type="password" autocomplete="new-password" style="width:100%">
+  <div id="aerr" class="tip" style="color:var(--busy)"></div>
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" id="nb" onclick="saveNewPw2()">Save password</button></div>`);
+}
+async function saveNewPw2(){
+  const a=$('#np').value,b=$('#np2').value,er=$('#aerr');
+  if(a.length<6){er.textContent='Use 6 or more characters.';return}
+  if(a!==b){er.textContent='The two passwords do not match.';return}
+  if(!navigator.onLine){er.textContent='Connect to the internet to change your password.';return}
+  $('#nb').disabled=true;const r=await sb.auth.updateUser({password:a});
+  if(r.error){er.textContent=r.error.message;$('#nb').disabled=false;return}
+  closeM();toast('Password changed');
 }
 function setupView(){
   $('#nav').innerHTML='';$('#sync').textContent='';
@@ -257,6 +308,7 @@ async function signOut(){
   await sb.auth.signOut();try{localStorage.removeItem(CK)}catch(e){}S=null;CLUB=null;snap={};recent={};authView();
 }
 async function boot(quiet){
+  if(RECOVERY){recoveryView();return}
   if(quiet&&(!S||$('#modal').innerHTML!==''))return;
   if(!quiet)msg('Loading…');
   const c=readCache();
@@ -595,7 +647,7 @@ function rates(){
   <div class="panel"><b>Club name</b><div class="row" style="margin-top:8px"><input id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn" onclick="renameClub()">Save name</button></div></div>
   <div class="panel"><b>Account</b><div class="tip">Signed in as ${esc(EMAIL)}. Rate changes on another device show after a reload.</div>
   ${deferredInstall?'<button class="btn pri mt" onclick="installApp()">Install CueClub on this device</button>':'<div class="tip">To install: on Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}
-  <button class="btn mt" onclick="signOut()">Sign out</button></div>`;
+  <div class="row mt"><button class="btn" onclick="changePwM()">Change password</button><button class="btn" onclick="signOut()">Sign out</button></div></div>`;
 }
 async function renameClub(){
   const n=$('#cname').value.trim();if(n.length<2){toast('Enter the club name');return}

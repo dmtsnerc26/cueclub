@@ -1,5 +1,5 @@
 // CueClub service worker: lets the app open without internet.
-const V='cueclub-v2';
+const V='cueclub-v3';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 self.addEventListener('install',e=>{
