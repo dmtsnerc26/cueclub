@@ -22,6 +22,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.38;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .brand{font:700 24px 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em;line-height:1.05;min-width:0}
@@ -710,7 +711,7 @@ function serUI(t){
   return `${s.fl.length?(o=>`<div class="meta mt">${esc(sn(s,'A'))} owes ${o.A} frame${o.A===1?'':'s'}, ${esc(sn(s,'B'))} owes ${o.B} frame${o.B===1?'':'s'}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', '):''}</div>`)(sideFr(s)):''}
   ${p>0?`<div class="mt"><button class="btn wide" onclick="undoFrame(${id})">Undo last frame</button></div>`:''}
   ${canSnap?`<div class="mt"><button class="btn wide" onclick="undoSettle(${id})">Undo decider</button></div>`:''}
-  ${(s.ud||[]).length?`<div class="tip">Old udhaar cleared when this is billed: ${s.ud.map(u=>esc(nm(u.pid))+' '+money(u.amt)).join(', ')}</div>`:''}
+  ${s.A.concat(s.B).filter(pid=>pid&&player(pid)&&(player(pid).bal>0||udOf(s,pid)>0)).map(pid=>`<div class="tip">${esc(nm(pid))}: udhaar ${money(player(pid).bal)}${udOf(s,pid)?` · ${money(udOf(s,pid))} already used by deciders (cleared when billed)`:''} · <b>${money(avail(s,pid))} left to use</b></div>`).join('')}
   <label>Decider format</label>
   <div class="seg" style="flex-wrap:wrap">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" ${fmtOk(t,b)?'':'disabled style="opacity:.35;cursor:not-allowed"'} onclick="pickBest=${b};sessM(tbl(${id}))">Best of ${b}</button>`).join('')}</div>
   <label>Who lost the best of ${pickBest} decider?</label>
