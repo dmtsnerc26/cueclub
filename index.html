@@ -76,6 +76,44 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:30}
 .tip{font-size:13px;color:var(--mute);margin-top:8px}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--text);font-size:16px}.chk input{width:18px;height:18px;padding:0}
+/* ---- professional theme ---- */
+:root{--bg:#eff3f1;--panel:#fff;--line:#d9e1dc;--text:#101814;--mute:#5b6a63;--chalk:#14804f;--chalk-t:#fff;--free:#14804f;--busy:#d23a2e;--pause:#b88700;--shadow:0 1px 2px rgba(16,24,20,.06),0 6px 18px rgba(16,24,20,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b100f;--panel:#131a18;--line:#233029;--text:#e8efec;--mute:#8a9b94;--chalk:#37d08f;--chalk-t:#03150d;--free:#37d08f;--busy:#ff6b5e;--pause:#f0c24a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28)}}
+:root[data-theme="dark"]{--bg:#0b100f;--panel:#131a18;--line:#233029;--text:#e8efec;--mute:#8a9b94;--chalk:#37d08f;--chalk-t:#03150d;--free:#37d08f;--busy:#ff6b5e;--pause:#f0c24a}
+body{background:radial-gradient(900px 420px at 50% -160px,color-mix(in srgb,var(--chalk) 16%,transparent),transparent),var(--bg);background-attachment:fixed}
+header{background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px}.bt{min-width:0}
+.logo{width:36px;height:36px;flex:none;border-radius:11px;background:linear-gradient(145deg,#23a06b,#0b4a31);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}.logo svg{width:24px;height:24px}
+nav button{display:flex;align-items:center;gap:8px;border-radius:10px;transition:background .15s,color .15s}
+nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+nav button.on{background:color-mix(in srgb,var(--chalk) 16%,transparent);color:var(--chalk);font-weight:600}
+.clock#clock{background:var(--bg);border:1px solid var(--line);padding:4px 12px;border-radius:99px;color:var(--text)}
+h2{letter-spacing:.01em}
+.panel{border-radius:16px;box-shadow:var(--shadow)}
+.btn{border-radius:10px}.btn.pri{box-shadow:0 2px 10px color-mix(in srgb,var(--chalk) 35%,transparent)}
+input,select{border-radius:10px}input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--chalk) 55%,transparent);border-color:var(--chalk)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+.kpi span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.kpi b{display:block;font:700 28px/1.15 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi small{color:var(--mute);font-size:13px}
+.card{border-radius:18px;border:1px solid var(--line);border-left-width:1px;padding:16px 18px;min-height:168px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s,border-color .15s}
+.card:hover{transform:translateY(-2px)}
+.card.busy{background:linear-gradient(160deg,color-mix(in srgb,var(--busy) 15%,var(--panel)),var(--panel) 75%);border-color:color-mix(in srgb,var(--busy) 45%,var(--line))}
+.card.paused{background:linear-gradient(160deg,color-mix(in srgb,var(--pause) 15%,var(--panel)),var(--panel) 75%);border-color:color-mix(in srgb,var(--pause) 45%,var(--line))}
+.card.free:hover{border-color:var(--chalk)}
+.card .top{align-items:flex-start}.card .top b{display:block;line-height:1.1}
+.chip{display:inline-block;font-size:12px;color:var(--mute);margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);white-space:nowrap}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.free{color:var(--free)}.pill.busy{color:var(--busy)}.pill.paused{color:var(--pause)}.pill.off{color:var(--off)}
+.pill.busy::before{animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.25}}
+.amt{display:inline-block;align-self:flex-start;background:color-mix(in srgb,var(--text) 8%,transparent);padding:3px 12px;border-radius:99px;font-size:15px}
+.cta{margin-top:auto;display:flex;align-items:center;gap:10px;color:var(--mute);font-weight:600;font-size:15px}
+.cta i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;border:1.5px dashed color-mix(in srgb,var(--chalk) 60%,transparent);color:var(--chalk)}
+.card.free:hover .cta{color:var(--chalk)}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:10px 12px}.kpi b{font-size:24px}.card{border-radius:16px;padding:12px 14px;min-height:140px}.logo{width:32px;height:32px}.logo svg{width:21px;height:21px}}
 @media(max-width:700px){
   header{padding:10px 14px;gap:8px;flex-wrap:nowrap}
   .brand{font-size:21px}.brand .cn{max-width:52vw}
@@ -123,12 +161,22 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   .vtab td:nth-child(4){grid-column:1/3;grid-row:3}
   .btab td[colspan],.vtab td[colspan]{grid-column:1/3;grid-row:auto}
 }
+@media(max-width:700px){
+  nav button{flex-direction:column;gap:3px;font-size:11px;padding:7px 2px 6px;border-radius:12px}
+  nav svg{width:22px;height:22px}nav button.on{font-weight:600}
+  .clock#clock{padding:3px 10px;font-size:15px}
+  header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel)}
+  nav{backdrop-filter:none}
+  .card .top{flex-direction:column-reverse;align-items:flex-start;gap:6px}
+  .card .top b{font-size:20px}.pill{font-size:11px;padding:2px 9px}
+  .kpi span{font-size:11px}
+}
 @media(prefers-reduced-motion:no-preference){.ov{animation:f .15s}@keyframes f{from{opacity:0}}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">CueClub</div>
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6.2" fill="#fff"/><circle cx="7.1" cy="12" r="1.6" fill="#d6efe3"/><circle cx="17" cy="8" r="4" fill="#e5483d"/><circle cx="15.8" cy="6.7" r="1.1" fill="#ff9a90"/></svg></span><span class="bt"><span class="cn">CueClub</span></span></div>
   <nav id="nav"></nav>
   <div class="sp"></div>
   <div class="clock" id="sync" style="font-size:14px;margin-right:12px"></div>
@@ -388,26 +436,29 @@ function modal(html){$('#modal').innerHTML='<div class="ov" onclick="if(event.ta
 function closeM(){$('#modal').innerHTML='';openId=null}
 
 /* ---------- views ---------- */
+const LOGO='<span class="logo"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6.2" fill="#fff"/><circle cx="7.1" cy="12" r="1.6" fill="#d6efe3"/><circle cx="17" cy="8" r="4" fill="#e5483d"/><circle cx="15.8" cy="6.7" r="1.1" fill="#ff9a90"/></svg></span>';
+const IC={floor:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="1.3"/><path d="M13 12h5"/>',players:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.9-5 5.5-5s4.9 1.7 5.5 5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.3c1.6.7 2.6 2.3 3 4.7"/>',summary:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',reports:'<path d="M5 20V10M12 20V4M19 20v-7"/>',rates:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
 function drawNav(){
-  if(CLUB)$('.brand').innerHTML=`<span class="cn">${esc(CLUB.name)}</span><small>CueClub</small>`;
+  if(CLUB)$('.brand').innerHTML=`${LOGO}<span class="bt"><span class="cn">${esc(CLUB.name)}</span><small>CueClub</small></span>`;
   const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['rates','Rates']];
-  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
 }
 function go(k){tab=k;render()}
 function render(){if(!S)return;drawNav();({floor,players,summary,reports,rates}[tab])();save()}
 
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
+  const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
   $('#main').innerHTML=`<h2>Tables</h2>
-  <div class="legend"><span><i class="dot" style="background:var(--free)"></i>${c.free} free</span><span><i class="dot" style="background:var(--busy)"></i>${c.busy} playing</span><span><i class="dot" style="background:var(--pause)"></i>${c.paused} paused</span></div>
+  <div class="kpis"><div class="kpi"><span>Playing now</span><b>${c.busy+c.paused}<small> / ${S.tables.length}</small></b></div><div class="kpi"><span>Free tables</span><b>${c.free}</b></div>
+  <div class="kpi"><span>Today’s revenue</span><b>${money(rev)}</b></div><div class="kpi"><span>Udhaar owed</span><b>${money(owed)}</b></div></div>
   <div class="grid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
     return `<button class="card ${t.status}" onclick="tapTable(${t.id})">
-      <div class="top"><b>${esc(t.name)}</b><small>${t.type==='snooker'?'Snooker':'Pool'}</small></div>
-      <div class="state">${stateLabel[t.status]}</div>
+      <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
       ${live?`<div class="time" data-tm="${t.id}">${s.mode==='frame'?s.fl.length+' frame'+(s.fl.length===1?'':'s'):hms(el(s))}</div>
       <div class="meta">${s.mode==='frame'?s.fmt:'Hourly'} · ${esc(who(s))}</div>
-      <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`:`<div class="meta" style="margin-top:auto">${t.status==='free'?'Tap to start a session':'Tap to return to service'}</div>`}
+      <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`:`<div class="cta">${t.status==='free'?'<i>+</i>Start session':'Return to service'}</div>`}
     </button>`}).join('')}</div>`;
 }
 
