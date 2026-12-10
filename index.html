@@ -324,9 +324,9 @@ async function saveNewPw(){
 function settingsM(){
   if(!S)return;
   const rows=S.tables.map(t=>{const live=t.status==='busy'||t.status==='paused';
-    return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Table name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Table type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button></div>`}).join('');
+    return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Table name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Table type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button><label class="chk" style="flex:1 0 100%;margin:0"><input type="checkbox" ${isRoom(t)?'checked':''} onchange="setRoom(${t.id},this.checked)">Private room</label></div>`}).join('');
   modal(`<h3>Settings</h3><div class="ptitle mt">Tables</div><div class="tip" style="margin-top:0">Rename a table, change its type, or remove it. A table with a running session can’t be changed.</div>${rows}
-  <div class="ptitle mt">Add a table</div><div class="trow"><input id="nt" placeholder="Table ${S.tables.length+1}" maxlength="30"><select id="ntt"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable()">Add</button></div>
+  <div class="ptitle mt">Add a table</div><div class="trow"><input id="nt" placeholder="Table ${S.tables.length+1}" maxlength="30"><select id="ntt"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable()">Add</button><label class="chk" style="flex:1 0 100%;margin:0"><input type="checkbox" id="ntr">Private room</label></div>
   <div class="row mt"><button class="btn wide" onclick="closeM()">Done</button></div>`);
 }
 function renTable(id,v){
@@ -336,11 +336,13 @@ function renTable(id,v){
   if(t.name===v)return;t.name=v;save();render();toast('Table renamed');
 }
 function typeTable(id,v){const t=tbl(id);if(t.type===v)return;t.type=v;save();render();toast(t.name+' is now a '+(v==='pool'?'pool':'snooker')+' table')}
+function setRoom(id,on){const t=tbl(id),R=S.rates.rooms=S.rates.rooms||{};if(on)R[t.dbid]=true;else delete R[t.dbid];save();render();toast(t.name+(on?' is now a private room':' is a normal table'))}
 function addTable(){
   if(S.tables.length>=40){toast('You can have up to 40 tables');return}
   const id=Math.max(0,...S.tables.map(t=>t.id))+1;let name=$('#nt').value.trim()||'Table '+(S.tables.length+1);
   if(S.tables.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('Another table already has that name');return}
   S.tables.push({id,dbid:crypto.randomUUID(),name,type:$('#ntt').value,status:'free',s:null});
+  const r=$('#ntr').checked;if(r){S.rates.rooms=S.rates.rooms||{};S.rates.rooms[S.tables[S.tables.length-1].dbid]=true}
   save();render();settingsM();toast(name+' added');
 }
 function rmTableM(id){
@@ -352,7 +354,7 @@ function rmTableM(id){
 function rmTable(id){
   const t=tbl(id);if(!t||t.status==='busy'||t.status==='paused'||S.tables.length<=1){settingsM();return}
   S.tables=S.tables.filter(x=>x.id!==id);S.rm=(S.rm||[]).concat(t.dbid);
-  if(S.rates.tables)delete S.rates.tables[t.dbid];
+  if(S.rates.tables)delete S.rates.tables[t.dbid];if(S.rates.rooms)delete S.rates.rooms[t.dbid];
   delete snap['t'+t.dbid];save();render();settingsM();toast(t.name+' removed');
 }
 function changePwM(){
@@ -484,6 +486,7 @@ function drawNav(){
 function go(k){tab=k;render()}
 function render(){if(!S)return;drawNav();({floor,players,summary,reports,rates}[tab])();save()}
 
+const isRoom=t=>!!((S.rates.rooms||{})[t.dbid]);
 function tableArt(t){
   const pool=t.type==='pool',felt=pool?'#1d6fa5':'#15794a',pk=pool?5.8:4.6,live=t.status==='busy'||t.status==='paused';
   const ball=(x,y,c,r=2.7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-.8}" cy="${y-.9}" r="${r*.3}" fill="#fff" fill-opacity=".55"/>`;
@@ -499,7 +502,10 @@ function tableArt(t){
   }
   if(live)b+=ball(pool?55:30,pool?50:56,'#fafafa',2.9);
   const P=[[9,9],[191,9],[9,91],[191,91],[100,8],[100,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${pk}" fill="#0a0a0a"/>`).join('');
-  return `<svg class="tart" viewBox="0 0 200 100" aria-hidden="true"><rect width="200" height="100" rx="10" fill="#5c3a1d"/><rect x="3" y="3" width="194" height="94" rx="8" fill="none" stroke="#7d5330"/><rect x="9" y="9" width="182" height="82" rx="2" fill="${felt}"/><rect x="9" y="9" width="182" height="82" rx="2" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2"/>${P}${b}</svg>`;
+  const core=`<rect width="200" height="100" rx="10" fill="#5c3a1d"/><rect x="3" y="3" width="194" height="94" rx="8" fill="none" stroke="#7d5330"/><rect x="9" y="9" width="182" height="82" rx="2" fill="${felt}"/><rect x="9" y="9" width="182" height="82" rx="2" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2"/>${P}${b}`;
+  if(!isRoom(t))return `<svg class="tart" viewBox="0 0 200 100" aria-hidden="true">${core}</svg>`;
+  let pl='';for(let x=14;x<200;x+=14)pl+=`M${x} 4V96`;
+  return `<svg class="tart" viewBox="0 0 200 100" aria-hidden="true"><rect width="200" height="100" rx="10" fill="#3a3126"/><path d="${pl}" stroke="#000" stroke-opacity=".18" stroke-width=".8"/><rect x="2" y="2" width="196" height="96" rx="8" fill="none" stroke="#cfc9bd" stroke-width="4"/><rect x="11" y="94" width="22" height="8" fill="#3a3126"/><path d="M12 98V77" stroke="#cfc9bd" stroke-width="2.4"/><path d="M12 77A21 21 0 0 1 33 98" fill="none" stroke="#cfc9bd" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"/><g transform="translate(20 10) scale(.8)">${core}</g></svg>`;
 }
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
@@ -511,7 +517,7 @@ function floor(){
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
     return `<button class="card ${t.status}" onclick="tapTable(${t.id})">
       ${tableArt(t)}
-      <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
+      <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Private · ':''}${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
       ${live?`<div class="time" data-tm="${t.id}">${s.mode==='frame'?s.fl.length+' frame'+(s.fl.length===1?'':'s'):hms(el(s))}</div>
       <div class="meta">${s.mode==='frame'?s.fmt:'Hourly'} · ${esc(who(s))}</div>
       <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`:`<div class="cta">${t.status==='free'?'<i>+</i>Start session':'Return to service'}</div>`}
