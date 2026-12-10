@@ -90,7 +90,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;min-height:170px;box-shadow:var(--shadow)}
 .card:hover{border-color:var(--chalk)}
-.card.free{background:transparent;border-style:dashed}
+.card.free{background:var(--panel)}
+.tart{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:10px}
+.card.free .tart{filter:saturate(.5) brightness(.75)}.card.paused .tart{filter:saturate(.55) brightness(.9)}.card.off .tart{filter:grayscale(1) brightness(.6)}
 .card.busy{border-top:3px solid var(--busy)}.card.paused{border-top:3px solid var(--pause)}.card.off{opacity:.6}
 .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .card .top b{display:block;font:700 22px/1.1 var(--f-head)}
@@ -113,7 +115,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);max-height:240px;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .cbl.on{display:block}.cbl div{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.cbl div:last-child{border-bottom:0}.cbl div:hover,.cbl div.hi{background:var(--panel2)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:var(--r1);font-weight:500;z-index:30}
-body.auth header .brand{visibility:hidden}
+body.auth header .brand,body.auth .iconbtn{visibility:hidden}
+.iconbtn{width:36px;height:36px;flex:none;border:0;background:none;border-radius:var(--r1);color:var(--mute);display:grid;place-items:center}
+.iconbtn:hover{background:var(--panel2);color:var(--text)}.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.trow input{flex:1 1 110px}.trow select{flex:0 0 auto}
 .authh{display:flex;align-items:center;gap:10px;margin-bottom:18px}.authh b{font:700 24px var(--f-head);letter-spacing:.02em;line-height:1}.authh small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 /* phones */
 @media(max-width:700px){
@@ -126,7 +131,7 @@ body.auth header .brand{visibility:hidden}
   h2{font-size:24px;margin-bottom:12px}
   .kpis,.stats{grid-template-columns:1fr 1fr;gap:10px}.kpi,.stat{padding:10px 12px}.kpi b,.stat div{font-size:22px}.kpi span,.stat span{font-size:11px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-  .card{min-height:138px;padding:12px}.card .top{flex-direction:column-reverse;gap:6px}.card .top b{font-size:20px}.time{font-size:30px}.card .meta{font-size:12px}
+  .card{min-height:200px;padding:10px}.tart{margin-bottom:8px;border-radius:8px}.card .top{flex-direction:column-reverse;gap:6px}.card .top b{font-size:20px}.time{font-size:30px}.card .meta{font-size:12px}
   .panel{padding:12px;margin-bottom:12px}
   th,td{padding:8px 6px;font-size:14px}
   .ov{align-items:flex-end;padding:0}
@@ -169,6 +174,7 @@ body.auth header .brand{visibility:hidden}
   <div class="sp"></div>
   <div class="sync" id="sync"></div>
   <div class="clock" id="clock"></div>
+  <button class="iconbtn" onclick="settingsM()" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
 <main id="main"></main>
 <div id="modal"></div>
@@ -206,11 +212,17 @@ async function sync(){
     const pr=[],tr=[];
     S.players.forEach(p=>{const r=fromPlayer(p),k='p'+p.id,j=canon(r);if(snap[k]!==j)pr.push({r,k,j})});
     S.tables.forEach(t=>{const r=fromTable(t),k='t'+t.dbid,j=canon(r);if(snap[k]!==j)tr.push({r,k,j})});
-    const cj=canon({rates:S.rates,round_mins:S.round}),nb=S.log.filter(l=>!l.bid);
-    if(!pr.length&&!tr.length&&cj===snap.club&&!nb.length){setSync('ok');return true}
+    const cj=canon({rates:S.rates,round_mins:S.round}),nb=S.log.filter(l=>!l.bid),rm=(S.rm||[]).slice();
+    if(!pr.length&&!tr.length&&cj===snap.club&&!nb.length&&!rm.length){setSync('ok');return true}
     setSync('busy');
     const mark=x=>x.forEach(o=>recent[o.k]=Date.now());
     mark(pr);mark(tr);
+    if(rm.length){
+      let r=await sb.from('club_tables').delete().in('id',rm);if(r.error)throw r.error;
+      r=await sb.from('club_tables').select('id').in('id',rm);
+      if(!r.error&&r.data&&r.data.length)throw new Error('The database did not allow removing a table. See the setup note.');
+      S.rm=(S.rm||[]).filter(x=>!rm.includes(x));
+    }
     if(pr.length){const e=(await sb.from('players').upsert(pr.map(o=>o.r))).error;if(e)throw e;pr.forEach(o=>snap[o.k]=o.j);mark(pr)}
     if(tr.length){const e=(await sb.from('club_tables').upsert(tr.map(o=>o.r))).error;if(e)throw e;tr.forEach(o=>snap[o.k]=o.j);mark(tr)}
     if(cj!==snap.club){const e=(await sb.from('clubs').update({rates:S.rates,round_mins:S.round}).eq('id',CLUB.id)).error;if(e)throw e;snap.club=cj}
@@ -240,7 +252,9 @@ function listen(){
    .subscribe();
 }
 function onRT(k,e){
-  if(!S||e.eventType==='DELETE')return;const r=e.new;let ch=false;
+  if(!S)return;
+  if(e.eventType==='DELETE'){if(k==='t'&&e.old&&e.old.id){const i=S.tables.findIndex(x=>x.dbid===e.old.id);if(i>=0&&S.tables[i].status!=='busy'&&S.tables[i].status!=='paused'){S.tables.splice(i,1);delete snap['t'+e.old.id];render()}}return}
+  const r=e.new;let ch=false;
   if(k==='b'){if(!S.log.some(l=>l.bid===r.id)){S.log.push({...r.data,bid:r.id});S.log.sort((a,b)=>a.ts-b.ts);ch=true}}
   else{
     const key=k+r.id;if(Date.now()-(recent[key]||0)<4000)return;
@@ -305,6 +319,47 @@ async function saveNewPw(){
   const r=await sb.auth.updateUser({password:a});
   if(r.error){er.textContent=r.error.message;$('#nb').disabled=false;return}
   RECOVERY=false;history.replaceState(null,'',location.pathname);toast('Password changed');boot();
+}
+/* ---------- settings: tables ---------- */
+function settingsM(){
+  if(!S)return;
+  const row=t=>{const live=t.status==='busy'||t.status==='paused';
+    return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button></div>`};
+  const T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
+  const add=(k,ph)=>`<div class="trow"><input id="n${k}" placeholder="${ph}" maxlength="30"><select id="n${k}t"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable(${k==='r'})">Add</button></div>`;
+  modal(`<h3>Settings</h3>
+  <div class="ptitle mt">Tables</div><div class="tip" style="margin-top:0">Rename a table, change its type, or remove it. A table with a running session can’t be changed.</div>${T.map(row).join('')||'<div class="tip">No tables yet.</div>'}
+  <div class="tip" style="margin-top:12px">Add a table</div>${add('t','Table '+(T.length+1))}
+  <div class="ptitle mt">Private rooms</div><div class="tip" style="margin-top:0">A room works like a table (hourly or per frame, its own rate) but shows as a room on the floor.</div>${R.map(row).join('')||'<div class="tip">No rooms yet.</div>'}
+  <div class="tip" style="margin-top:12px">Add a room</div>${add('r','Room '+(R.length+1))}
+  <div class="row mt"><button class="btn wide" onclick="closeM()">Done</button></div>`);
+}
+function renTable(id,v){
+  v=v.trim();const t=tbl(id);
+  if(!v){toast('A table needs a name');settingsM();return}
+  if(S.tables.some(x=>x.id!==id&&x.name.toLowerCase()===v.toLowerCase())){toast('Another table already has that name');settingsM();return}
+  if(t.name===v)return;t.name=v;save();render();toast('Table renamed');
+}
+function typeTable(id,v){const t=tbl(id);if(t.type===v)return;t.type=v;save();render();toast(t.name+' is now a '+(v==='pool'?'pool':'snooker')+' table')}
+function addTable(room){
+  if(S.tables.length>=40){toast('You can have up to 40 tables and rooms');return}
+  const k=room?'r':'t',id=Math.max(0,...S.tables.map(t=>t.id))+1,n=S.tables.filter(t=>!!isRoom(t)===!!room).length+1,name=$('#n'+k).value.trim()||(room?'Room ':'Table ')+n;
+  if(S.tables.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('Another table or room already has that name');return}
+  const t={id,dbid:crypto.randomUUID(),name,type:$('#n'+k+'t').value,status:'free',s:null};S.tables.push(t);
+  if(room){S.rates.rooms=S.rates.rooms||{};S.rates.rooms[t.dbid]=true}
+  save();render();settingsM();toast(name+' added');
+}
+function rmTableM(id){
+  const t=tbl(id);
+  if(S.tables.length<=1){toast('Keep at least one table');return}
+  modal(`<h3>Remove ${esc(t.name)}?</h3><div class="tip">It disappears from the floor. Bills already made keep their record. Its own rate, if you set one, is removed too.</div>
+  <div class="row mt"><button class="btn" onclick="settingsM()">Cancel</button><button class="btn pri" style="flex:1;background:var(--busy);border-color:var(--busy);color:#fff" onclick="rmTable(${id})">Remove table</button></div>`);
+}
+function rmTable(id){
+  const t=tbl(id);if(!t||t.status==='busy'||t.status==='paused'||S.tables.length<=1){settingsM();return}
+  S.tables=S.tables.filter(x=>x.id!==id);S.rm=(S.rm||[]).concat(t.dbid);
+  if(S.rates.tables)delete S.rates.tables[t.dbid];if(S.rates.rooms)delete S.rates.rooms[t.dbid];
+  delete snap['t'+t.dbid];save();render();settingsM();toast(t.name+' removed');
 }
 function changePwM(){
   modal(`<h3>Change password</h3><label>New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
@@ -435,6 +490,27 @@ function drawNav(){
 function go(k){tab=k;render()}
 function render(){if(!S)return;drawNav();({floor,players,summary,reports,rates}[tab])();save()}
 
+const isRoom=t=>!!((S.rates.rooms||{})[t.dbid]);
+function tableArt(t){
+  const pool=t.type==='pool',felt=pool?'#1d6fa5':'#15794a',pk=pool?5.8:4.6,live=t.status==='busy'||t.status==='paused';
+  const ball=(x,y,c,r=2.7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-.8}" cy="${y-.9}" r="${r*.3}" fill="#fff" fill-opacity=".55"/>`;
+  let b='';
+  if(!pool){
+    b+='<path d="M48 33A17 17 0 0 0 48 67M48 9V91" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>';
+    for(let r=0;r<5;r++)for(let i=0;i<=r;i++)b+=ball(140+r*4.8,50+(i-r/2)*5,'#d63a2f',2.2);
+    b+=ball(48,33,'#e8c518')+ball(48,67,'#1f8f4e')+ball(48,50,'#7a4a21')+ball(100,50,'#2a66c9')+ball(125,50,'#f06fa4')+ball(180,50,'#151515');
+  }else{
+    b+='<path d="M60 9V91" stroke="#fff" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="2 3"/><circle cx="140" cy="50" r="1.1" fill="#fff" fill-opacity=".6"/>';
+    const C=['#f5c518','#1e5bc6','#d9362b','#5b2c83','#ef8a17','#1f8f4e','#7a1f1f','#151515','#f5c518','#1e5bc6','#d9362b','#5b2c83','#ef8a17','#1f8f4e','#7a1f1f'];
+    let n=0;for(let r=0;r<5;r++)for(let i=0;i<=r;i++)b+=ball(138+r*5.6,50+(i-r/2)*6,C[n++],2.8);
+  }
+  if(live)b+=ball(pool?55:30,pool?50:56,'#fafafa',2.9);
+  const P=[[9,9],[191,9],[9,91],[191,91],[100,8],[100,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${pk}" fill="#0a0a0a"/>`).join('');
+  const core=`<rect width="200" height="100" rx="10" fill="#5c3a1d"/><rect x="3" y="3" width="194" height="94" rx="8" fill="none" stroke="#7d5330"/><rect x="9" y="9" width="182" height="82" rx="2" fill="${felt}"/><rect x="9" y="9" width="182" height="82" rx="2" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2"/>${P}${b}`;
+  if(!isRoom(t))return `<svg class="tart" viewBox="0 0 200 100" aria-hidden="true">${core}</svg>`;
+  let pl='';for(let x=14;x<200;x+=14)pl+=`M${x} 4V96`;
+  return `<svg class="tart" viewBox="0 0 200 100" aria-hidden="true"><rect width="200" height="100" rx="10" fill="#3a3126"/><path d="${pl}" stroke="#000" stroke-opacity=".18" stroke-width=".8"/><rect x="2" y="2" width="196" height="96" rx="8" fill="none" stroke="#cfc9bd" stroke-width="4"/><rect x="11" y="94" width="22" height="8" fill="#3a3126"/><path d="M12 98V77" stroke="#cfc9bd" stroke-width="2.4"/><path d="M12 77A21 21 0 0 1 33 98" fill="none" stroke="#cfc9bd" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"/><g transform="translate(20 10) scale(.8)">${core}</g></svg>`;
+}
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
@@ -444,7 +520,8 @@ function floor(){
   <div class="grid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
     return `<button class="card ${t.status}" onclick="tapTable(${t.id})">
-      <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
+      ${tableArt(t)}
+      <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Room · ':''}${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
       ${live?`<div class="time" data-tm="${t.id}">${s.mode==='frame'?s.fl.length+' frame'+(s.fl.length===1?'':'s'):hms(el(s))}</div>
       <div class="meta">${s.mode==='frame'?s.fmt:'Hourly'} · ${esc(who(s))}</div>
       <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`:`<div class="cta">${t.status==='free'?'<i>+</i>Start session':'Return to service'}</div>`}
