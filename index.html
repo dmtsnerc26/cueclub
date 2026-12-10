@@ -165,6 +165,47 @@ body.auth header .brand,body.auth .iconbtn{visibility:hidden}
   .ptab td[colspan]{grid-column:1/4}.btab td[colspan],.vtab td[colspan]{grid-column:1/3;grid-row:auto}
 }
 @media(prefers-reduced-motion:no-preference){.ov{animation:f .15s}@keyframes f{from{opacity:0}}}
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 14px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}.fld select,.fld input{width:100%}
+.dd{position:relative}.actl .dd summary{list-style:none;color:var(--text);font-weight:400;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px}.dd summary::-webkit-details-marker{display:none}.dd summary::after{content:'\25BE';float:right;color:var(--mute)}
+.ddp{position:absolute;z-index:8;left:0;top:calc(100% + 4px);min-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.cl{color:var(--mute);font-size:14px;min-width:62px}
+.actl summary{cursor:pointer;color:var(--chalk);font-weight:600}
+.w{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;min-width:0}
+.w h3{font:700 20px 'Barlow Condensed',sans-serif;margin:0 0 8px}
+.an2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.an2 .w{margin-bottom:0}
+.ahd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ahd h2{margin:0}.ahd .tip{margin-top:2px}
+.aqk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.aqk button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;color:var(--mute)}
+.aqk button.on{background:var(--chalk);border-color:var(--chalk);color:var(--chalk-t)}
+.afb{display:inline-flex;align-items:center;gap:8px}.afb em{font-style:normal;background:var(--chalk);color:var(--chalk-t);border-radius:999px;padding:0 7px;font-size:12px;line-height:20px}
+.astats{grid-template-columns:repeat(5,1fr)}
+.ains{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--chalk);border-radius:10px;padding:10px 16px;margin-bottom:14px}
+.ains ul{margin:0;padding-left:18px;columns:2 280px;column-gap:28px}.ains li{margin:3px 0;break-inside:avoid}
+.adk{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.adr{position:fixed;top:0;right:0;bottom:0;width:min(370px,92vw);z-index:41;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .22s ease;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.adr.on{transform:none}.adk.on{opacity:1;pointer-events:auto}
+.adh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.adh h3{margin:0;font:700 22px var(--f-head)}
+.adb{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.adb .grp{border-top:1px solid var(--line);padding-top:12px}.adb .grp>b{display:block;margin-bottom:6px}
+.adb .chk{display:flex;margin:6px 0}
+.adf{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}.adf .btn{flex:1}
+@media(prefers-reduced-motion:reduce){.adr,.adk{transition:none}}
+@media(max-width:1000px){.astats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.astats{grid-template-columns:1fr 1fr}}
+.asvg{width:100%;height:auto;display:block}
+.ag{stroke:var(--line);stroke-width:1}.at{fill:var(--mute);font-size:11px}
+.ab,.ad{fill:var(--chalk)}.ah{fill:var(--chalk)}.al{fill:none;stroke:var(--chalk);stroke-width:2.5}.aa{fill:var(--chalk);fill-opacity:.14}
+.ap{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:5 4}
+.hb{display:grid;grid-template-columns:minmax(70px,26%) 1fr auto;gap:4px 10px;align-items:center;margin:8px 0}
+.hb small{grid-column:2/4;margin-top:-4px}
+.hbt{background:var(--bg);border-radius:6px;height:10px;overflow:hidden}.hbt i{display:block;height:100%;background:var(--chalk);border-radius:6px}
+.lg{display:flex;align-items:center;gap:6px;margin:6px 0}.lg b{margin-left:auto}.lg span{min-width:84px;text-align:right}
+.dl{display:block;font-weight:600;font-size:13px;margin-top:2px;color:var(--mute)}.dl.good{color:var(--free)}.dl.bad{color:var(--busy)}
+.ins{margin:0;padding-left:18px}.ins li{margin:8px 0}
 </style>
 </head>
 <body>
@@ -480,15 +521,15 @@ function closeM(){$('#modal').innerHTML='';openId=null}
 
 /* ---------- views ---------- */
 const LOGO='<span class="logo"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6.2" fill="#fff"/><circle cx="7.1" cy="12" r="1.6" fill="#d6efe3"/><circle cx="17" cy="8" r="4" fill="#e5483d"/><circle cx="15.8" cy="6.7" r="1.1" fill="#ff9a90"/></svg></span>';
-const IC={floor:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="1.3"/><path d="M13 12h5"/>',players:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.9-5 5.5-5s4.9 1.7 5.5 5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.3c1.6.7 2.6 2.3 3 4.7"/>',summary:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',reports:'<path d="M5 20V10M12 20V4M19 20v-7"/>',rates:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const IC={floor:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="1.3"/><path d="M13 12h5"/>',players:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.9-5 5.5-5s4.9 1.7 5.5 5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.3c1.6.7 2.6 2.3 3 4.7"/>',summary:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',reports:'<path d="M5 20V10M12 20V4M19 20v-7"/>',analytics:'<path d="M4 19h16"/><path d="M6 15l4-5 3 3 5-7"/><circle cx="18" cy="6" r="1.2"/>',rates:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
 function drawNav(){
   document.body.classList.remove('auth');
   if(CLUB)$('.brand').innerHTML=`${LOGO}<span class="bt"><span class="cn">${esc(CLUB.name)}</span><small>CueClub</small></span>`;
-  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['rates','Rates']];
+  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['analytics','Analytics'],['rates','Rates']];
   $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
 }
 function go(k){tab=k;render()}
-function render(){if(!S)return;drawNav();({floor,players,summary,reports,rates}[tab])();save()}
+function render(){if(!S)return;drawNav();({floor,players,summary,reports,analytics:analyticsView,rates}[tab])();save()}
 
 const isRoom=t=>!!((S.rates.rooms||{})[t.dbid]);
 function tableArt(t){
@@ -747,6 +788,150 @@ function rCSV(){
     v?'Voided':l.ed?'Edited':'Paid',v?v.reason:l.ed?l.ed.reason:''])});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
   a.download=CLUB.name.replace(/[^\w-]+/g,'_')+'_'+ymd(c.a)+'_to_'+ymd(c.b-1)+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Report downloaded');
+}
+
+/* ===== Analytics: customizable, offline, no libraries ===== */
+const AK='cueclub-an',ADEF={p:'30d',from:'',to:'',g:'day',m:'rev',cmp:true,ct:'bar',tb:[],mode:'all',pl:'',mix:'pay',w:{kpi:1,trend:1,heat:1,tables:1,mix:1,players:1,insights:1}};
+let AN=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(AK))||{}}catch(e){}return{...ADEF,...o,w:{...ADEF.w,...(o.w||{})}}})();
+const aSave=()=>{try{localStorage.setItem(AK,JSON.stringify(AN))}catch(e){}};
+const AM={rev:['Revenue',b=>b.rev,money],n:['Sessions',b=>b.n,v=>String(Math.round(v))],h:['Hours played',b=>b.mins/60,v=>v.toFixed(1)+' h'],avg:['Average bill',b=>b.n?b.rev/b.n:0,money]};
+const bk=()=>({rev:0,n:0,mins:0}),badd=(b,l)=>{b.rev+=l.amount;b.n++;b.mins+=l.mins||0};
+const anice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p};
+const ashort=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?Math.round(v/1e3)+'k':v>=1e3?(v/1e3).toFixed(1)+'k':String(Math.round(v*10)/10);
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hlab=h=>(h%12||12)+(h<12?'a':'p');
+const alab=(ts,g)=>new Date(ts).toLocaleDateString([], g==='month'?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'});
+
+function aBills(){
+  const m=new Map();S.log.concat(RX||[]).forEach(l=>{const k=lkey(l)||Math.random();if(!m.has(k))m.set(k,l)});
+  const all=[...m.values()],V={},E={};
+  all.forEach(l=>{if(l.kind==='void')V[l.ref]=l;if(l.kind==='edit'&&(!E[l.ref]||E[l.ref].ts<l.ts))E[l.ref]=l});
+  return all.filter(l=>l.kind==='session').map(l=>eff(l,E)).filter(l=>!V[lkey(l)]);
+}
+function aRange(bills){
+  const t=d0(Date.now()),y=t.getFullYear(),p=AN.p;let a=new Date(+t-29*DAY),b=new Date(+t+DAY);
+  if(p==='7d')a=new Date(+t-6*DAY);else if(p==='90d')a=new Date(+t-89*DAY);
+  else if(p==='month')a=new Date(y,t.getMonth(),1);
+  else if(p==='lmonth'){a=new Date(y,t.getMonth()-1,1);b=new Date(y,t.getMonth(),1)}
+  else if(p==='year')a=new Date(y,0,1);
+  else if(p==='all')a=d0(bills.length?Math.min(...bills.map(l=>l.ts)):+t);
+  else if(p==='custom'){a=d0(AN.from?AN.from+'T00:00':Date.now());b=new Date(+d0(AN.to?AN.to+'T00:00':Date.now())+DAY);if(b<=a)b=new Date(+a+DAY)}
+  return[+a,+b];
+}
+function aKeys(a,b,g){
+  const out=[];let d=new Date(a);
+  if(g==='week')d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7);
+  if(g==='month')d=new Date(d.getFullYear(),d.getMonth(),1);
+  while(+d<b&&out.length<400){out.push(+d);d=g==='day'?new Date(d.getFullYear(),d.getMonth(),d.getDate()+1):g==='week'?new Date(d.getFullYear(),d.getMonth(),d.getDate()+7):new Date(d.getFullYear(),d.getMonth()+1,1)}
+  return out.length?out:[a];
+}
+function aSeries(bills,a,b,g){
+  const ks=aKeys(a,b,g),s=ks.map(bk);
+  bills.forEach(l=>{if(l.ts>=a&&l.ts<b){let i=ks.length-1;while(i>0&&ks[i]>l.ts)i--;badd(s[i],l)}});
+  return{ks,s};
+}
+const aFilter=all=>all.filter(l=>(!AN.tb.length||AN.tb.includes(l.table))&&(AN.mode==='all'||l.mode===AN.mode)&&(!AN.pl||(l.vis||[]).includes(AN.pl)));
+function aTot(bills){const t=bk();t.cr=0;bills.forEach(l=>{badd(t,l);partsOf(l).forEach(q=>{if(q.method==='credit')t.cr+=q.amount})});return t}
+
+function aTrend(cur,prev,g){
+  const fn=AM[AN.m][1],fmt=AM[AN.m][2],W=720,H=250,L=48,R=8,T=14,B=26,n=cur.s.length;
+  const cv=cur.s.map(fn),pv=prev?prev.s.map(fn):[],mx=anice(Math.max(1,...cv,...pv)),bw=(W-L-R)/n;
+  const cx=i=>L+i*bw+bw/2,y=v=>T+(H-T-B)*(1-v/mx),pts=v=>v.map((q,i)=>(i?'L':'M')+cx(i).toFixed(1)+' '+y(q).toFixed(1)).join('');
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="asvg" role="img" aria-label="${AM[AN.m][0]} trend">`;
+  for(let i=0;i<=4;i++){const yy=y(mx*i/4);s+=`<line class="ag" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="at" x="${L-6}" y="${yy+4}" text-anchor="end">${ashort(mx*i/4)}</text>`}
+  if(AN.ct==='bar')cv.forEach((v,i)=>{s+=`<rect class="ab" x="${L+i*bw+bw*.14}" y="${y(v)}" width="${bw*.72}" height="${Math.max(0,H-B-y(v))}" rx="2"/>`;if(n<=12&&v>0)s+=`<text class="at" x="${cx(i)}" y="${y(v)-4}" text-anchor="middle">${ashort(v)}</text>`});
+  else s+=`<path class="aa" d="${pts(cv)}L${cx(n-1)} ${H-B}L${cx(0)} ${H-B}Z"/><path class="al" d="${pts(cv)}"/>`+(n<=40?cv.map((v,i)=>`<circle class="ad" cx="${cx(i)}" cy="${y(v)}" r="3"/>`).join(''):'');
+  if(prev)s+=`<path class="ap" d="${pts(pv.slice(0,n))}"/>`;
+  const st=Math.ceil(n/8);cur.ks.forEach((k,i)=>{if(i%st===0)s+=`<text class="at" x="${cx(i)}" y="${H-8}" text-anchor="middle">${alab(k,g)}</text>`});
+  cv.forEach((v,i)=>{s+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"><title>${g==='week'?'Week of ':''}${alab(cur.ks[i],g)}: ${fmt(v)}${prev&&pv[i]!=null?' (previous: '+fmt(pv[i])+')':''}</title></rect>`});
+  return s+'</svg>';
+}
+function aHeat(bills){
+  const g=Array.from({length:7},()=>Array.from({length:24},bk)),fn=AM[AN.m][1],fmt=AM[AN.m][2];
+  bills.forEach(l=>{const d=new Date(l.ts);badd(g[(d.getDay()+6)%7][d.getHours()],l)});
+  const v=g.map(r=>r.map(fn)),mx=Math.max(1e-9,...v.flat());let h0=24,h1=-1;
+  v.forEach(r=>r.forEach((q,h)=>{if(q>0){h0=Math.min(h0,h);h1=Math.max(h1,h)}}));if(h1<0){h0=10;h1=23}
+  const c=h1-h0+1,L=34,W=720,cw=(W-L)/c,ch=26;
+  let s=`<svg viewBox="0 0 ${W} ${7*ch+22}" class="asvg" role="img" aria-label="Busy hours heatmap">`;
+  for(let d=0;d<7;d++){s+=`<text class="at" x="${L-6}" y="${d*ch+ch/2+4}" text-anchor="end">${DN[d]}</text>`;
+    for(let h=h0;h<=h1;h++){const q=v[d][h];s+=`<rect class="ah" x="${L+(h-h0)*cw+1}" y="${d*ch+1}" width="${cw-2}" height="${ch-2}" rx="3" fill-opacity="${q?(.1+.9*q/mx).toFixed(2):.04}"><title>${DN[d]} ${hlab(h)}: ${fmt(q)}</title></rect>`}}
+  for(let h=h0;h<=h1;h+=c>14?2:1)s+=`<text class="at" x="${L+(h-h0)*cw+cw/2}" y="${7*ch+15}" text-anchor="middle">${hlab(h)}</text>`;
+  return{svg:s+'</svg>',v,mx,h0};
+}
+const hbars=(rows,fmt)=>{const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.length?rows.map(([l,v,x])=>`<div class="hb"><span>${esc(l)}</span><div class="hbt"><i style="width:${Math.max(2,v/mx*100)}%"></i></div><b>${fmt(v)}</b>${x?`<small class="mute">${x}</small>`:''}</div>`).join(''):'<div class="mute">No data in this period.</div>'};
+function aDonut(items){
+  items=items.filter(i=>i[1]>0);const tot=items.reduce((x,i)=>x+i[1],0),C=2*Math.PI*54,col=['var(--chalk)','var(--free)','var(--pause)','var(--busy)','#a97bd8','#4cc3c7'];
+  if(!tot)return'<div class="mute">No data in this period.</div>';let off=0;
+  const seg=items.map(([l,v],i)=>{const d=v/tot*C,s=`<circle cx="70" cy="70" r="54" fill="none" stroke="${col[i%6]}" stroke-width="22" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${esc(l)}: ${money(v)}</title></circle>`;off+=d;return s});
+  return`<div class="row" style="align-items:center;gap:18px"><svg viewBox="0 0 140 140" width="140" height="140">${seg.join('')}</svg><div style="flex:1;min-width:150px">${items.map(([l,v],i)=>`<div class="lg"><i class="dot" style="background:${col[i%6]}"></i>${esc(l)}<b>${Math.round(v/tot*100)}%</b><span class="mute">${money(v)}</span></div>`).join('')}</div></div>`;
+}
+let aTbOpen=false,aDr=false;
+const aDrw=o=>{aDr=o;const d=$('#adr'),k=$('#adk');if(d){d.classList.toggle('on',o);k.classList.toggle('on',o);if(o)setTimeout(()=>{const f=d.querySelector('select');f&&f.focus()},230)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aDr)aDrw(false)});
+const aSet=(k,v)=>{AN[k]=v;aSave();analyticsView()};
+const aTb=i=>{const n=S.tables[i].name,x=AN.tb.indexOf(n);x<0?AN.tb.push(n):AN.tb.splice(x,1);aSave();analyticsView()};
+const aW=k=>{AN.w[k]=AN.w[k]?0:1;aSave();analyticsView()};
+const aReset=()=>{AN={...ADEF,tb:[],w:{...ADEF.w}};aSave();analyticsView()};
+
+function analyticsView(){
+  const all=aBills(),[a,b]=aRange(all),pa=a-(b-a),f=aFilter(all),cur=f.filter(l=>l.ts>=a&&l.ts<b),prv=f.filter(l=>l.ts>=pa&&l.ts<a);
+  const g=AN.g,cs=aSeries(f,a,b,g),ps=AN.cmp?aSeries(f,pa,a,g):null,fn=AM[AN.m][1],fmt=AM[AN.m][2],ml=AM[AN.m][0],T=aTot(cur),Q=aTot(prv);
+  const dd=(k,rows)=>`<select onchange="aSet('${k}',this.value)">${rows.map(([v,l])=>`<option value="${v}" ${AN[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const fld=(l,h)=>`<div class="fld"><span class="cl">${l}</span>${h}</div>`;
+  const P=[['7d','7 days'],['30d','30 days'],['90d','90 days'],['month','This month'],['lmonth','Last month'],['year','This year'],['all','All time'],['custom','Custom']];
+  const delta=(c,p,bad)=>{if(!AN.cmp)return'';if(!p)return c?'<small class="dl">new</small>':'';const d=(c-p)/p*100,up=d>=0;return`<small class="dl ${up!==!!bad?'good':'bad'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</small>`};
+  const K=[['Revenue',t=>t.rev,money],['Sessions',t=>t.n,x=>String(x)],['Hours played',t=>t.mins/60,x=>x.toFixed(1)],['Average bill',t=>t.n?t.rev/t.n:0,money],['Udhaar given',t=>t.cr,money]];
+  const grp=(arr,key)=>{const o={};arr.forEach(l=>badd(o[key(l)]=o[key(l)]||bk(),l));return Object.entries(o)};
+  const tt=l=>(S.tables.find(x=>x.name===l.table)||{}).type==='pool'?'Pool':'Snooker';
+  const tabs=grp(cur,l=>l.table).map(([n,x])=>[n,fn(x),Math.round(x.n)+' sessions']).sort((x,y)=>y[1]-x[1]);
+  const pl={};cur.forEach(l=>{(l.vis||[]).forEach(id=>(pl[id]=pl[id]||{v:0,sp:0}).v++);(l.fx||[]).forEach(x=>(pl[x.pid]=pl[x.pid]||{v:0,sp:0}).sp+=x.spent)});
+  const top=Object.entries(pl).sort((x,y)=>y[1].sp-x[1].sp).slice(0,8).map(([id,p])=>[nm(id),p.sp,p.v+' visits']);
+  let mix;if(AN.mix==='pay'){const o={Cash:0,Card:0,Online:0,'Credit (udhaar)':0},mn={cash:'Cash',card:'Card',online:'Online',credit:'Credit (udhaar)'};cur.forEach(l=>partsOf(l).forEach(q=>o[mn[q.method]]+=q.amount));mix=Object.entries(o)}
+  else if(AN.mix==='mode')mix=grp(cur,l=>l.mode==='frame'?'Per frame':'Hourly').map(([k,x])=>[k,x.rev]);
+  else mix=grp(cur,tt).map(([k,x])=>[k,x.rev]);
+  const H=aHeat(cur);let hi=[0,0,0];H.v.forEach((r,d)=>r.forEach((q,h)=>{if(q>hi[0])hi=[q,d,h+0]}));
+  const dayT=DN.map((n,d)=>[n,H.v[d].reduce((x,y)=>x+y,0)]).sort((x,y)=>y[1]-x[1])[0];
+  const ins=[];
+  if(!cur.length)ins.push('No bills match these filters in this period.');else{
+    if(AN.cmp&&Q.rev)ins.push(`Revenue is <b>${T.rev>=Q.rev?'up':'down'} ${Math.abs((T.rev-Q.rev)/Q.rev*100).toFixed(0)}%</b> compared with the previous period (${money(Q.rev)}).`);
+    if(hi[0]>0)ins.push(`Busiest slot: <b>${DN[hi[1]]} around ${hlab(hi[2]+H.h0)}</b> (${fmt(hi[0])}).`);
+    if(dayT[1]>0)ins.push(`Best weekday: <b>${dayT[0]}</b> (${fmt(dayT[1])}).`);
+    if(tabs[0])ins.push(`Top table: <b>${esc(tabs[0][0])}</b> (${fmt(tabs[0][1])}).`);
+    const hs=cur.filter(l=>l.mode==='hour');if(hs.length)ins.push(`Average hourly session: <b>${Math.round(hs.reduce((x,l)=>x+(l.mins||0),0)/hs.length)} minutes</b>.`);
+    if(T.cr)ins.push(`<b>${Math.round(T.cr/Math.max(1,T.rev)*100)}%</b> of revenue went on credit (udhaar).`)}
+  const W=(k,h,body,cls)=>AN.w[k]?`<div class="w ${cls||''}"><h3>${h}</h3>${body}</div>`:'';
+  const nf=(AN.mode!=='all')+(!!AN.pl)+(AN.tb.length?1:0);
+  const quick=[['7d','7 days'],['30d','30 days'],['month','This month'],['lmonth','Last month'],['year','This year']];
+  $('#main').innerHTML=`<div class="ahd"><div><h2>Analytics</h2><div class="tip">${dlab(a)} to ${dlab(b-1)}${AN.cmp?' · compared with '+dlab(pa)+' to '+dlab(a-1):''}</div></div>
+    <button class="btn afb" onclick="aDrw(true)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${IC.rates}</svg>Filters & options${nf?`<em>${nf}</em>`:''}</button></div>
+  <div class="aqk" role="group" aria-label="Period">${quick.map(([v,l])=>`<button class="${AN.p===v?'on':''}" onclick="aSet('p','${v}')">${l}</button>`).join('')}${quick.some(q=>q[0]===AN.p)?'':`<button class="on" onclick="aDrw(true)">${(P.find(x=>x[0]===AN.p)||['',''])[1]}</button>`}</div>
+  ${AN.w.kpi?`<div class="stats astats">${K.map(([l,q,f2])=>`<div class="stat"><span>${l}</span><div>${f2(q(T))}</div>${delta(q(T),q(Q),l==='Udhaar given')}</div>`).join('')}</div>`:''}
+  ${AN.w.insights&&ins.length?`<div class="ains"><ul class="ins">${ins.map(i=>`<li>${i}</li>`).join('')}</ul></div>`:''}
+  <div class="adk ${aDr?'on':''}" id="adk" onclick="aDrw(false)"></div>
+  <aside class="adr actl ${aDr?'on':''}" id="adr" role="dialog" aria-label="Analytics filters">
+    <div class="adh"><h3>Filters & options</h3><button class="btn" onclick="aDrw(false)" aria-label="Close">✕</button></div>
+    <div class="adb">
+      ${fld('Period',dd('p',P))}
+      ${AN.p==='custom'?fld('From',`<input type="date" value="${AN.from}" onchange="aSet('from',this.value)">`)+fld('To',`<input type="date" value="${AN.to}" onchange="aSet('to',this.value)">`):''}
+      ${fld('Measure',dd('m',Object.entries(AM).map(([k,v])=>[k,v[0]])))}
+      ${fld('Group by',dd('g',[['day','Day'],['week','Week'],['month','Month']]))}
+      ${fld('Chart',dd('ct',[['bar','Bars'],['line','Line']]))}
+      <label class="chk"><input type="checkbox" ${AN.cmp?'checked':''} onchange="aSet('cmp',this.checked)">Compare with previous period</label>
+      <div class="grp"><b>Filter bills</b>
+      ${fld('Billing',dd('mode',[['all','All billing types'],['hour','Hourly only'],['frame','Per frame only']]))}
+      <div class="mt">${fld('Player',`<select onchange="aSet('pl',this.value)"><option value="">Everyone</option>${S.players.map(p=>`<option value="${p.id}" ${AN.pl===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`)}</div>
+      <div class="mt"><span class="cl">Tables ${AN.tb.length?`(${AN.tb.length} of ${S.tables.length})`:'(all)'}</span>${S.tables.map((t,i)=>`<label class="chk"><input type="checkbox" ${AN.tb.includes(t.name)?'checked':''} onchange="aTb(${i})">${esc(t.name)}</label>`).join('')}${AN.tb.length?`<button class="btn" onclick="aSet('tb',[])">Use all tables</button>`:''}</div></div>
+      <div class="grp"><b>Show on the page</b>${[['kpi','Key numbers'],['insights','Insights'],['trend','Trend'],['heat','Busy hours'],['tables','Tables'],['mix','Revenue mix'],['players','Top players']].map(([k,l])=>`<label class="chk"><input type="checkbox" ${AN.w[k]?'checked':''} onchange="aW('${k}')">${l}</label>`).join('')}</div>
+      <div class="tip">Uses the bills stored on this device. Voided bills are left out and edits are applied.</div>
+    </div>
+    <div class="adf"><button class="btn" onclick="aReset()">Reset all</button><button class="btn pri" onclick="aDrw(false)">Done</button></div>
+  </aside>
+  ${W('trend',`${ml} by ${g}`,aTrend(cs,ps,g)+(ps?'<div class="tip">Dashed line: previous period.</div>':''))}
+  ${W('heat',`Busy hours · ${ml}`,H.svg+'<div class="tip">Darker means busier. Use it to plan staffing and peak-hour pricing.</div>')}
+  <div class="an2">
+  ${W('tables',`Tables · ${ml}`,hbars(tabs,fmt))}
+  ${W('mix','Revenue mix',dd('mix',[['pay','Payment'],['mode','Billing'],['type','Table type']])+'<div class="mt">'+aDonut(mix)+'</div>')}
+  ${W('players','Top players · amount paid',hbars(top,money))}
+  </div>`;
 }
 
 function rates(){
