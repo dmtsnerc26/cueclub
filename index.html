@@ -115,7 +115,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);max-height:240px;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .cbl.on{display:block}.cbl div{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.cbl div:last-child{border-bottom:0}.cbl div:hover,.cbl div.hi{background:var(--panel2)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:var(--r1);font-weight:500;z-index:30}
-body.auth header .brand{visibility:hidden}
+body.auth header .brand,body.auth .iconbtn{visibility:hidden}
+.iconbtn{width:36px;height:36px;flex:none;border:0;background:none;border-radius:var(--r1);color:var(--mute);display:grid;place-items:center}
+.iconbtn:hover{background:var(--panel2);color:var(--text)}.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.trow input{flex:1 1 110px}.trow select{flex:0 0 auto}
 .authh{display:flex;align-items:center;gap:10px;margin-bottom:18px}.authh b{font:700 24px var(--f-head);letter-spacing:.02em;line-height:1}.authh small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 /* phones */
 @media(max-width:700px){
@@ -171,6 +174,7 @@ body.auth header .brand{visibility:hidden}
   <div class="sp"></div>
   <div class="sync" id="sync"></div>
   <div class="clock" id="clock"></div>
+  <button class="iconbtn" onclick="settingsM()" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
 <main id="main"></main>
 <div id="modal"></div>
@@ -208,11 +212,17 @@ async function sync(){
     const pr=[],tr=[];
     S.players.forEach(p=>{const r=fromPlayer(p),k='p'+p.id,j=canon(r);if(snap[k]!==j)pr.push({r,k,j})});
     S.tables.forEach(t=>{const r=fromTable(t),k='t'+t.dbid,j=canon(r);if(snap[k]!==j)tr.push({r,k,j})});
-    const cj=canon({rates:S.rates,round_mins:S.round}),nb=S.log.filter(l=>!l.bid);
-    if(!pr.length&&!tr.length&&cj===snap.club&&!nb.length){setSync('ok');return true}
+    const cj=canon({rates:S.rates,round_mins:S.round}),nb=S.log.filter(l=>!l.bid),rm=(S.rm||[]).slice();
+    if(!pr.length&&!tr.length&&cj===snap.club&&!nb.length&&!rm.length){setSync('ok');return true}
     setSync('busy');
     const mark=x=>x.forEach(o=>recent[o.k]=Date.now());
     mark(pr);mark(tr);
+    if(rm.length){
+      let r=await sb.from('club_tables').delete().in('id',rm);if(r.error)throw r.error;
+      r=await sb.from('club_tables').select('id').in('id',rm);
+      if(!r.error&&r.data&&r.data.length)throw new Error('The database did not allow removing a table. See the setup note.');
+      S.rm=(S.rm||[]).filter(x=>!rm.includes(x));
+    }
     if(pr.length){const e=(await sb.from('players').upsert(pr.map(o=>o.r))).error;if(e)throw e;pr.forEach(o=>snap[o.k]=o.j);mark(pr)}
     if(tr.length){const e=(await sb.from('club_tables').upsert(tr.map(o=>o.r))).error;if(e)throw e;tr.forEach(o=>snap[o.k]=o.j);mark(tr)}
     if(cj!==snap.club){const e=(await sb.from('clubs').update({rates:S.rates,round_mins:S.round}).eq('id',CLUB.id)).error;if(e)throw e;snap.club=cj}
@@ -242,7 +252,9 @@ function listen(){
    .subscribe();
 }
 function onRT(k,e){
-  if(!S||e.eventType==='DELETE')return;const r=e.new;let ch=false;
+  if(!S)return;
+  if(e.eventType==='DELETE'){if(k==='t'&&e.old&&e.old.id){const i=S.tables.findIndex(x=>x.dbid===e.old.id);if(i>=0&&S.tables[i].status!=='busy'&&S.tables[i].status!=='paused'){S.tables.splice(i,1);delete snap['t'+e.old.id];render()}}return}
+  const r=e.new;let ch=false;
   if(k==='b'){if(!S.log.some(l=>l.bid===r.id)){S.log.push({...r.data,bid:r.id});S.log.sort((a,b)=>a.ts-b.ts);ch=true}}
   else{
     const key=k+r.id;if(Date.now()-(recent[key]||0)<4000)return;
@@ -307,6 +319,41 @@ async function saveNewPw(){
   const r=await sb.auth.updateUser({password:a});
   if(r.error){er.textContent=r.error.message;$('#nb').disabled=false;return}
   RECOVERY=false;history.replaceState(null,'',location.pathname);toast('Password changed');boot();
+}
+/* ---------- settings: tables ---------- */
+function settingsM(){
+  if(!S)return;
+  const rows=S.tables.map(t=>{const live=t.status==='busy'||t.status==='paused';
+    return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Table name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Table type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button></div>`}).join('');
+  modal(`<h3>Settings</h3><div class="ptitle mt">Tables</div><div class="tip" style="margin-top:0">Rename a table, change its type, or remove it. A table with a running session can’t be changed.</div>${rows}
+  <div class="ptitle mt">Add a table</div><div class="trow"><input id="nt" placeholder="Table ${S.tables.length+1}" maxlength="30"><select id="ntt"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable()">Add</button></div>
+  <div class="row mt"><button class="btn wide" onclick="closeM()">Done</button></div>`);
+}
+function renTable(id,v){
+  v=v.trim();const t=tbl(id);
+  if(!v){toast('A table needs a name');settingsM();return}
+  if(S.tables.some(x=>x.id!==id&&x.name.toLowerCase()===v.toLowerCase())){toast('Another table already has that name');settingsM();return}
+  if(t.name===v)return;t.name=v;save();render();toast('Table renamed');
+}
+function typeTable(id,v){const t=tbl(id);if(t.type===v)return;t.type=v;save();render();toast(t.name+' is now a '+(v==='pool'?'pool':'snooker')+' table')}
+function addTable(){
+  if(S.tables.length>=40){toast('You can have up to 40 tables');return}
+  const id=Math.max(0,...S.tables.map(t=>t.id))+1;let name=$('#nt').value.trim()||'Table '+(S.tables.length+1);
+  if(S.tables.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('Another table already has that name');return}
+  S.tables.push({id,dbid:crypto.randomUUID(),name,type:$('#ntt').value,status:'free',s:null});
+  save();render();settingsM();toast(name+' added');
+}
+function rmTableM(id){
+  const t=tbl(id);
+  if(S.tables.length<=1){toast('Keep at least one table');return}
+  modal(`<h3>Remove ${esc(t.name)}?</h3><div class="tip">The table disappears from the floor. Bills already made keep their record. Its own rate, if you set one, is removed too.</div>
+  <div class="row mt"><button class="btn" onclick="settingsM()">Cancel</button><button class="btn pri" style="flex:1;background:var(--busy);border-color:var(--busy);color:#fff" onclick="rmTable(${id})">Remove table</button></div>`);
+}
+function rmTable(id){
+  const t=tbl(id);if(!t||t.status==='busy'||t.status==='paused'||S.tables.length<=1){settingsM();return}
+  S.tables=S.tables.filter(x=>x.id!==id);S.rm=(S.rm||[]).concat(t.dbid);
+  if(S.rates.tables)delete S.rates.tables[t.dbid];
+  delete snap['t'+t.dbid];save();render();settingsM();toast(t.name+' removed');
 }
 function changePwM(){
   modal(`<h3>Change password</h3><label>New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
