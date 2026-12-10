@@ -323,10 +323,15 @@ async function saveNewPw(){
 /* ---------- settings: tables ---------- */
 function settingsM(){
   if(!S)return;
-  const rows=S.tables.map(t=>{const live=t.status==='busy'||t.status==='paused';
-    return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Table name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Table type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button><label class="chk" style="flex:1 0 100%;margin:0"><input type="checkbox" ${isRoom(t)?'checked':''} onchange="setRoom(${t.id},this.checked)">Private room</label></div>`}).join('');
-  modal(`<h3>Settings</h3><div class="ptitle mt">Tables</div><div class="tip" style="margin-top:0">Rename a table, change its type, or remove it. A table with a running session can’t be changed.</div>${rows}
-  <div class="ptitle mt">Add a table</div><div class="trow"><input id="nt" placeholder="Table ${S.tables.length+1}" maxlength="30"><select id="ntt"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable()">Add</button><label class="chk" style="flex:1 0 100%;margin:0"><input type="checkbox" id="ntr">Private room</label></div>
+  const row=t=>{const live=t.status==='busy'||t.status==='paused';
+    return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button></div>`};
+  const T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
+  const add=(k,ph)=>`<div class="trow"><input id="n${k}" placeholder="${ph}" maxlength="30"><select id="n${k}t"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable(${k==='r'})">Add</button></div>`;
+  modal(`<h3>Settings</h3>
+  <div class="ptitle mt">Tables</div><div class="tip" style="margin-top:0">Rename a table, change its type, or remove it. A table with a running session can’t be changed.</div>${T.map(row).join('')||'<div class="tip">No tables yet.</div>'}
+  <div class="tip" style="margin-top:12px">Add a table</div>${add('t','Table '+(T.length+1))}
+  <div class="ptitle mt">Private rooms</div><div class="tip" style="margin-top:0">A room works like a table (hourly or per frame, its own rate) but shows as a room on the floor.</div>${R.map(row).join('')||'<div class="tip">No rooms yet.</div>'}
+  <div class="tip" style="margin-top:12px">Add a room</div>${add('r','Room '+(R.length+1))}
   <div class="row mt"><button class="btn wide" onclick="closeM()">Done</button></div>`);
 }
 function renTable(id,v){
@@ -336,19 +341,18 @@ function renTable(id,v){
   if(t.name===v)return;t.name=v;save();render();toast('Table renamed');
 }
 function typeTable(id,v){const t=tbl(id);if(t.type===v)return;t.type=v;save();render();toast(t.name+' is now a '+(v==='pool'?'pool':'snooker')+' table')}
-function setRoom(id,on){const t=tbl(id),R=S.rates.rooms=S.rates.rooms||{};if(on)R[t.dbid]=true;else delete R[t.dbid];save();render();toast(t.name+(on?' is now a private room':' is a normal table'))}
-function addTable(){
-  if(S.tables.length>=40){toast('You can have up to 40 tables');return}
-  const id=Math.max(0,...S.tables.map(t=>t.id))+1;let name=$('#nt').value.trim()||'Table '+(S.tables.length+1);
-  if(S.tables.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('Another table already has that name');return}
-  S.tables.push({id,dbid:crypto.randomUUID(),name,type:$('#ntt').value,status:'free',s:null});
-  const r=$('#ntr').checked;if(r){S.rates.rooms=S.rates.rooms||{};S.rates.rooms[S.tables[S.tables.length-1].dbid]=true}
+function addTable(room){
+  if(S.tables.length>=40){toast('You can have up to 40 tables and rooms');return}
+  const k=room?'r':'t',id=Math.max(0,...S.tables.map(t=>t.id))+1,n=S.tables.filter(t=>!!isRoom(t)===!!room).length+1,name=$('#n'+k).value.trim()||(room?'Room ':'Table ')+n;
+  if(S.tables.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('Another table or room already has that name');return}
+  const t={id,dbid:crypto.randomUUID(),name,type:$('#n'+k+'t').value,status:'free',s:null};S.tables.push(t);
+  if(room){S.rates.rooms=S.rates.rooms||{};S.rates.rooms[t.dbid]=true}
   save();render();settingsM();toast(name+' added');
 }
 function rmTableM(id){
   const t=tbl(id);
   if(S.tables.length<=1){toast('Keep at least one table');return}
-  modal(`<h3>Remove ${esc(t.name)}?</h3><div class="tip">The table disappears from the floor. Bills already made keep their record. Its own rate, if you set one, is removed too.</div>
+  modal(`<h3>Remove ${esc(t.name)}?</h3><div class="tip">It disappears from the floor. Bills already made keep their record. Its own rate, if you set one, is removed too.</div>
   <div class="row mt"><button class="btn" onclick="settingsM()">Cancel</button><button class="btn pri" style="flex:1;background:var(--busy);border-color:var(--busy);color:#fff" onclick="rmTable(${id})">Remove table</button></div>`);
 }
 function rmTable(id){
@@ -517,7 +521,7 @@ function floor(){
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
     return `<button class="card ${t.status}" onclick="tapTable(${t.id})">
       ${tableArt(t)}
-      <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Private · ':''}${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
+      <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Room · ':''}${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
       ${live?`<div class="time" data-tm="${t.id}">${s.mode==='frame'?s.fl.length+' frame'+(s.fl.length===1?'':'s'):hms(el(s))}</div>
       <div class="meta">${s.mode==='frame'?s.fmt:'Hourly'} · ${esc(who(s))}</div>
       <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`:`<div class="cta">${t.status==='free'?'<i>+</i>Start session':'Return to service'}</div>`}
