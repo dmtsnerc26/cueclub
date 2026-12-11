@@ -296,7 +296,7 @@ async function sync(){
 window.addEventListener('online',()=>{sync().then(()=>boot(true))});
 window.addEventListener('offline',()=>setSync('off'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()-lastLoad>60000)boot(true)});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&(tab==='rates'||tab==='settings'))render()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&tab==='settings')render()});
 window.addEventListener('appinstalled',()=>{deferredInstall=null});
 async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render()}
 
@@ -386,15 +386,15 @@ function setTheme(k){try{k==='auto'?localStorage.removeItem(THK):localStorage.se
 applyTheme();
 function openSettings(){setSec=null;tab='settings';render();scrollTo(0,0)}
 function settingsM(){closeM();tab='settings';render()}
-function setOpen(k){if(k==='rates'){go('rates');return}setSec=k;render();scrollTo(0,0)}
+function setOpen(k){setSec=k;render();scrollTo(0,0)}
 const SET_SECS=[['club','Club'],['tables','Tables and rooms'],['rates','Rates and billing'],['device','This device'],['data','Data'],['account','Account']];
 function settings(){
   const hd=$('header');document.documentElement.style.setProperty('--hh',(hd?hd.offsetHeight:58)+'px');
   const sec=setSec||'club',T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom),pl=n=>n+' '+(n===1?'':'s');
   const sub={club:CLUB.name,tables:T.length+' table'+(T.length===1?'':'s')+(R.length?' · '+R.length+' room'+(R.length===1?'':'s'):''),rates:'Snooker '+money(S.rates.snooker.hr)+'/hr · '+money(S.rates.snooker.fr)+'/frame',
     device:({auto:'Appearance: automatic',light:'Appearance: light',dark:'Appearance: dark'})[themeNow()]+' · install and sync',data:'Players list and backup',account:EMAIL};
-  const desc={club:'Your club’s name and a quick overview.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
-  const body={club:secClub,tables:secTables,device:secDevice,data:secData,account:secAccount}[sec]();
+  const desc={rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Your club’s name and a quick overview.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
+  const body={club:secClub,tables:secTables,rates:secRates,device:secDevice,data:secData,account:secAccount}[sec]();
   const title=(SET_SECS.find(x=>x[0]===sec)||[])[1];
   $('#main').innerHTML=`<div class="ph"><h2>Settings</h2></div><div class="sx" data-open="${setSec?1:0}">
   <div class="snav">${SET_SECS.map(([k,l])=>`<button class="sitem ${k===sec?'on':''}" onclick="setOpen('${k}')"><div class="tx"><b>${l}</b><span>${esc(sub[k]||'')}</span></div><i>›</i></button>`).join('')}</div>
@@ -637,12 +637,12 @@ const IC={floor:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="
 function drawNav(){
   document.body.classList.remove('auth');
   if(CLUB)$('.brand').innerHTML=`${LOGO}<span class="bt"><span class="cn">${esc(CLUB.name)}</span><small>CueClub</small></span>`;
-  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['analytics','Analytics'],['rates','Rates']];
+  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['analytics','Analytics']];
   $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
   const g=document.querySelector('.iconbtn[aria-label="Settings"]');if(g)g.style.color=tab==='settings'?'var(--accent)':'';
 }
 function go(k){tab=k;render()}
-function render(){if(!S)return;document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();({floor,players,summary,reports,analytics:analyticsView,rates,settings}[tab])();save()}
+function render(){if(!S)return;document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();({floor,players,summary,reports,analytics:analyticsView,settings}[tab])();save()}
 
 const isRoom=t=>!!((S.rates.rooms||{})[t.dbid]);
 function tableArt(t){
@@ -1096,10 +1096,10 @@ function aPost(y){
   secs.forEach(x=>aObs.observe(x));
 }
 
-function rates(){
+function secRates(){
   const r=S.rates;
   const f=(ty,k,l)=>`<label>${l}</label><input type="number" min="0" value="${r[ty][k]}" onchange="setRate('${ty}','${k}',this.value)" style="width:100%">`;
-  $('#main').innerHTML=`<h2>Rates</h2><div class="row" style="align-items:stretch">
+  return `<div class="row" style="align-items:stretch">
   <div class="panel" style="flex:1;min-width:240px"><b>Snooker tables</b>${f('snooker','hr','Per hour (Rs)')}${f('snooker','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div>
   <div class="panel" style="flex:1;min-width:240px"><b>Pool tables</b>${f('pool','hr','Per hour (Rs)')}${f('pool','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div></div>
   <div class="panel wrap"><b>Rates for each table</b><div class="tip">Leave a box empty to use the snooker or pool rate above. Fill it in for a table that charges differently, for example a VIP table.</div>
@@ -1107,8 +1107,7 @@ function rates(){
   ${S.tables.map(t=>{const o=(r.tables||{})[t.dbid]||{},d=r[t.type];return `<tr><td>${esc(t.name)}<div class="meta">${t.type==='pool'?'Pool':'Snooker'}</div></td>${['hr','fr'].map(k=>`<td><input type="number" min="0" value="${o[k]!=null?o[k]:''}" placeholder="${d[k]}" onchange="setTRate('${t.dbid}','${k}',this.value)" style="width:100%;min-width:90px"></td>`).join('')}</tr>`}).join('')}
   </tbody></table></div>
   <div class="panel"><b>Hourly rounding</b><div class="tip">Time is rounded up to the next block. Every hourly session bills at least one block.</div>
-  <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>
-  <div class="panel"><b>More options</b><div class="tip">Tables, club name, appearance, backups and your account are in Settings.</div><button class="btn mt" onclick="openSettings()">Open Settings</button></div>`;
+  <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>`;
 }
 async function renameClub(){
   const n=$('#cname').value.trim();if(n.length<2){toast('Enter the club name');return}
