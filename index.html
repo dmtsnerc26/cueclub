@@ -108,7 +108,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .card.free:hover .cta{color:var(--accent)}
 /* modals, menus, messages */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-.modal{background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);padding:20px;width:100%;max-width:440px;max-height:calc(100dvh - 24px);overflow:auto}
 .modal h3{font:700 26px var(--f-head);margin:0 0 4px}
 .big{font:700 52px/1 var(--f-head);font-variant-numeric:tabular-nums;margin:8px 0}
 .cb{position:relative}
@@ -175,7 +175,7 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
   .panel{padding:12px;margin-bottom:12px}
   th,td{padding:8px 6px;font-size:14px}
   .ov{align-items:flex-end;padding:0}
-  .modal{max-width:none;border-radius:var(--r3) var(--r3) 0 0;max-height:92vh;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  .modal{max-width:none;border-radius:var(--r3) var(--r3) 0 0;max-height:calc(100dvh - 12px);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
   .big{font-size:42px}.seg{gap:6px}.seg button{padding:10px 6px;font-size:15px}
   .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:90vw;text-align:center}
   .btab tr,.vtab tr{grid-template-columns:1fr auto}
@@ -232,6 +232,16 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .fb button b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.fb button small{font-size:12px;color:var(--mute)}
 .fb .fu{flex:none;width:48px;align-items:center;justify-content:center;font-size:20px;color:var(--mute)}
 @media(max-width:700px){.fb{gap:6px}.fb button{padding:6px 8px;min-height:52px}.fb .lw{display:none}}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+.msess{max-width:780px}.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mh h3{margin:0}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:8px;align-items:start}.mg.one{grid-template-columns:1fr}
+.mst{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mst .big{font-size:46px;margin:2px 0}.mamt{font:700 28px var(--f-head);font-variant-numeric:tabular-nums;color:var(--accent)}
+.row2{display:flex;gap:8px}.row2 .btn,.row2 select{flex:1;min-width:0}.row2 .btn{line-height:1.15;min-height:46px;padding:8px 10px}.row2 .btn.ic{flex:none;width:48px;padding:8px 0;font-size:18px}
+.dbox{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r2);padding:12px}.dbox label{margin:10px 0 4px}.dbox .btn{background:var(--panel)}
+.dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dh b{font:700 18px var(--f-head);letter-spacing:.03em;text-transform:uppercase}.dh .five{flex:1;min-width:150px;gap:6px}.five button{padding:9px 0;min-width:0;background:var(--panel)}.five button.on{background:color-mix(in srgb,var(--chalk) 12%,var(--panel))}
+.mf{display:flex;gap:10px;margin-top:14px;align-items:stretch}.mf .btn.pri{flex:2;min-height:50px;font-size:17px}.mf .mv{flex:3}.mf .mv select{min-height:50px}.mf .mv .btn{flex:none;min-height:50px}
+@media(max-height:760px){.modal{padding:14px 16px}.modal h3{font-size:22px}.mst .big{font-size:38px}.mf{margin-top:10px}}
+@media(max-width:700px){.mg{grid-template-columns:1fr;gap:10px}.mf{flex-direction:column;gap:8px}.mf .btn.pri,.mf .mv{flex:none}.mst .big{font-size:40px}}
 </style>
 </head>
 <body>
@@ -638,7 +648,7 @@ const tbl=id=>S.tables.find(t=>t.id===id);
 const stateLabel={free:'Free',busy:'Playing',paused:'Paused',off:'Out of service'};
 
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-function modal(html){$('#modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal">'+html+'</div></div>'}
+function modal(html,cls){$('#modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal'+(cls?' '+cls:'')+'">'+html+'</div></div>'}
 function closeM(){$('#modal').innerHTML='';openId=null}
 
 /* ---------- views ---------- */
@@ -1214,32 +1224,27 @@ function startS(id){
 const sn=(s,x)=>s[x].some(Boolean)?s[x].map(nm).join(' & '):'Side '+x;
 function sessM(t){
   if(t.s)delete t.s.ser;
-  const s=t.s,fr=s.mode==='frame',free=S.tables.filter(x=>x.status==='free');
-  const n=fr?s.fl.length:0,pa=fr?s.fl.slice(s.mark||0).filter(x=>x==='A').length:0,la=fr?carryOf(s).A+pa:0,lb=fr?carryOf(s).B+(n-(s.mark||0)-pa):0;
-  modal(`<h3>${esc(t.name)}</h3><div class="mute">${fr?s.fmt+' · per frame':'Hourly'} · ${stateLabel[t.status]}</div>
-  ${fr?`<div class="big">${n} frame${n===1?'':'s'}</div>
-  <div class="meta"><b>A</b> ${esc(s.A.map(nm).join(' & '))} · lost ${la}<br><b>B</b> ${esc(s.B.map(nm).join(' & '))} · lost ${lb}</div>`
-  :`<div class="big" data-tm="${t.id}">${hms(el(s))}</div><div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`}
-  <div style="font:700 26px 'Barlow Condensed',sans-serif;margin-top:6px" data-amt="${t.id}">${money(cost(t))}</div>
-  <div class="row mt">${fr?`${s.ser?'':`<button class="btn" style="flex:1" onclick="frameLost(${t.id},'A')">${esc(sn(s,'A'))} lost a frame</button><button class="btn" style="flex:1" onclick="frameLost(${t.id},'B')">${esc(sn(s,'B'))} lost a frame</button>`}`
-  :`<button class="btn" style="flex:1" onclick="togglePause(${t.id})">${t.status==='paused'?'Resume':'Pause'}</button>`}</div>
-  ${fr?serUI(t):''}
-  <div class="row mt"><button class="btn pri" style="flex:1" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${t.id})`}">Stop and bill</button></div>
-  ${free.length?`<label>Move players to another table</label><div class="row"><select id="tt" style="flex:1">${free.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="btn" onclick="transfer(${t.id})">Move</button></div>`:''}
-  <div class="mt"><button class="btn wide" onclick="closeM()">Close</button></div>`);
+  const s=t.s,fr=s.mode==='frame',id=t.id,free=S.tables.filter(x=>x.status==='free'),n=s.fl.length,c=fr?frameCnt(s):null,o=fr&&n?sideFr(s):null;
+  const head=`<div class="mh"><div><h3>${esc(t.name)}</h3><div class="mute">${fr?s.fmt+' · per frame':'Hourly'} · ${stateLabel[t.status]}</div></div><button class="iconbtn" aria-label="Close" onclick="closeM()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  const stat=`<div class="mst"><div class="big" data-tm="${id}">${fr?n+' frame'+(n===1?'':'s'):hms(el(s))}</div><div class="mamt" data-amt="${id}">${money(cost(t))}</div></div>`;
+  const who_=fr?`<div class="meta"><b>A</b> ${esc(s.A.map(nm).join(' & '))} · lost ${c.A}<br><b>B</b> ${esc(s.B.map(nm).join(' & '))} · lost ${c.B}</div>`
+    :`<div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`;
+  const acts=fr?`<label>Who lost the frame?</label><div class="row2"><button class="btn" onclick="frameLost(${id},'A')">${esc(sn(s,'A'))} lost</button><button class="btn" onclick="frameLost(${id},'B')">${esc(sn(s,'B'))} lost</button><button class="btn ic" title="Undo last frame" aria-label="Undo last frame" ${pend(s)>0?'':'disabled'} onclick="undoFrame(${id})">↶</button></div>
+    ${o?`<div class="tip">${esc(sn(s,'A'))} owes ${o.A} frame${o.A===1?'':'s'}, ${esc(sn(s,'B'))} owes ${o.B}.${(s.decs||[]).length?' Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', ')+'.':''}</div>`:''}
+    ${s.A.concat(s.B).filter(pid=>pid&&player(pid)&&(player(pid).bal>0||udOf(s,pid)>0)).map(pid=>`<div class="tip">${esc(nm(pid))}: udhaar ${money(player(pid).bal)}${udOf(s,pid)?` · ${money(udOf(s,pid))} used by deciders`:''} · <b>${money(avail(s,pid))} left</b></div>`).join('')}`
+    :`<div class="row2 mt"><button class="btn" onclick="togglePause(${id})">${t.status==='paused'?'Resume':'Pause'}</button></div>`;
+  const move=free.length?`<div class="row2 mv"><select id="tt" aria-label="Move players to another table">${free.map(x=>`<option value="${x.id}">Move to ${esc(x.name)}</option>`).join('')}</select><button class="btn" onclick="transfer(${id})">Move</button></div>`:'';
+  modal(`${head}<div class="mg ${fr?'':'one'}"><div>${stat}${who_}${acts}</div>${fr?`<div>${serUI(t)}</div>`:''}</div>
+  <div class="mf"><button class="btn pri" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${id})`}">Stop and bill</button>${move}</div>`,'msess');
 }
 let pickBest=3;
 function serUI(t){
-  const s=t.s,id=t.id,c=carryOf(s),p=pend(s),canSnap=s.snap&&s.fl.length===s.snap.flLen+1,can=canDec(s);while(pickBest>3&&!fmtOk(t,pickBest))pickBest-=2;
-  return `${s.fl.length?(o=>`<div class="meta mt">${esc(sn(s,'A'))} owes ${o.A} frame${o.A===1?'':'s'}, ${esc(sn(s,'B'))} owes ${o.B} frame${o.B===1?'':'s'}.${(s.decs||[]).length?'<br>Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', '):''}</div>`)(sideFr(s)):''}
-  ${p>0?`<div class="mt"><button class="btn wide" onclick="undoFrame(${id})">Undo last frame</button></div>`:''}
-  ${canSnap?`<div class="mt"><button class="btn wide" onclick="undoSettle(${id})">Undo decider</button></div>`:''}
-  ${s.A.concat(s.B).filter(pid=>pid&&player(pid)&&(player(pid).bal>0||udOf(s,pid)>0)).map(pid=>`<div class="tip">${esc(nm(pid))}: udhaar ${money(player(pid).bal)}${udOf(s,pid)?` · ${money(udOf(s,pid))} already used by deciders (cleared when billed)`:''} · <b>${money(avail(s,pid))} left to use</b></div>`).join('')}
-  <label>Decider format</label>
-  <div class="seg" style="flex-wrap:wrap">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" ${fmtOk(t,b)?'':'disabled style="opacity:.35;cursor:not-allowed"'} onclick="pickBest=${b};sessM(tbl(${id}))">Best of ${b}</button>`).join('')}</div>
-  <label>Who lost the best of ${pickBest} decider?</label>
-  <div class="row"><button class="btn" style="flex:1" ${btnOk(t,'A',pickBest)?'':'disabled'} onclick="decider(${id},'A')">${esc(sn(s,'A'))} lost the decider</button><button class="btn" style="flex:1" ${btnOk(t,'B',pickBest)?'':'disabled'} onclick="decider(${id},'B')">${esc(sn(s,'B'))} lost the decider</button></div>
-  <div class="tip">${can?`The loser gets one extra frame, and ${(pickBest-1)/2} frame${pickBest===3?'':'s'} move${pickBest===3?'s':''} from the winner to the loser. If the winner owes no frames, that frame price comes off their old udhaar instead, and the loser pays it.`:'A decider needs both players to owe at least 1 frame, or to have old udhaar.'}${can&&[5,7,9,11].some(b=>!fmtOk(t,b))?' A longer format needs both players to have enough frames (or udhaar worth that many frames) to give, because either one could win.':''}</div>`;
+  const s=t.s,id=t.id,canSnap=s.snap&&s.fl.length===s.snap.flLen+1,can=canDec(s);while(pickBest>3&&!fmtOk(t,pickBest))pickBest-=2;
+  const m=(pickBest-1)/2,long=`The loser gets one extra frame, and ${m} frame${m===1?'':'s'} move${m===1?'s':''} from the winner to the loser. If the winner owes no frames, that frame price comes off their old udhaar instead, and the loser pays it.${can&&[5,7,9,11].some(b=>!fmtOk(t,b))?' A longer format needs both players to have enough frames (or udhaar worth that many frames) to give.':''}`;
+  return `<div class="dbox"><div class="dh"><b>Decider</b><span class="mute">best of</span><div class="seg five">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" ${fmtOk(t,b)?'':'disabled style="opacity:.35;cursor:not-allowed"'} onclick="pickBest=${b};sessM(tbl(${id}))">${b}</button>`).join('')}</div></div>
+  <label>Who lost the best of ${pickBest}?</label>
+  <div class="row2"><button class="btn" ${btnOk(t,'A',pickBest)?'':'disabled'} onclick="decider(${id},'A')">${esc(sn(s,'A'))} lost</button><button class="btn" ${btnOk(t,'B',pickBest)?'':'disabled'} onclick="decider(${id},'B')">${esc(sn(s,'B'))} lost</button>${canSnap?`<button class="btn ic" title="Undo decider" aria-label="Undo decider" onclick="undoSettle(${id})">↶</button>`:''}</div>
+  <div class="tip" title="${esc(long)}">${can?`Loser gets +1 frame, and ${m} frame${m===1?'':'s'} move${m===1?'s':''} from the winner to the loser.`:'Both players need at least 1 frame owed (or old udhaar) to play a decider.'}</div></div>`;
 }
 const udOf=(s,pid)=>(s.ud||[]).filter(u=>u.pid===pid).reduce((x,u)=>x+u.amt,0);
 const avail=(s,pid)=>Math.max(0,((player(pid)||{}).bal||0)-udOf(s,pid));
