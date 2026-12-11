@@ -245,16 +245,6 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .grid.cmp{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.grid.cmp .tart{display:none}.grid.cmp .card{min-height:0}
 .mstart{max-width:640px}.mwide{max-width:640px}.sides{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.mstart .seg.mt{margin-top:8px}
 @media(max-width:560px){.sides{grid-template-columns:1fr}}
-/* fit to window: no page scrolling for the cashier */
-*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
-.ptool{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap}.ptool .ptl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ptool h2{margin:0}.ptool .sbar{flex:1 1 240px}.ptool .sbar input{padding:10px 14px 10px 44px;font-size:16px}
-.tgrid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}.tcol{display:flex;flex-direction:column;gap:12px}.tcol .panel{margin:0}.tcol td{white-space:nowrap}.ma{grid-template-columns:300px 1fr}.mwide{max-width:920px}
-.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}.rgrid .panel{margin:0}
-.rtop{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}.rtop h2{margin:0}
-.s8{grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:10px}.pstrip{grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
-.s8 .stat,.pstrip .stat{padding:8px 12px}.s8 .stat div,.pstrip .stat div{font-size:20px}.s8 .stat span,.pstrip .stat span{font-size:11px}
-@media(min-width:901px){main{padding:14px 20px;max-width:1280px}h2{font-size:24px;margin-bottom:10px}.panel{margin-bottom:12px}td,th{padding:8px 10px}.kpis,.stats{margin-bottom:12px}}
-@media(max-width:900px){.ma{grid-template-columns:1fr}.tgrid,.rgrid{grid-template-columns:1fr}.s8{grid-template-columns:1fr 1fr}.pstrip{grid-template-columns:1fr 1fr}.mg{grid-template-columns:1fr}.tcol .panel,.rgrid .panel{margin-bottom:12px}}
 </style>
 </head>
 <body>
@@ -716,7 +706,7 @@ function fitFloor(){
   const draw=r=>{const n=r*cols,st=pgStart('fl',cards.length,n);cards.forEach((c,i)=>c.style.display=(i>=st&&i<st+n)?'':'none');pg.innerHTML=pgBar('fl',cards.length,n,st,'fitFloor')};
   draw(rows);while(rows>1&&docOver()){rows--;draw(rows)}
 }
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!S)return;if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();if($('#ldgB'))ldgRows();if(tab==='players'&&$('#plb'))plRows();if(tab==='floor')fitFloor();if(tab==='summary'&&$('#tdb'))todayRows();if(tab==='reports'&&$('#rdb'))reportRows()},150)});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!S)return;if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();if($('#ldgB'))ldgRows();if(tab==='players'&&$('#plb'))plRows();if(tab==='floor')fitFloor()},150)});
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
@@ -738,10 +728,9 @@ function floor(){
 
 function players(){
   const owed=S.players.reduce((x,p)=>x+(p.bal||0),0),nOwe=S.players.filter(p=>p.bal>0).length,f=F.pl;
-  $('#main').innerHTML=`<div class="panel ptool"><div class="ptl"><h2>Players</h2><span class="mute">${S.players.length} registered · ${money(owed)} owed</span></div>
-  <div class="sbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="psq" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(f.q)}" oninput="F.pl.q=this.value;plRows()" onkeydown="plKey(event)"></div>
-  <button class="fchip ${f.owe?'':'on'}" onclick="F.pl.owe=false;players()">All ${S.players.length}</button><button class="fchip ${f.owe?'on':''}" onclick="F.pl.owe=true;players()">Owes udhaar ${nOwe}</button>
-  <select aria-label="Sort" onchange="F.pl.sort=this.value;plRows()" style="max-width:170px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select><button class="btn pri" onclick="addPM()">+ Add player</button></div>
+  $('#main').innerHTML=`<div class="ph"><div><h2 style="margin:0">Players</h2><span class="mute">${S.players.length} registered · ${money(owed)} udhaar owed</span></div><button class="btn pri" onclick="addPM()">+ Add player</button></div>
+  <div class="panel"><div class="sbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="psq" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(f.q)}" oninput="F.pl.q=this.value;plRows()" onkeydown="plKey(event)"></div>
+  <div class="row mt"><button class="fchip ${f.owe?'':'on'}" onclick="F.pl.owe=false;players()">All ${S.players.length}</button><button class="fchip ${f.owe?'on':''}" onclick="F.pl.owe=true;players()">Owes udhaar ${nOwe}</button><span class="sp"></span><select aria-label="Sort" onchange="F.pl.sort=this.value;plRows()" style="max-width:190px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
   <div class="panel"><div class="tip" id="pcount" style="margin:0 0 4px"></div><div class="phead"><span></span><span>Player</span><span>Last played</span><span class="n">Visits</span><span class="n">Total spent</span><span class="n">Owes</span></div><div id="plb"></div><div id="plpg"></div></div>`;
   plRows();
   if(matchMedia('(pointer:fine)').matches){const i=$('#psq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
@@ -759,8 +748,10 @@ function plRows(){
 }
 function addPM(){
   AVD='';
-  modal(`<h3>Add player</h3><div class="mg ma"><div>${avTop('new')}<label>Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%" oninput="avPrev('new')" onkeydown="if(event.key==='Enter')$('#pp').focus()"><label>Phone (optional)</label><input id="pp" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" style="width:100%" onkeydown="if(event.key==='Enter')addPlayer()"><div class="tip">Pick an avatar, or skip it and the player gets a coloured badge with their initials. You can change it later in Edit.</div></div><div>${avGrids('new')}</div></div>
-  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="addPlayer()">Add player</button></div>`,'msess mwide');$('#pn').focus();
+  modal(`<h3>Add player</h3>${avTop('new')}<label>Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%" oninput="avPrev('new')" onkeydown="if(event.key==='Enter')$('#pp').focus()"><label>Phone (optional)</label><input id="pp" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" style="width:100%" onkeydown="if(event.key==='Enter')addPlayer()">
+  <div class="tip">Pick an avatar now, or skip it and the player gets a coloured badge with their initials. You can change it later in Edit.</div>
+  ${avGrids('new')}
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="addPlayer()">Add player</button></div>`);$('#pn').focus();
 }
 function profileM(id){
   const p=player(id),V=voids(),seen=seenMap(),g=S.log.filter(l=>l.kind==='session'&&(l.vis||[]).includes(id)&&!V[lkey(l)]).slice(-6).reverse();
@@ -790,8 +781,13 @@ function pickPhoto(inp,id){
 }
 function editPM(id){
   const p=player(id);AVD=p.avatar||'';
-  modal(`<h3>Edit player</h3><div class="mg ma"><div>${avTop(id)}<label>Full name</label><input id="en" value="${esc(p.name)}" style="width:100%"><label>Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%"><div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div></div><div>${avGrids(id)}</div></div>
-  <div class="row mt"><button class="btn" onclick="profileM('${id}')">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`,'msess mwide');
+  modal(`<h3>Edit player</h3>
+  ${avTop(id)}
+  <label>Full name</label><input id="en" value="${esc(p.name)}" style="width:100%">
+  <label>Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%">
+  ${avGrids(id)}
+  <div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div>
+  <div class="row mt"><button class="btn" onclick="profileM('${id}')">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`);
 }
 function editP(id){
   const p=player(id),n=$('#en').value.trim(),ph=$('#ep').value.trim(),d=x=>x.replace(/[\s-]/g,'');
@@ -863,24 +859,22 @@ function summary(){
   const by={cash:0,card:0,online:0,credit:0};ses.forEach(l=>(l.parts||[{amount:l.amount,method:l.method}]).forEach(q=>by[q.method]+=q.amount));
   const mins=ses.reduce((a,l)=>a+(l.mins||0),0),hm=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const cashIn=by.cash+by.card+by.online+set.reduce((a,l)=>a+l.amount,0);
-  const rowF=l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" style="padding:3px 10px;font-size:12px;margin:4px 0 0 4px" onclick="editM('${k}')">Edit</button>`:''}</div>`:''}</td></tr>`},vrowF=l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`;
-  TD={b:all.slice().reverse().map(rowF),v:vd.slice().reverse().map(vrowF)};
-  const k=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`;
   $('#main').innerHTML=`<h2>Today</h2>
-  <div class="stats">${k('Table revenue',money(ses.reduce((a,l)=>a+l.amount,0)))}${k('Money received',money(cashIn))}${k('Sessions',ses.length)}${k('Hours played',(mins/60).toFixed(1))}</div>
-  <div class="tgrid"><div class="tcol"><div class="panel wrap"><table><thead><tr><th>Payment method</th><th class="n">Amount</th></tr></thead><tbody>
-  <tr><td>Cash</td><td class="n">${money(by.cash)}</td></tr><tr><td>Card</td><td class="n">${money(by.card)}</td></tr><tr><td>Online (JazzCash, Easypaisa)</td><td class="n">${money(by.online)}</td></tr>
-  <tr><td>Put on credit (udhaar)</td><td class="n">${money(by.credit)}</td></tr><tr><td>Old credit collected</td><td class="n">${money(set.reduce((a,l)=>a+l.amount,0))}</td></tr></tbody></table></div>
-</div>
-  <div class="panel wrap"><div class="row" style="margin-bottom:6px"><button class="fchip ${TDt==='b'?'on':''}" onclick="TDt='b';summary()">Bills ${TD.b.length}</button><button class="fchip ${TDt==='v'?'on':''}" onclick="TDt='v';summary()">Voided and edited ${TD.v.length}</button></div>
-  ${TDt==='b'?'<table class="btab"><thead><tr><th>Time</th><th>Table</th><th>Players</th><th>Billing</th><th class="n">Bill</th></tr></thead><tbody id="tdb"></tbody></table>':'<table class="vtab"><thead><tr><th>Time</th><th>Bill</th><th>By</th><th>Reason</th></tr></thead><tbody id="tvb"></tbody></table>'}<div id="tdpg"></div></div></div>`;
-  todayRows();
-}
-let TD={b:[],v:[]},TDt='b';
-function todayRows(){
-  const v=TDt==='v',A=v?TD.v:TD.b,k=v?'tv':'td',tb=v?'#tvb':'#tdb',cols=v?4:5,e=v?'No bills voided or edited today.':'No sessions billed yet today.';
-  const draw=n=>{const st=pgStart(k,A.length,n);$(tb).innerHTML=A.length?A.slice(st,st+n).join(''):`<tr><td colspan="${cols}" class="mute">${e}</td></tr>`;$('#tdpg').innerHTML=pgBar(k,A.length,n,st,'todayRows')};
-  if(innerWidth>900)fitList(docOver,draw,A.length,2,60);else draw(A.length||1);
+  <div class="stats"><div class="stat"><span>Table revenue</span><div>${money(ses.reduce((a,l)=>a+l.amount,0))}</div></div>
+  <div class="stat"><span>Money received</span><div>${money(cashIn)}</div></div>
+  <div class="stat"><span>Sessions</span><div>${ses.length}</div></div>
+  <div class="stat"><span>Hours played</span><div>${(mins/60).toFixed(1)}</div></div></div>
+  <div class="panel wrap"><table><thead><tr><th>Payment method</th><th class="n">Amount</th></tr></thead><tbody>
+  <tr><td>Cash</td><td class="n">${money(by.cash)}</td></tr><tr><td>Card</td><td class="n">${money(by.card)}</td></tr>
+  <tr><td>Online (JazzCash, Easypaisa)</td><td class="n">${money(by.online)}</td></tr>
+  <tr><td>Put on credit (udhaar)</td><td class="n">${money(by.credit)}</td></tr>
+  <tr><td>Old credit collected</td><td class="n">${money(set.reduce((a,l)=>a+l.amount,0))}</td></tr></tbody></table></div>
+  <div class="panel wrap"><table class="btab"><thead><tr><th>Time</th><th>Table</th><th>Players</th><th>Billing</th><th class="n">Bill</th></tr></thead><tbody>
+  ${all.length?all.slice().reverse().map(l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" style="padding:3px 10px;font-size:12px;margin:4px 0 0 4px" onclick="editM('${k}')">Edit</button>`:''}</div>`:''}</td></tr>`}).join(''):'<tr><td colspan="5" class="mute">No sessions billed yet today.</td></tr>'}
+  </tbody></table></div>
+  <div class="panel wrap"><b>Voided and edited today</b><table class="mt vtab"><thead><tr><th>Time</th><th>Bill</th><th>By</th><th>Reason</th></tr></thead><tbody>
+  ${vd.length?vd.slice().reverse().map(l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">No bills voided or edited today.</td></tr>'}
+  </tbody></table></div>`;
 }
 
 /* ---------- void bills ---------- */
@@ -976,25 +970,16 @@ function rDraw(){
   const c=rCalc(),P=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['lmonth','Last month'],['custom','Custom']];
   const st=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`,tb=(h,rows,e)=>`<div class="panel wrap"><table><thead><tr>${h}</tr></thead><tbody>${rows||`<tr><td colspan="9" class="mute">${e}</td></tr>`}</tbody></table></div>`;
   const top=Object.entries(c.pl).filter(([id])=>player(id)).sort((x,y)=>y[1].sp-x[1].sp).slice(0,10);
-  const sd=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`;
-  RD={day:Object.values(c.days).reverse().map(d=>`<tr><td>${new Date(d.ts).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}</td><td class="n">${d.n}</td><td class="n">${money(d.rev)}</td><td class="n">${money(d.cr)}</td></tr>`),
-    tab:Object.entries(c.tabs).sort((x,y)=>y[1].rev-x[1].rev).map(([n,t])=>`<tr><td>${esc(n)}</td><td class="n">${t.n}</td><td class="n">${(t.mins/60).toFixed(1)}</td><td class="n">${money(t.rev)}</td></tr>`),
-    top:Object.entries(c.pl).filter(([id])=>player(id)).sort((x,y)=>y[1].sp-x[1].sp).map(([id,p])=>`<tr><td>${esc(nm(id))}</td><td class="n">${p.v}</td><td class="n">${money(p.sp)}</td></tr>`)};
-  $('#main').innerHTML=`<div class="rtop"><h2>Reports</h2><div class="seg" style="flex:0 1 auto;flex-wrap:wrap">${P.map(([k,l])=>`<button class="${R.p===k?'on':''}" onclick="R.p='${k}';reports()">${l}</button>`).join('')}</div>
-  <div class="row"><span class="mute">${dlab(c.a)} to ${dlab(c.b-1)}</span><button class="btn" onclick="rCSV()">Export to Excel (CSV)</button></div></div>
-  ${R.p==='custom'?`<div class="row" style="margin-bottom:10px"><label class="chk" style="margin:0">From <input type="date" value="${R.from}" onchange="R.from=this.value;reports()"></label><label class="chk" style="margin:0">To <input type="date" value="${R.to}" onchange="R.to=this.value;reports()"></label></div>`:''}
-  <div class="tip" id="rnote" style="margin:0 0 6px">${S.log.length>=1900&&!navigator.onLine?'Offline: only recent bills are included.':''}</div>
-  <div class="stats s8">${sd('Table revenue',money(c.rev))}${sd('Money received',money(c.recv))}${sd('Sessions',c.ok.length)}${sd('Hours played',(c.mins/60).toFixed(1))}${sd('Udhaar given',money(c.by.credit))}${sd('Udhaar collected',money(c.coll))}${sd('Discounts',money(c.dc))}${sd('Voided',c.vd.length+' · '+money(c.vd.reduce((x,l)=>x+l.amount,0)))}</div>
-  <div class="stats pstrip">${sd('Cash',money(c.by.cash))}${sd('Card',money(c.by.card))}${sd('Online',money(c.by.online))}${sd('Credit (udhaar)',money(c.by.credit))}${sd('Old udhaar collected',money(c.coll))}</div>
-  <div class="rgrid">${[['rd','Day','Sessions','Revenue','On credit'],['rt','Table','Sessions','Hours','Revenue'],['rp','Top players','Visits','Paid','']].map(([k,a,b2,c2,d2])=>`<div class="panel wrap"><table><thead><tr><th>${a}</th><th class="n">${b2}</th><th class="n">${c2}</th>${d2?`<th class="n">${d2}</th>`:''}</tr></thead><tbody id="${k}b"></tbody></table><div id="${k}pg"></div></div>`).join('')}</div>`;
-  reportRows();
-}
-let RD={day:[],tab:[],top:[]};
-function reportRows(){
-  const L=[['rd',RD.day,4,'No bills in this period.'],['rt',RD.tab,4,'No tables used in this period.'],['rp',RD.top,3,'No regular players billed.']];
-  const draw=n=>L.forEach(([k,A,cols,e])=>{const st=pgStart(k,A.length,n);$(`#${k}b`).innerHTML=A.length?A.slice(st,st+n).join(''):`<tr><td colspan="${cols}" class="mute">${e}</td></tr>`;$(`#${k}pg`).innerHTML=pgBar(k,A.length,n,st,'reportRows')});
-  const mx=Math.max(1,...L.map(x=>x[1].length));
-  if(innerWidth>900)fitList(docOver,draw,mx,2,40);else draw(mx);
+  $('#main').innerHTML=`<h2>Reports</h2>
+  <div class="panel"><div class="seg" style="flex-wrap:wrap">${P.map(([k,l])=>`<button class="${R.p===k?'on':''}" onclick="R.p='${k}';reports()">${l}</button>`).join('')}</div>
+  ${R.p==='custom'?`<div class="row mt"><label class="chk" style="margin:0">From <input type="date" value="${R.from}" onchange="R.from=this.value;reports()"></label><label class="chk" style="margin:0">To <input type="date" value="${R.to}" onchange="R.to=this.value;reports()"></label></div>`:''}
+  <div class="row mt" style="justify-content:space-between"><span class="mute">${dlab(c.a)} to ${dlab(c.b-1)}</span><button class="btn" onclick="rCSV()">Export to Excel (CSV)</button></div><div class="tip" id="rnote">${S.log.length>=1900&&!navigator.onLine?'Offline: only recent bills are included.':''}</div></div>
+  <div class="stats">${st('Table revenue',money(c.rev))}${st('Money received',money(c.recv))}${st('Sessions',c.ok.length)}${st('Hours played',(c.mins/60).toFixed(1))}
+  ${st('Udhaar given',money(c.by.credit))}${st('Udhaar collected',money(c.coll))}${st('Discounts given',money(c.dc))}${st('Voided bills',c.vd.length+' · '+money(c.vd.reduce((x,l)=>x+l.amount,0)))}</div>
+  ${tb('<th>Payment method</th><th class="n">Amount</th>',[['Cash','cash'],['Card','card'],['Online','online'],['Credit (udhaar)','credit']].map(([l,k])=>`<tr><td>${l}</td><td class="n">${money(c.by[k])}</td></tr>`).join('')+`<tr><td>Old udhaar collected</td><td class="n">${money(c.coll)}</td></tr>`)}
+  ${tb('<th>Day</th><th class="n">Sessions</th><th class="n">Revenue</th><th class="n">On credit</th>',Object.values(c.days).reverse().map(d=>`<tr><td>${new Date(d.ts).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}</td><td class="n">${d.n}</td><td class="n">${money(d.rev)}</td><td class="n">${money(d.cr)}</td></tr>`).join(''),'No bills in this period.')}
+  ${tb('<th>Table</th><th class="n">Sessions</th><th class="n">Hours</th><th class="n">Revenue</th>',Object.entries(c.tabs).sort((x,y)=>y[1].rev-x[1].rev).map(([n,t])=>`<tr><td>${esc(n)}</td><td class="n">${t.n}</td><td class="n">${(t.mins/60).toFixed(1)}</td><td class="n">${money(t.rev)}</td></tr>`).join(''),'No tables used in this period.')}
+  ${tb('<th>Top players</th><th class="n">Visits</th><th class="n">Paid</th>',top.map(([id,p])=>`<tr><td>${esc(nm(id))}</td><td class="n">${p.v}</td><td class="n">${money(p.sp)}</td></tr>`).join(''),'No regular players billed in this period.')}`;
 }
 function rCSV(){
   const c=RC||rCalc(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nmM={cash:'Cash',card:'Card',online:'Online',credit:'Credit'};
@@ -1267,7 +1252,7 @@ function startS(id){
 const sn=(s,x)=>s[x].some(Boolean)?s[x].map(nm).join(' & '):'Side '+x;
 function sessM(t){
   if(t.s)delete t.s.ser;
-  const s=t.s,fr=s.mode==='frame',id=t.id,free=S.tables.filter(x=>x.status==='free'),n=(s.fl||[]).length,c=fr?frameCnt(s):null,o=fr&&n?sideFr(s):null;
+  const s=t.s,fr=s.mode==='frame',id=t.id,free=S.tables.filter(x=>x.status==='free'),n=s.fl.length,c=fr?frameCnt(s):null,o=fr&&n?sideFr(s):null;
   const head=`<div class="mh"><div><h3>${esc(t.name)}</h3><div class="mute">${fr?s.fmt+' · per frame':'Hourly'} · ${stateLabel[t.status]}</div></div><button class="iconbtn" aria-label="Close" onclick="closeM()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   const stat=`<div class="mst"><div class="big" data-tm="${id}">${fr?n+' frame'+(n===1?'':'s'):hms(el(s))}</div><div class="mamt" data-amt="${id}">${money(cost(t))}</div></div>`;
   const who_=fr?`<div class="meta"><b>A</b> ${esc(s.A.map(nm).join(' & '))} · lost ${c.A}<br><b>B</b> ${esc(s.B.map(nm).join(' & '))} · lost ${c.B}</div>`
