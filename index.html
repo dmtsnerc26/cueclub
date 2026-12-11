@@ -134,6 +134,7 @@ body.auth header .brand,body.auth .iconbtn{visibility:hidden}
 .pf{display:flex;gap:16px;align-items:center}.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats3 div{background:var(--panel2);border-radius:var(--r1);padding:8px 12px}.stats3 span{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.stats3 b{font:700 20px var(--f-head);font-variant-numeric:tabular-nums}
 .gl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.gl .mute{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avs{overflow:hidden}.avs svg{display:block}.avg{display:flex;flex-wrap:wrap;gap:6px}.avb{border:2px solid transparent;border-radius:50%;padding:1px;background:none;line-height:0}.avb:hover{border-color:var(--line)}.avb.on{border-color:var(--chalk)}
 .symg{display:flex;flex-wrap:wrap;gap:6px}.sym{width:40px;height:40px;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r1);font-size:22px;padding:0}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);padding:0}
 .cbl div{display:flex;align-items:center;gap:10px}
 a.btn{text-decoration:none;color:var(--text);display:inline-block}
@@ -507,8 +508,51 @@ const AVC=['#e76f51','#2a9d8f','#d4a017','#4f7cac','#9b5de5','#e0489a','#3f9d6e'
 const SYMS=['🦁','🐯','🦊','🐺','🦅','🐉','🦈','🐻','🔥','⚡','⭐','👑','🎯','🏆','🎱','🚀'];
 const hashS=x=>{let h=0;for(const c of String(x))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const initials=n=>{const w=n.trim().split(/\s+/);return((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()};
+/* ---- illustrated avatars (stored as "s:key", drawn in the page, work offline) ---- */
+const AVS={},AVK={people:[],snooker:[]};
+(()=>{
+  const person=(sk,hc,hair,ex,shirt,bg)=>{
+    const back={long:`<path d="M13 42C10 18 20 8 32 8s22 10 19 34v12H13z" fill="${hc}"/>`,scarf:`<path d="M8 64C6 30 14 8 32 8s26 22 24 56z" fill="${hc}"/>`}[hair]||'';
+    const front={short:`<path d="M18.5 29C17 15 24 10 32 10s15 5 13.5 19c-2-6-6-9-13.5-9s-11.5 3-13.5 9z" fill="${hc}"/>`,
+      curly:`<g fill="${hc}"><circle cx="20" cy="23" r="6.5"/><circle cx="25" cy="16" r="7"/><circle cx="32" cy="13" r="7"/><circle cx="39" cy="16" r="7"/><circle cx="44" cy="23" r="6.5"/></g>`,
+      taq:`<path d="M19 22c1-9 6-13 13-13s12 4 13 13z" fill="#f5f2ea" stroke="#d3cbb8"/><path d="M21 18h22M24 14h16" stroke="#d3cbb8" fill="none"/>`,
+      cap:`<path d="M18 26c0-10 6-15 14-15s14 5 14 15z" fill="${hc}"/><path d="M45 26h12c-1-3-6-4-12-3z" fill="${hc}"/>`,
+      scarf:`<path d="M18 30c0-13 6-19 14-19s14 6 14 19c-3-4-8-6-14-6s-11 2-14 6z" fill="${hc}"/>`}[hair==='long'?'short':hair]||'';
+    const fh=['cap','taq','scarf'].includes(hair)?'#2b1d14':hc;
+    const bd=ex.includes('b')?`<path d="M19 33c0 12 6 17 13 17s13-5 13-17c-3 6-7 8-13 8s-10-2-13-8z" fill="${fh}"/>`:'';
+    const mo=ex.includes('m')?`<path d="M24 37c3-3 6-1.5 8-.5 2-1 5-2.5 8 .5-3 3-6 1.5-8 .5-2 1-5 2.5-8-.5z" fill="${fh}"/>`:'';
+    const mouth=ex.includes('b')?'':'<path d="M27 38.5q5 4 10 0" fill="none" stroke="#8a4b3a" stroke-width="1.8" stroke-linecap="round"/>';
+    const eyes=ex.includes('s')?'':'<circle cx="26.5" cy="29" r="1.7" fill="#222"/><circle cx="37.5" cy="29" r="1.7" fill="#222"/>';
+    const gl=ex.includes('g')?'<g fill="none" stroke="#222" stroke-width="1.6"><circle cx="26.5" cy="29" r="4.5"/><circle cx="37.5" cy="29" r="4.5"/><path d="M31 29h2"/></g>':ex.includes('s')?'<g fill="#111"><rect x="21" y="25.5" width="9.5" height="6.5" rx="2.5"/><rect x="33.5" y="25.5" width="9.5" height="6.5" rx="2.5"/><rect x="30" y="27" width="4" height="1.8"/></g>':'';
+    return [bg,`${back}<path d="M6 64c1-10 10-15 26-15s25 5 26 15z" fill="${shirt}"/><rect x="27" y="42" width="10" height="10" fill="${sk}"/><ellipse cx="32" cy="30" rx="13" ry="15" fill="${sk}"/>${bd}${eyes}${mouth}${mo}${front}${gl}`];
+  };
+  [['#f3d2b3','#3a2a1f','short','','#2a9d8f','#d7efe9'],['#e3b184','#2b2118','curly','g','#e67e22','#fde6d3'],
+   ['#c68a58','#c0392b','cap','m','#1f3a5f','#dbe5f6'],['#8d5a36','#1d1d1d','taq','b','#3f6b4f','#e3f1e6'],
+   ['#e3b184','#2b1b14','long','','#e75480','#f9dde9'],['#f3d2b3','#7a2e4d','scarf','','#5b2342','#f3dbe4'],
+   ['#f3d2b3','#9a9a9a','short','bg','#7b5b3a','#efe6d8'],['#8d5a36','#111','curly','s','#8e44ad','#e6dff5'],
+   ['#c68a58','#5a3a22','short','m','#c0392b','#fadbd8'],['#a8693f','#1f4e9c','cap','b','#2c3e50','#d6eaf8'],
+   ['#f3d2b3','#7a4a24','long','g','#d4a017','#fcf3cf'],['#e3b184','#8a8a8a','','m','#16a085','#d1f2eb'],
+   ['#8d5a36','#1b1b1b','short','g','#e67e22','#fdebd0'],['#e3b184','#6b4a2b','taq','m','#34495e','#e5e8e8']
+  ].forEach((s,i)=>{AVS['p'+(i+1)]=person(...s);AVK.people.push('p'+(i+1))});
+  const ball=c=>`<ellipse cx="34" cy="51" rx="15" ry="3.5" fill="#000" opacity=".25"/><circle cx="32" cy="31" r="19" fill="${c}"/><ellipse cx="25" cy="23" rx="6" ry="3.8" transform="rotate(-35 25 23)" fill="#fff" opacity=".5"/>`;
+  const G='#1f6b47',cue=r=>`<g transform="rotate(${r} 32 32)"><rect x="29" y="2" width="6" height="60" rx="3" fill="#d9a066"/><rect x="29" y="2" width="6" height="9" rx="3" fill="#4a86e8"/><rect x="29" y="44" width="6" height="18" rx="3" fill="#4a2c17"/></g>`;
+  const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${c}"/>`;
+  const sn={red:[G,ball('#d62d2d')],yellow:[G,ball('#f2c200')],green:[G,ball('#1f9d55')],brown:[G,ball('#7b4a21')],blue:[G,ball('#2f6fd6')],pink:[G,ball('#f08ab6')],black:[G,ball('#1b1b1b')],white:[G,ball('#f5f5f5')],
+    eight:[G,ball('#1b1b1b')+'<circle cx="32" cy="29" r="8" fill="#fff"/><text x="32" y="33.5" text-anchor="middle" font-size="11" font-weight="700" font-family="Arial,sans-serif" fill="#111">8</text>'],
+    cues:['#243b2f',cue(45)+cue(-45)],
+    trophy:['#2a2f45','<path d="M20 12h24v12c0 8-5 14-12 14s-12-6-12-14z" fill="#f2c200"/><path d="M20 16h-7c0 8 3 12 9 13M44 16h7c0 8-3 12-9 13" fill="none" stroke="#f2c200" stroke-width="3"/><rect x="29" y="38" width="6" height="8" fill="#e0a800"/><rect x="21" y="46" width="22" height="7" rx="2" fill="#f2c200"/>'],
+    crown:['#3b2a52','<path d="M12 46l-3-24 13 10 10-17 10 17 13-10-3 24z" fill="#f2c200"/><rect x="12" y="46" width="40" height="7" rx="2" fill="#e0a800"/><circle cx="32" cy="38" r="3" fill="#d62d2d"/>'],
+    chalk:[G,'<rect x="17" y="20" width="30" height="28" rx="4" fill="#3f78d8"/><rect x="17" y="20" width="30" height="11" rx="4" fill="#7fb0ff"/><circle cx="27" cy="39" r="2" fill="#2d5ea8"/><circle cx="38" cy="42" r="1.6" fill="#2d5ea8"/>'],
+    rack:['#243b2f','<path d="M32 8L57 53H7z" fill="none" stroke="#d9a066" stroke-width="3.5" stroke-linejoin="round"/>'+dot(32,24,'#d62d2d')+dot(25.5,35,'#f2c200')+dot(38.5,35,'#1f9d55')+dot(19,46,'#2f6fd6')+dot(32,46,'#f08ab6')+dot(45,46,'#7b4a21')],
+    ref:['#e8e8ee','<rect x="27" y="34" width="10" height="12" fill="#f3d2b3"/><ellipse cx="32" cy="24" rx="11" ry="13" fill="#f3d2b3"/><path d="M21 22c0-9 5-13 11-13s11 4 11 13c-2-4-6-6-11-6s-9 2-11 6z" fill="#222"/><circle cx="28" cy="25" r="1.5" fill="#222"/><circle cx="36" cy="25" r="1.5" fill="#222"/><path d="M28 30q4 3 8 0" fill="none" stroke="#8a4b3a" stroke-width="1.6" stroke-linecap="round"/><path d="M8 64c0-11 10-18 24-18s24 7 24 18z" fill="#fff" stroke="#cfd3da" stroke-width="1.5"/><path d="M32 51l-12-6v12zM32 51l12-6v12z" fill="#111"/><circle cx="32" cy="51" r="3.5" fill="#222"/>'],
+    scene:[G,'<circle cx="24" cy="38" r="11" fill="#f5f5f5"/><circle cx="44" cy="22" r="9" fill="#d62d2d"/><ellipse cx="21" cy="34" rx="4" ry="2.5" fill="#fff" opacity=".7"/><path d="M4 62L18 50" stroke="#d9a066" stroke-width="3.5" stroke-linecap="round"/><path d="M4 62L8 59" stroke="#4a2c17" stroke-width="3.5" stroke-linecap="round"/>'],
+    bolt:['#1d2b4f','<path d="M37 5L13 37h15l-4 22 26-33H34z" fill="#f2c200"/>'],
+    star:['#3b2a52','<path d="M32 7l7.5 16 17 2-12.500 11.500 3.500 17L32 45l-15.500 8.500 3.500-17L7.500 25l17-2z" fill="#f2c200"/>']};
+  Object.keys(sn).forEach(k=>{AVS[k]=sn[k];AVK.snooker.push(k)});
+})();
 function avatar(p,sz){
   const a=p.avatar||'';let bg=AVC[hashS(p.id)%AVC.length],tx=initials(p.name),fs=.4;
+  if(a.startsWith('s:')){const v=AVS[a.slice(2)];if(v)return `<span class="av avs" style="width:${sz}px;height:${sz}px;background:${v[0]}"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">${v[1]}</svg></span>`}
   if(a.startsWith('data:'))return `<img class="av" src="${a}" style="width:${sz}px;height:${sz}px" alt="">`;
   if(a.startsWith('e:')){const[y,c]=a.slice(2).split('|');tx=y;fs=.52;if(c)bg=c}else if(a.startsWith('c:'))bg=a.slice(2);
   return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*fs)}px;background:${bg}">${tx}</span>`;
@@ -607,7 +651,10 @@ function plRows(){
   $('#plb').innerHTML=L.length?L.map(p=>`<div class="prow" role="button" tabindex="0" onclick="profileM('${p.id}')" onkeydown="if(event.key==='Enter')profileM('${p.id}')">${avatar(p,44)}<div class="pmain"><b>${esc(p.name)}</b><span>${esc(p.phone||'No phone')}</span></div><div class="pm"><div class="pc">${seen[p.id]?'<i class="lb">Played </i>'+ago(seen[p.id]):'<span class="zero">Never played</span>'}</div><div class="pc n">${p.visits}<i class="lb"> visits</i></div><div class="pc n">${money(p.spent)}</div></div><div class="pc n ${p.bal?'neg':'zero'}">${money(p.bal)}</div></div>`).join(''):`<div class="empty"><b>${S.players.length?'No players match':'No players yet'}</b>${S.players.length?'Check the spelling, or clear the filters.':'Tap “+ Add player” to add your first regular.'}</div>`;
 }
 function addPM(){
-  modal(`<h3>Add player</h3><label>Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%" onkeydown="if(event.key==='Enter')$('#pp').focus()"><label>Phone (optional)</label><input id="pp" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" style="width:100%" onkeydown="if(event.key==='Enter')addPlayer()">
+  AVD='';
+  modal(`<h3>Add player</h3>${avTop('new')}<label>Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%" oninput="avPrev('new')" onkeydown="if(event.key==='Enter')$('#pp').focus()"><label>Phone (optional)</label><input id="pp" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" style="width:100%" onkeydown="if(event.key==='Enter')addPlayer()">
+  <div class="tip">Pick an avatar now, or skip it and the player gets a coloured badge with their initials. You can change it later in Edit.</div>
+  ${avGrids('new')}
   <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="addPlayer()">Add player</button></div>`);$('#pn').focus();
 }
 function profileM(id){
@@ -620,7 +667,15 @@ function profileM(id){
   <div class="row mt"><button class="btn" onclick="closeM()">Close</button><button class="btn" onclick="editPM('${id}')">Edit</button><button class="btn pri" style="flex:1" onclick="ledger('${id}')">Udhaar ledger</button></div>`);
 }
 let AVD='';
-function avPrev(id){$('#avp').innerHTML=avatar({...player(id),avatar:AVD},64)}
+const avDraft=id=>id==='new'?{id:'new',name:($('#pn')||{}).value||'?'}:player(id);
+function avPrev(id){$('#avp').innerHTML=avatar({...avDraft(id),avatar:AVD},64);document.querySelectorAll('.avb').forEach(b=>b.classList.toggle('on',AVD==='s:'+b.dataset.k))}
+function pickAv(k,id){AVD='s:'+k;avPrev(id)}
+const avBtn=(k,id)=>`<button type="button" class="avb ${AVD==='s:'+k?'on':''}" data-k="${k}" aria-label="Avatar ${k}" onclick="pickAv('${k}','${id}')">${avatar({id:k,name:'?',avatar:'s:'+k},44)}</button>`;
+const avTop=id=>`<div class="row" style="gap:14px;margin:10px 0 2px"><span id="avp">${avatar({...(id==='new'?{id:'new',name:'?'}:player(id)),avatar:AVD},64)}</span><label class="btn sm" style="margin:0;cursor:pointer">Photo<input type="file" accept="image/*" hidden onchange="pickPhoto(this,'${id}')"></label><button type="button" class="btn sm" onclick="AVD='';avPrev('${id}')">Reset</button></div>`;
+const avGrids=id=>`<label>Characters</label><div class="avg">${AVK.people.map(k=>avBtn(k,id)).join('')}</div>
+  <label>Snooker</label><div class="avg">${AVK.snooker.map(k=>avBtn(k,id)).join('')}</div>
+  <label>Symbols</label><div class="symg">${SYMS.map(y=>`<button type="button" class="sym" onclick="pickSym('${y}','${id}')">${y}</button>`).join('')}</div>
+  <label>Colour</label><div class="symg">${AVC.map(c=>`<button type="button" class="sw" style="background:${c}" aria-label="Colour" onclick="pickCol('${c}','${id}')"></button>`).join('')}</div>`;
 function pickSym(y,id){const c=AVD.startsWith('e:')?(AVD.split('|')[1]||''):AVD.startsWith('c:')?AVD.slice(2):'';AVD='e:'+y+'|'+(c||AVC[hashS(id)%AVC.length]);avPrev(id)}
 function pickCol(c,id){AVD=AVD.startsWith('e:')?AVD.split('|')[0]+'|'+c:'c:'+c;avPrev(id)}
 function pickPhoto(inp,id){
@@ -631,11 +686,10 @@ function pickPhoto(inp,id){
 function editPM(id){
   const p=player(id);AVD=p.avatar||'';
   modal(`<h3>Edit player</h3>
-  <div class="row" style="gap:14px;margin-top:10px"><span id="avp">${avatar(p,64)}</span><label class="btn sm" style="margin:0;cursor:pointer">Photo<input type="file" accept="image/*" hidden onchange="pickPhoto(this,'${id}')"></label><button class="btn sm" onclick="AVD='';avPrev('${id}')">Reset</button></div>
-  <label>Or choose a symbol people will remember</label><div class="symg">${SYMS.map(y=>`<button class="sym" onclick="pickSym('${y}','${id}')">${y}</button>`).join('')}</div>
-  <label>Colour</label><div class="symg">${AVC.map(c=>`<button class="sw" style="background:${c}" aria-label="Colour" onclick="pickCol('${c}','${id}')"></button>`).join('')}</div>
+  ${avTop(id)}
   <label>Full name</label><input id="en" value="${esc(p.name)}" style="width:100%">
   <label>Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%">
+  ${avGrids(id)}
   <div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div>
   <div class="row mt"><button class="btn" onclick="profileM('${id}')">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`);
 }
@@ -650,7 +704,7 @@ function editP(id){
 function addPlayer(){
   const n=$('#pn').value.trim(),ph=$('#pp').value.trim(),d=x=>x.replace(/[\s-]/g,'');if(!n){toast('Enter the player’s name');return}
   const dup=ph&&S.players.find(q=>q.phone&&d(q.phone)===d(ph));if(dup){toast('That phone number belongs to '+dup.name);return}
-  S.players.push({id:uid(),name:n,phone:ph,visits:0,spent:0,bal:0,created:Date.now(),avatar:''});F.pl.q='';F.pl.owe=false;
+  S.players.push({id:uid(),name:n,phone:ph,visits:0,spent:0,bal:0,created:Date.now(),avatar:AVD});AVD='';F.pl.q='';F.pl.owe=false;
   closeM();toast('Player added');render();
 }
 let setM='cash';
