@@ -120,6 +120,25 @@ body.auth header .brand,body.auth .iconbtn{visibility:hidden}
 .iconbtn:hover{background:var(--panel2);color:var(--text)}.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.trow input{flex:1 1 110px}.trow select{flex:0 0 auto}
 .authh{display:flex;align-items:center;gap:10px;margin-bottom:18px}.authh b{font:700 24px var(--f-head);letter-spacing:.02em;line-height:1}.authh small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+/* players */
+.av{border-radius:50%;object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;user-select:none;line-height:1}
+.sbar{position:relative}.sbar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round}
+.sbar input{width:100%;padding:13px 14px 13px 44px;font-size:17px;border-radius:var(--r2)}
+.fchip{border:1px solid var(--line);background:var(--panel2);color:var(--mute);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px}
+.fchip.on{border-color:var(--chalk);color:var(--accent);background:color-mix(in srgb,var(--chalk) 12%,transparent)}
+.phead,.prow{display:grid;grid-template-columns:44px minmax(0,2.2fr) 1.1fr .6fr 1fr 1fr;gap:14px;align-items:center;padding:10px 12px}
+.phead{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}.phead .n{text-align:right}
+.prow{border-top:1px solid var(--line);cursor:pointer;border-radius:var(--r1)}.prow:hover{background:var(--panel2)}
+.pm{display:contents}.pc.n{text-align:right;font-variant-numeric:tabular-nums}.lb{display:none;font-style:normal}
+.pmain{min-width:0}.pmain b{display:block;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmain span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.pf{display:flex;gap:16px;align-items:center}.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats3 div{background:var(--panel2);border-radius:var(--r1);padding:8px 12px}.stats3 span{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.stats3 b{font:700 20px var(--f-head);font-variant-numeric:tabular-nums}
+.gl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.gl .mute{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.symg{display:flex;flex-wrap:wrap;gap:6px}.sym{width:40px;height:40px;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r1);font-size:22px;padding:0}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);padding:0}
+.cbl div{display:flex;align-items:center;gap:10px}
+a.btn{text-decoration:none;color:var(--text);display:inline-block}
+@media(min-width:701px) and (max-width:1180px){.brand{flex:none}.brand .cn{max-width:none}nav button{padding:8px 10px;gap:6px}header{gap:8px 14px}.sync{padding:3px 8px;font-size:12px}}
+@media(min-width:701px) and (max-width:1120px){nav button span{display:none}nav button{padding:9px 11px}}
 /* phones */
 @media(max-width:700px){
   header{padding:10px 14px;gap:8px}
@@ -129,6 +148,7 @@ body.auth header .brand,body.auth .iconbtn{visibility:hidden}
   nav button{flex:1;flex-direction:column;gap:3px;padding:7px 2px 6px;font-size:11px;min-width:0}nav svg{width:22px;height:22px}
   main{padding:16px 12px calc(88px + env(safe-area-inset-bottom,0px))}
   h2{font-size:24px;margin-bottom:12px}
+  .phead{display:none}.prow{grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;padding:12px 6px}.prow .av{grid-row:1/3}.pm{display:flex;grid-column:2/4;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.pc.n{text-align:left}.lb{display:inline}.prow>.pc.n{grid-column:3;grid-row:1;text-align:right;font-size:16px;font-weight:600}
   .kpis,.stats{grid-template-columns:1fr 1fr;gap:10px}.kpi,.stat{padding:10px 12px}.kpi b,.stat div{font-size:22px}.kpi span,.stat span{font-size:11px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   .card{min-height:200px;padding:10px}.tart{margin-bottom:8px;border-radius:8px}.card .top{flex-direction:column-reverse;gap:6px}.card .top b{font-size:20px}.time{font-size:30px}.card .meta{font-size:12px}
@@ -138,17 +158,6 @@ body.auth header .brand,body.auth .iconbtn{visibility:hidden}
   .modal{max-width:none;border-radius:var(--r3) var(--r3) 0 0;max-height:92vh;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
   .big{font-size:42px}.seg{gap:6px}.seg button{padding:10px 6px;font-size:15px}
   .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:90vw;text-align:center}
-  .ptab thead,.btab thead,.vtab thead{display:none}
-  .ptab tr,.btab tr,.vtab tr{display:grid;gap:3px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
-  .ptab td,.btab td,.vtab td{border:0;padding:0;text-align:left;font-size:14px}
-  .ptab tr{grid-template-columns:1fr 1fr auto}
-  .ptab td:nth-child(1){grid-column:1/3;font-size:16px}
-  .ptab td:nth-child(5){grid-column:3;grid-row:1;text-align:right}
-  .ptab td:nth-child(5)::before{content:'Owes ';font-weight:400;color:var(--mute);font-size:12px}
-  .ptab td:nth-child(2){grid-column:1/4}
-  .ptab td:nth-child(3)::before{content:'Visits ';color:var(--mute)}
-  .ptab td:nth-child(4){grid-column:2/4}.ptab td:nth-child(4)::before{content:'Spent ';color:var(--mute)}
-  .ptab td:nth-child(6){grid-column:1/4;margin-top:6px}.ptab td:nth-child(6) .row{justify-content:flex-start!important}
   .btab tr,.vtab tr{grid-template-columns:1fr auto}
   .btab td:nth-child(2){grid-column:1;grid-row:1;font:700 18px var(--f-head)}
   .btab td:nth-child(5){display:contents}
@@ -162,7 +171,6 @@ body.auth header .brand,body.auth .iconbtn{visibility:hidden}
   .vtab td:nth-child(1){grid-column:1;grid-row:2;color:var(--mute)}
   .vtab td:nth-child(3){grid-column:2;grid-row:2;color:var(--mute);text-align:right}
   .vtab td:nth-child(4){grid-column:1/3;grid-row:3}
-  .ptab td[colspan]{grid-column:1/4}.btab td[colspan],.vtab td[colspan]{grid-column:1/3;grid-row:auto}
 }
 @media(prefers-reduced-motion:no-preference){.ov{animation:f .15s}@keyframes f{from{opacity:0}}}
 .fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 14px;align-items:end}
@@ -216,8 +224,8 @@ const isNet=e=>!navigator.onLine||/fetch|network|offline|load failed/i.test((e&&
 function writeCache(){if(!S||!CLUB)return;try{localStorage.setItem(CK,JSON.stringify({uid:UID,CLUB,EMAIL,S,snap}))}catch(e){}}
 function readCache(){try{const c=JSON.parse(localStorage.getItem(CK));return c&&c.S&&c.CLUB?c:null}catch(e){return null}}
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x);
-const toPlayer=r=>({id:r.id,name:r.name,phone:r.phone||'',visits:r.visits,spent:+r.spent,bal:+r.balance,created:new Date(r.created_at).getTime()});
-const fromPlayer=p=>({id:p.id,club_id:CLUB.id,name:p.name,phone:p.phone||null,visits:p.visits,spent:p.spent,balance:p.bal});
+const toPlayer=r=>({id:r.id,name:r.name,phone:r.phone||'',visits:r.visits,spent:+r.spent,bal:+r.balance,created:new Date(r.created_at).getTime(),avatar:r.avatar||''});
+const fromPlayer=p=>({id:p.id,club_id:CLUB.id,name:p.name,phone:p.phone||null,visits:p.visits,spent:p.spent,balance:p.bal,...(p.avatar?{avatar:p.avatar}:p.avDel?{avatar:null}:{})});
 const toTable=r=>({id:r.sort_order,dbid:r.id,name:r.name,type:r.type,status:r.status,s:r.session});
 const fromTable=t=>({id:t.dbid,club_id:CLUB.id,name:t.name,type:t.type,status:t.status,session:t.s||null,sort_order:t.id});
 function setSync(k){const e=$('#sync');if(!e)return;
@@ -474,14 +482,27 @@ function cost(t){
 }
 const rateOf=t=>{const d=S.rates[t.type],o=(S.rates.tables||{})[t.dbid]||{};return{hr:o.hr!=null?o.hr:d.hr,fr:o.fr!=null?o.fr:d.fr}};
 const player=id=>S.players.find(p=>p.id===id);
-const F={pl:{q:'',sort:'new',owe:false},st:{q:'',sort:'az',owe:false}};
-const SORTS=[['new','Newest first'],['az','Name A–Z'],['owe','Udhaar: owes most'],['visits','Most visits'],['spent','Top spenders']];
+const F={pl:{q:'',sort:'recent',owe:false},st:{q:'',sort:'az',owe:false}};
+const SORTS=[['recent','Recently played'],['new','Newest first'],['az','Name A–Z'],['owe','Udhaar: owes most'],['visits','Most visits'],['spent','Top spenders']];
+const AVC=['#e76f51','#2a9d8f','#d4a017','#4f7cac','#9b5de5','#e0489a','#3f9d6e','#d9693b','#577590','#8d6a9f'];
+const SYMS=['🦁','🐯','🦊','🐺','🦅','🐉','🦈','🐻','🔥','⚡','⭐','👑','🎯','🏆','🎱','🚀'];
+const hashS=x=>{let h=0;for(const c of String(x))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const initials=n=>{const w=n.trim().split(/\s+/);return((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()};
+function avatar(p,sz){
+  const a=p.avatar||'';let bg=AVC[hashS(p.id)%AVC.length],tx=initials(p.name),fs=.4;
+  if(a.startsWith('data:'))return `<img class="av" src="${a}" style="width:${sz}px;height:${sz}px" alt="">`;
+  if(a.startsWith('e:')){const[y,c]=a.slice(2).split('|');tx=y;fs=.52;if(c)bg=c}else if(a.startsWith('c:'))bg=a.slice(2);
+  return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*fs)}px;background:${bg}">${tx}</span>`;
+}
+function ago(ts){const d=Math.floor((d0(Date.now())-d0(ts))/DAY);return d<=0?'Today':d===1?'Yesterday':d<30?d+' days ago':new Date(ts).toLocaleDateString([], {day:'numeric',month:'short',year:'2-digit'})}
+function seenMap(){const V=voids(),m={};S.log.forEach(l=>{if(l.kind==='session'&&l.vis&&!V[lkey(l)])l.vis.forEach(id=>{if(!m[id]||m[id]<l.ts)m[id]=l.ts})});return m}
 function plist(f,keep){
-  const q=f.q.trim().toLowerCase(),qd=q.replace(/[\s-]/g,'');
-  const a=S.players.map((p,i)=>({p,i})).filter(({p})=>(keep&&keep.includes(p.id))||((!q||p.name.toLowerCase().includes(q)||(qd&&(p.phone||'').replace(/[\s-]/g,'').includes(qd)))&&(!f.owe||p.bal>0)));
+  const toks=f.q.trim().toLowerCase().split(/\s+/).filter(Boolean),seen=f.sort==='recent'?seenMap():{};
+  const hit=p=>{const n=p.name.toLowerCase(),d=(p.phone||'').replace(/\D/g,'');return toks.every(t=>n.includes(t)||(/\d/.test(t)&&d.includes(t.replace(/\D/g,''))))};
+  const a=S.players.map((p,i)=>({p,i})).filter(({p})=>(keep&&keep.includes(p.id))||(hit(p)&&(!f.owe||p.bal>0)));
   const byName=(x,y)=>x.p.name.localeCompare(y.p.name);
-  const c={new:(x,y)=>(y.p.created||0)-(x.p.created||0)||y.i-x.i,az:byName,owe:(x,y)=>y.p.bal-x.p.bal||byName(x,y),visits:(x,y)=>y.p.visits-x.p.visits||byName(x,y),spent:(x,y)=>y.p.spent-x.p.spent||byName(x,y)};
-  return a.sort(c[f.sort]).map(x=>x.p);
+  const c={recent:(x,y)=>(seen[y.p.id]||0)-(seen[x.p.id]||0)||(y.p.created||0)-(x.p.created||0)||byName(x,y),new:(x,y)=>(y.p.created||0)-(x.p.created||0)||y.i-x.i,az:byName,owe:(x,y)=>y.p.bal-x.p.bal||byName(x,y),visits:(x,y)=>y.p.visits-x.p.visits||byName(x,y),spent:(x,y)=>y.p.spent-x.p.spent||byName(x,y)};
+  return a.sort(c[f.sort]||c.az).map(x=>x.p);
 }
 function fbar(k,cb){const f=F[k];return `<div class="row"><input type="search" placeholder="Search players" value="${esc(f.q)}" oninput="F['${k}'].q=this.value;${cb}()" style="flex:2;min-width:150px"><select onchange="F['${k}'].sort=this.value;${cb}()" style="flex:1;min-width:140px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select><label class="chk" style="margin:0"><input type="checkbox" ${f.owe?'checked':''} onchange="F['${k}'].owe=this.checked;${cb}()">Owes only</label></div>`}
 const owesTag=p=>p.bal?` <span style="color:var(--busy)">· owes ${money(p.bal)}</span>`:'';
@@ -549,35 +570,69 @@ function floor(){
 }
 
 function players(){
-  const owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
-  $('#main').innerHTML=`<div class="ph"><h2>Regular players</h2><span class="mute">${S.players.length} registered · ${money(owed)} udhaar owed</span></div>
-  <div class="panel"><div class="ptitle">Add a player</div><div class="row" style="align-items:flex-end"><div style="flex:2;min-width:160px"><label style="margin-top:0">Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%"></div><div style="flex:1;min-width:140px"><label style="margin-top:0">Phone</label><input id="pp" type="tel" placeholder="03XX XXXXXXX" style="width:100%"></div><button class="btn pri" onclick="addPlayer()">Add player</button></div></div>
-  <div class="panel">${fbar('pl','plRows')}</div>
-  <div class="panel wrap"><table class="ptab"><thead><tr><th>Name</th><th>Phone</th><th class="n">Visits</th><th class="n">Total spent</th><th class="n">Owes</th><th></th></tr></thead><tbody id="plb"></tbody></table></div>`;plRows();
+  const owed=S.players.reduce((x,p)=>x+(p.bal||0),0),nOwe=S.players.filter(p=>p.bal>0).length,f=F.pl;
+  $('#main').innerHTML=`<div class="ph"><div><h2 style="margin:0">Players</h2><span class="mute">${S.players.length} registered · ${money(owed)} udhaar owed</span></div><button class="btn pri" onclick="addPM()">+ Add player</button></div>
+  <div class="panel"><div class="sbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="psq" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(f.q)}" oninput="F.pl.q=this.value;plRows()" onkeydown="plKey(event)"></div>
+  <div class="row mt"><button class="fchip ${f.owe?'':'on'}" onclick="F.pl.owe=false;players()">All ${S.players.length}</button><button class="fchip ${f.owe?'on':''}" onclick="F.pl.owe=true;players()">Owes udhaar ${nOwe}</button><span class="sp"></span><select aria-label="Sort" onchange="F.pl.sort=this.value;plRows()" style="max-width:190px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="panel"><div class="tip" id="pcount" style="margin:0 0 4px"></div><div class="phead"><span></span><span>Player</span><span>Last played</span><span class="n">Visits</span><span class="n">Total spent</span><span class="n">Owes</span></div><div id="plb"></div></div>`;
+  plRows();
+  if(matchMedia('(pointer:fine)').matches){const i=$('#psq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+function plKey(e){
+  if(e.key==='Enter'){const p=plist(F.pl)[0];if(p)profileM(p.id)}
+  else if(e.key==='Escape'){F.pl.q='';e.target.value='';plRows()}
 }
 function plRows(){
-  const L=plist(F.pl);
-  $('#plb').innerHTML=L.length?L.map(p=>`<tr><td class="pn">${esc(p.name)}</td><td class="pp">${esc(p.phone||'–')}</td><td class="n">${p.visits}</td><td class="n">${money(p.spent)}</td><td class="n ${p.bal?'neg':'zero'}">${money(p.bal)}</td><td class="n"><div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap"><button class="btn sm" onclick="editPM('${p.id}')">Edit</button><button class="btn sm" onclick="ledger('${p.id}')">Udhaar</button></div></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty"><b>${S.players.length?'No players match your search':'No players yet'}</b>${S.players.length?'Try a different name or clear the filters.':'Add your first regular above to start tracking visits and udhaar.'}</div></td></tr>`;
+  const L=plist(F.pl),seen=seenMap();
+  $('#pcount').textContent=(F.pl.q||F.pl.owe)?L.length+' of '+S.players.length+' players':S.players.length+' players. Tap one to open.';
+  $('#plb').innerHTML=L.length?L.map(p=>`<div class="prow" role="button" tabindex="0" onclick="profileM('${p.id}')" onkeydown="if(event.key==='Enter')profileM('${p.id}')">${avatar(p,44)}<div class="pmain"><b>${esc(p.name)}</b><span>${esc(p.phone||'No phone')}</span></div><div class="pm"><div class="pc">${seen[p.id]?'<i class="lb">Played </i>'+ago(seen[p.id]):'<span class="zero">Never played</span>'}</div><div class="pc n">${p.visits}<i class="lb"> visits</i></div><div class="pc n">${money(p.spent)}</div></div><div class="pc n ${p.bal?'neg':'zero'}">${money(p.bal)}</div></div>`).join(''):`<div class="empty"><b>${S.players.length?'No players match':'No players yet'}</b>${S.players.length?'Check the spelling, or clear the filters.':'Tap “+ Add player” to add your first regular.'}</div>`;
+}
+function addPM(){
+  modal(`<h3>Add player</h3><label>Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%" onkeydown="if(event.key==='Enter')$('#pp').focus()"><label>Phone (optional)</label><input id="pp" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" style="width:100%" onkeydown="if(event.key==='Enter')addPlayer()">
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="addPlayer()">Add player</button></div>`);$('#pn').focus();
+}
+function profileM(id){
+  const p=player(id),V=voids(),seen=seenMap(),g=S.log.filter(l=>l.kind==='session'&&(l.vis||[]).includes(id)&&!V[lkey(l)]).slice(-6).reverse();
+  const ph=(p.phone||'').replace(/\D/g,''),wa=ph.startsWith('0')?'92'+ph.slice(1):ph;
+  modal(`<div class="pf">${avatar(p,76)}<div style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><div class="mute">${esc(p.phone||'No phone saved')}</div><div class="mute">${seen[id]?'Last played '+ago(seen[id]).toLowerCase():'No games recorded yet'}</div></div></div>
+  ${p.phone?`<div class="row mt"><a class="btn sm" href="tel:${esc(p.phone)}">Call</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a></div>`:''}
+  <div class="stats3 mt"><div><span>Visits</span><b>${p.visits}</b></div><div><span>Total spent</span><b>${money(p.spent)}</b></div><div><span>Owes</span><b class="${p.bal?'neg':''}">${money(p.bal)}</b></div></div>
+  <div class="ptitle mt">Recent games</div>${g.length?g.map(l=>`<div class="gl"><span>${new Date(l.ts).toLocaleDateString([], {day:'numeric',month:'short'})} · ${esc(l.table)}</span><span class="mute">${esc(l.who||'')}</span><b>${money(l.amount)}</b></div>`).join(''):'<div class="tip">Games will appear here from now on.</div>'}
+  <div class="row mt"><button class="btn" onclick="closeM()">Close</button><button class="btn" onclick="editPM('${id}')">Edit</button><button class="btn pri" style="flex:1" onclick="ledger('${id}')">Udhaar ledger</button></div>`);
+}
+let AVD='';
+function avPrev(id){$('#avp').innerHTML=avatar({...player(id),avatar:AVD},64)}
+function pickSym(y,id){const c=AVD.startsWith('e:')?(AVD.split('|')[1]||''):AVD.startsWith('c:')?AVD.slice(2):'';AVD='e:'+y+'|'+(c||AVC[hashS(id)%AVC.length]);avPrev(id)}
+function pickCol(c,id){AVD=AVD.startsWith('e:')?AVD.split('|')[0]+'|'+c:'c:'+c;avPrev(id)}
+function pickPhoto(inp,id){
+  const f=inp.files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);AVD=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(im.src);avPrev(id)};
+  im.src=URL.createObjectURL(f);
 }
 function editPM(id){
-  const p=player(id);
-  modal(`<h3>Edit player</h3><label>Full name</label><input id="en" value="${esc(p.name)}" style="width:100%">
+  const p=player(id);AVD=p.avatar||'';
+  modal(`<h3>Edit player</h3>
+  <div class="row" style="gap:14px;margin-top:10px"><span id="avp">${avatar(p,64)}</span><label class="btn sm" style="margin:0;cursor:pointer">Photo<input type="file" accept="image/*" hidden onchange="pickPhoto(this,'${id}')"></label><button class="btn sm" onclick="AVD='';avPrev('${id}')">Reset</button></div>
+  <label>Or choose a symbol people will remember</label><div class="symg">${SYMS.map(y=>`<button class="sym" onclick="pickSym('${y}','${id}')">${y}</button>`).join('')}</div>
+  <label>Colour</label><div class="symg">${AVC.map(c=>`<button class="sw" style="background:${c}" aria-label="Colour" onclick="pickCol('${c}','${id}')"></button>`).join('')}</div>
+  <label>Full name</label><input id="en" value="${esc(p.name)}" style="width:100%">
   <label>Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%">
   <div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div>
-  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`);
-  $('#en').focus();
+  <div class="row mt"><button class="btn" onclick="profileM('${id}')">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`);
 }
 function editP(id){
   const p=player(id),n=$('#en').value.trim(),ph=$('#ep').value.trim(),d=x=>x.replace(/[\s-]/g,'');
   if(n.length<2){toast('Enter the player’s name');return}
   const dup=ph&&S.players.find(q=>q.id!==id&&q.phone&&d(q.phone)===d(ph));
   if(dup){toast('That phone number belongs to '+dup.name);return}
-  p.name=n;p.phone=ph;closeM();toast('Player updated');render();
+  p.name=n;p.phone=ph;if(AVD!==(p.avatar||'')){if(!AVD&&p.avatar)p.avDel=1;p.avatar=AVD}
+  toast('Player updated');render();profileM(id);
 }
 function addPlayer(){
-  const n=$('#pn').value.trim();if(!n){toast('Enter the player’s name');return}
-  S.players.push({id:uid(),name:n,phone:$('#pp').value.trim(),visits:0,spent:0,bal:0,created:Date.now()});F.pl.q='';F.pl.owe=false;
-  toast('Player added');render();
+  const n=$('#pn').value.trim(),ph=$('#pp').value.trim(),d=x=>x.replace(/[\s-]/g,'');if(!n){toast('Enter the player’s name');return}
+  const dup=ph&&S.players.find(q=>q.phone&&d(q.phone)===d(ph));if(dup){toast('That phone number belongs to '+dup.name);return}
+  S.players.push({id:uid(),name:n,phone:ph,visits:0,spent:0,bal:0,created:Date.now(),avatar:''});F.pl.q='';F.pl.owe=false;
+  closeM();toast('Player added');render();
 }
 let setM='cash';
 function settleM(id){
@@ -950,7 +1005,7 @@ function cbOpen(id){
   cbL=[''].concat(plist({q,sort:F.st.sort,owe:false}).filter(p=>!other.includes(p.id)).map(p=>p.id));
   if(q)cbL.shift();
   if(cbHi>=cbL.length)cbHi=0;
-  box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div class="${i===cbHi?'hi':''}" onmousedown="event.preventDefault();cbPick('${id}','${pid}')">${pid?esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute" onmousedown="event.preventDefault()">No player found. Clear the box for a walk-in.</div>';
+  box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div class="${i===cbHi?'hi':''}" onmousedown="event.preventDefault();cbPick('${id}','${pid}')">${pid?avatar(player(pid),26)+esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute" onmousedown="event.preventDefault()">No player found. Clear the box for a walk-in.</div>';
   box.classList.add('on');
 }
 function cbPick(id,pid){$('#'+id).value=pid;const i=$('#'+id+'q');i.value=pid?nm(pid):'';$('#'+id+'l').classList.remove('on');cbHi=0;i.blur()}
@@ -963,7 +1018,7 @@ function cbKey(e,id){
 function stRows(){
   const hp=[...document.querySelectorAll('input[name=hp]:checked')].map(x=>x.value),ids=['a1','a2','b1','b2'];
   const cur=ids.map(i=>$('#'+i).value),L=plist(F.st,hp.concat(cur.filter(Boolean)));
-  $('#hpList').innerHTML=L.map(p=>`<label class="chk"><input type="checkbox" name="hp" value="${p.id}" ${hp.includes(p.id)?'checked':''}>${esc(p.name)}${owesTag(p)}</label>`).join('')||'<div class="tip">No players match your search.</div>';
+  $('#hpList').innerHTML=L.map(p=>`<label class="chk"><input type="checkbox" name="hp" value="${p.id}" ${hp.includes(p.id)?'checked':''}>${avatar(p,24)}<span>${esc(p.name)}${owesTag(p)}</span></label>`).join('')||'<div class="tip">No players match your search.</div>';
 }
 function payers(s,x){return s.mode==='frame'?s[x].filter(Boolean):(x?[x]:[])}
 function payerName(s,x){return s.mode==='frame'?s[x].map(nm).join(' & '):nm(x)}
