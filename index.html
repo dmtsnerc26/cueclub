@@ -213,6 +213,15 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .lg{display:flex;align-items:center;gap:6px;margin:6px 0}.lg b{margin-left:auto}.lg span{min-width:84px;text-align:right}
 .dl{display:block;font-weight:600;font-size:13px;margin-top:2px;color:var(--mute)}.dl.good{color:var(--free)}.dl.bad{color:var(--busy)}
 .ins{margin:0;padding-left:18px}.ins li{margin:8px 0}
+.sx{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.snav{display:flex;flex-direction:column;gap:8px;position:sticky;top:calc(var(--hh,58px) + 14px)}
+.sitem{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;min-height:64px;box-shadow:var(--shadow)}
+.sitem .tx{flex:1;min-width:0}.sitem b{display:block;font:700 19px/1.15 var(--f-head)}.sitem span{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sitem i{font-style:normal;color:var(--mute);font-size:24px}.sitem:hover{border-color:var(--chalk)}
+.sitem.on{border-color:var(--chalk);background:color-mix(in srgb,var(--chalk) 10%,var(--panel))}
+.scontent>.ph h2{font-size:26px}.back{display:none;margin-bottom:6px}
+.sx>.ph{display:none}
+@media(max-width:900px){.sx{grid-template-columns:1fr}.snav{position:static}.sx[data-open="0"] .scontent{display:none}.sx[data-open="1"] .snav{display:none}.sx[data-open="0"] .sitem.on{border-color:var(--line);background:var(--panel)}.back{display:inline-flex}}
 </style>
 </head>
 <body>
@@ -222,7 +231,7 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
   <div class="sp"></div>
   <div class="sync" id="sync"></div>
   <div class="clock" id="clock"></div>
-  <button class="iconbtn" onclick="settingsM()" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  <button class="iconbtn" onclick="openSettings()" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
 <main id="main"></main>
 <div id="modal"></div>
@@ -287,7 +296,7 @@ async function sync(){
 window.addEventListener('online',()=>{sync().then(()=>boot(true))});
 window.addEventListener('offline',()=>setSync('off'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()-lastLoad>60000)boot(true)});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&tab==='rates')render()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&(tab==='rates'||tab==='settings'))render()});
 window.addEventListener('appinstalled',()=>{deferredInstall=null});
 async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render()}
 
@@ -369,19 +378,59 @@ async function saveNewPw(){
   RECOVERY=false;history.replaceState(null,'',location.pathname);toast('Password changed');boot();
 }
 /* ---------- settings: tables ---------- */
-function settingsM(){
-  if(!S)return;
+/* ---------- settings page ---------- */
+let setSec=null;
+const THK='cueclub-theme',themeNow=()=>{try{return localStorage.getItem(THK)||'auto'}catch(e){return 'auto'}};
+function applyTheme(){const k=themeNow();if(k==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k}
+function setTheme(k){try{k==='auto'?localStorage.removeItem(THK):localStorage.setItem(THK,k)}catch(e){}applyTheme();render()}
+applyTheme();
+function openSettings(){setSec=null;tab='settings';render();scrollTo(0,0)}
+function settingsM(){closeM();tab='settings';render()}
+function setOpen(k){if(k==='rates'){go('rates');return}setSec=k;render();scrollTo(0,0)}
+const SET_SECS=[['club','Club'],['tables','Tables and rooms'],['rates','Rates and billing'],['device','This device'],['data','Data'],['account','Account']];
+function settings(){
+  const hd=$('header');document.documentElement.style.setProperty('--hh',(hd?hd.offsetHeight:58)+'px');
+  const sec=setSec||'club',T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom),pl=n=>n+' '+(n===1?'':'s');
+  const sub={club:CLUB.name,tables:T.length+' table'+(T.length===1?'':'s')+(R.length?' · '+R.length+' room'+(R.length===1?'':'s'):''),rates:'Snooker '+money(S.rates.snooker.hr)+'/hr · '+money(S.rates.snooker.fr)+'/frame',
+    device:({auto:'Appearance: automatic',light:'Appearance: light',dark:'Appearance: dark'})[themeNow()]+' · install and sync',data:'Players list and backup',account:EMAIL};
+  const desc={club:'Your club’s name and a quick overview.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
+  const body={club:secClub,tables:secTables,device:secDevice,data:secData,account:secAccount}[sec]();
+  const title=(SET_SECS.find(x=>x[0]===sec)||[])[1];
+  $('#main').innerHTML=`<div class="ph"><h2>Settings</h2></div><div class="sx" data-open="${setSec?1:0}">
+  <div class="snav">${SET_SECS.map(([k,l])=>`<button class="sitem ${k===sec?'on':''}" onclick="setOpen('${k}')"><div class="tx"><b>${l}</b><span>${esc(sub[k]||'')}</span></div><i>›</i></button>`).join('')}</div>
+  <div class="scontent"><button class="btn sm back" onclick="setSec=null;render()">‹ All settings</button><div class="ph" style="margin-top:6px"><h2>${title}</h2></div><div class="tip" style="margin:-8px 0 14px">${desc[sec]||''}</div>${body}</div></div>`;
+}
+function secClub(){
+  const T=S.tables.filter(t=>!isRoom(t)).length,R=S.tables.length-T;
+  return `<div class="panel"><b>Club name</b><div class="tip">Shown at the top of the app and on downloaded reports.</div><div class="row" style="margin-top:8px"><input id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn pri" onclick="renameClub()">Save name</button></div></div>
+  <div class="stats"><div class="stat"><span>Tables</span><div>${T}</div></div><div class="stat"><span>Rooms</span><div>${R}</div></div><div class="stat"><span>Players</span><div>${S.players.length}</div></div></div>`;
+}
+function secTables(){
   const row=t=>{const live=t.status==='busy'||t.status==='paused';
     return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button></div>`};
   const T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
   const add=(k,ph)=>`<div class="trow"><input id="n${k}" placeholder="${ph}" maxlength="30"><select id="n${k}t"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable(${k==='r'})">Add</button></div>`;
-  modal(`<h3>Settings</h3>
-  <div class="ptitle mt">Tables</div><div class="tip" style="margin-top:0">Rename a table, change its type, or remove it. A table with a running session can’t be changed.</div>${T.map(row).join('')||'<div class="tip">No tables yet.</div>'}
-  <div class="tip" style="margin-top:12px">Add a table</div>${add('t','Table '+(T.length+1))}
-  <div class="ptitle mt">Private rooms</div><div class="tip" style="margin-top:0">A room works like a table (hourly or per frame, its own rate) but shows as a room on the floor.</div>${R.map(row).join('')||'<div class="tip">No rooms yet.</div>'}
-  <div class="tip" style="margin-top:12px">Add a room</div>${add('r','Room '+(R.length+1))}
-  <div class="row mt"><button class="btn wide" onclick="closeM()">Done</button></div>`);
+  return `<div class="panel"><b>Tables</b><div class="tip">A table with a running session can’t be changed or removed.</div>${T.map(row).join('')||'<div class="tip">No tables yet.</div>'}<div class="tip" style="margin-top:14px">Add a table</div>${add('t','Table '+(T.length+1))}</div>
+  <div class="panel"><b>Private rooms</b><div class="tip">A room works like a table (hourly or per frame, its own rate) but shows as a room on the floor.</div>${R.map(row).join('')||'<div class="tip">No rooms yet.</div>'}<div class="tip" style="margin-top:14px">Add a room</div>${add('r','Room '+(R.length+1))}</div>`;
 }
+function secDevice(){
+  const k=themeNow(),on=navigator.onLine;
+  return `<div class="panel"><b>Appearance</b><div class="seg" style="margin-top:8px">${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${k===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div><div class="tip">Automatic follows your device’s own light or dark setting.</div></div>
+  <div class="panel"><b>Install the app</b>${deferredInstall?'<div class="tip">Add CueClub to this device so it opens like a normal app.</div><button class="btn pri mt" onclick="installApp()">Install CueClub</button>':'<div class="tip">On Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}</div>
+  <div class="panel"><b>Connection and updates</b><div class="tip"><span style="color:${on?'var(--free)':'var(--pause)'}">●</span> ${on?'Online. Changes upload automatically.':'Offline. Changes are kept on this device and upload when you reconnect.'}${lastLoad?'<br>Last loaded from the cloud at '+new Date(lastLoad).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.':''}</div>
+  <button class="btn mt" onclick="location.reload()">Reload the app</button><div class="tip">Reloading fetches the newest version of CueClub when you are online. Rate and table changes made on another device also appear after a reload.</div></div>`;
+}
+function secData(){
+  return `<div class="panel"><b>Players list</b><div class="tip">Name, phone, visits, total spent and udhaar owed, as a CSV file that opens in Excel.</div><button class="btn mt" onclick="exportPlayers()">Download players (CSV)</button></div>
+  <div class="panel"><b>Full backup</b><div class="tip">Everything stored for this club (tables, rates, players, sessions) in one file. Keep it somewhere safe.</div><button class="btn mt" onclick="exportBackup()">Download backup (JSON)</button></div>`;
+}
+function secAccount(){
+  return `<div class="panel"><b>Signed in as</b><div class="mt">${esc(EMAIL)}</div><div class="row mt"><button class="btn" onclick="changePwM()">Change password</button><button class="btn bad" onclick="signOut()">Sign out</button></div></div>`;
+}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const fname=ext=>CLUB.name.replace(/[^\w-]+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.'+ext;
+function exportPlayers(){const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';const rows=[['Name','Phone','Visits','Total spent','Owes']].concat(S.players.map(p=>[p.name,p.phone||'',p.visits,Math.round(p.spent),Math.round(p.bal)]));dl(fname('csv'),'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('Players list downloaded')}
+function exportBackup(){dl(fname('json'),JSON.stringify({app:'CueClub',club:CLUB.name,exported:new Date().toISOString(),data:S},null,1),'application/json');toast('Backup downloaded')}
 function renTable(id,v){
   v=v.trim();const t=tbl(id);
   if(!v){toast('A table needs a name');settingsM();return}
@@ -590,9 +639,10 @@ function drawNav(){
   if(CLUB)$('.brand').innerHTML=`${LOGO}<span class="bt"><span class="cn">${esc(CLUB.name)}</span><small>CueClub</small></span>`;
   const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['analytics','Analytics'],['rates','Rates']];
   $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
+  const g=document.querySelector('.iconbtn[aria-label="Settings"]');if(g)g.style.color=tab==='settings'?'var(--accent)':'';
 }
 function go(k){tab=k;render()}
-function render(){if(!S)return;document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();({floor,players,summary,reports,analytics:analyticsView,rates}[tab])();save()}
+function render(){if(!S)return;document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();({floor,players,summary,reports,analytics:analyticsView,rates,settings}[tab])();save()}
 
 const isRoom=t=>!!((S.rates.rooms||{})[t.dbid]);
 function tableArt(t){
@@ -1058,10 +1108,7 @@ function rates(){
   </tbody></table></div>
   <div class="panel"><b>Hourly rounding</b><div class="tip">Time is rounded up to the next block. Every hourly session bills at least one block.</div>
   <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>
-  <div class="panel"><b>Club name</b><div class="row" style="margin-top:8px"><input id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn" onclick="renameClub()">Save name</button></div></div>
-  <div class="panel"><b>Account</b><div class="tip">Signed in as ${esc(EMAIL)}. Rate changes on another device show after a reload.</div>
-  ${deferredInstall?'<button class="btn pri mt" onclick="installApp()">Install CueClub on this device</button>':'<div class="tip">To install: on Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}
-  <div class="row mt"><button class="btn" onclick="changePwM()">Change password</button><button class="btn" onclick="signOut()">Sign out</button></div></div>`;
+  <div class="panel"><b>More options</b><div class="tip">Tables, club name, appearance, backups and your account are in Settings.</div><button class="btn mt" onclick="openSettings()">Open Settings</button></div>`;
 }
 async function renameClub(){
   const n=$('#cname').value.trim();if(n.length<2){toast('Enter the club name');return}
