@@ -92,7 +92,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .card:hover{border-color:var(--chalk)}
 .card.free{background:var(--panel)}
 .tart{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:10px}
-.card.free .tart{filter:var(--tf-free)}.card.paused .tart{filter:var(--tf-paused)}.card.off .tart{filter:var(--tf-off)}
+.card.busy .tart{filter:var(--tf-busy)}.card.free .tart{filter:var(--tf-free)}.card.paused .tart{filter:var(--tf-paused)}.card.off .tart{filter:var(--tf-off)}
 .card.busy{border-top:3px solid var(--busy)}.card.paused{border-top:3px solid var(--pause)}.card.off{opacity:.6}
 .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .card .top b{display:block;font:700 22px/1.1 var(--f-head)}
@@ -222,9 +222,16 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .scontent>.ph h2{font-size:26px}.back{display:none;margin-bottom:6px}
 .sx>.ph{display:none}
 @media(max-width:900px){.sx{grid-template-columns:1fr}.snav{position:static}.sx[data-open="0"] .scontent{display:none}.sx[data-open="1"] .snav{display:none}.sx[data-open="0"] .sitem.on{border-color:var(--line);background:var(--panel)}.back{display:inline-flex}}
-:root{--t-wood:#d9c29c;--t-rail:#ecdcc0;--t-felt-s:#74cf9c;--t-felt-p:#7dbde8;--t-line:#0a4a2b;--t-pk:#3a3731;--t-bs:rgba(0,0,0,.3);--t-room:#efe6d6;--t-roomw:#c2b59e;--tf-free:none;--tf-paused:saturate(.8);--tf-off:grayscale(1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t-wood:#5c3a1d;--t-rail:#7d5330;--t-felt-s:#15794a;--t-felt-p:#1d6fa5;--t-line:#fff;--t-pk:#0a0a0a;--t-bs:transparent;--t-room:#3a3126;--t-roomw:#cfc9bd;--tf-free:saturate(.5) brightness(.75);--tf-paused:saturate(.55) brightness(.9);--tf-off:grayscale(1) brightness(.6)}}
-:root[data-theme="dark"]{--t-wood:#5c3a1d;--t-rail:#7d5330;--t-felt-s:#15794a;--t-felt-p:#1d6fa5;--t-line:#fff;--t-pk:#0a0a0a;--t-bs:transparent;--t-room:#3a3126;--t-roomw:#cfc9bd;--tf-free:saturate(.5) brightness(.75);--tf-paused:saturate(.55) brightness(.9);--tf-off:grayscale(1) brightness(.6)}
+:root{--t-wood:#d9c29c;--t-rail:#ecdcc0;--t-felt-s:#74cf9c;--t-felt-p:#7dbde8;--t-line:#0a4a2b;--t-pk:#3a3731;--t-bs:rgba(0,0,0,.3);--t-room:#efe6d6;--t-roomw:#c2b59e;--tf-free:opacity(.58);--tf-busy:saturate(1.12);--tf-paused:saturate(.85) opacity(.85);--tf-off:grayscale(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t-wood:#5c3a1d;--t-rail:#7d5330;--t-felt-s:#15794a;--t-felt-p:#1d6fa5;--t-line:#fff;--t-pk:#0a0a0a;--t-bs:transparent;--t-room:#3a3126;--t-roomw:#cfc9bd;--tf-free:saturate(.5) brightness(.75);--tf-paused:saturate(.55) brightness(.9);--tf-off:grayscale(1) brightness(.6);--tf-busy:none}}
+:root[data-theme="dark"]{--t-wood:#5c3a1d;--t-rail:#7d5330;--t-felt-s:#15794a;--t-felt-p:#1d6fa5;--t-line:#fff;--t-pk:#0a0a0a;--t-bs:transparent;--t-room:#3a3126;--t-roomw:#cfc9bd;--tf-free:saturate(.5) brightness(.75);--tf-paused:saturate(.55) brightness(.9);--tf-off:grayscale(1) brightness(.6);--tf-busy:none}
+.card{cursor:pointer}.card:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+.fb{display:flex;gap:8px;margin-top:10px}
+.fb button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:56px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel2);text-align:left}
+.fb button:hover{border-color:var(--chalk)}.fb button:active{background:color-mix(in srgb,var(--chalk) 14%,var(--panel2))}
+.fb button b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.fb button small{font-size:12px;color:var(--mute)}
+.fb .fu{flex:none;width:48px;align-items:center;justify-content:center;font-size:20px;color:var(--mute)}
+@media(max-width:700px){.fb{gap:6px}.fb button{padding:6px 8px;min-height:52px}.fb button small:first-child{display:none}}
 </style>
 </head>
 <body>
@@ -676,13 +683,13 @@ function floor(){
   <div class="kpi"><span>Today’s revenue</span><b>${money(rev)}</b></div><div class="kpi"><span>Udhaar owed</span><b>${money(owed)}</b></div></div>
   <div class="grid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
-    return `<button class="card ${t.status}" onclick="tapTable(${t.id})">
+    return `<div class="card ${t.status}" role="button" tabindex="0" onclick="tapTable(${t.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapTable(${t.id})}">
       ${tableArt(t)}
       <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Room · ':''}${t.type==='snooker'?'Snooker':'Pool'}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
       ${live?`<div class="time" data-tm="${t.id}">${s.mode==='frame'?s.fl.length+' frame'+(s.fl.length===1?'':'s'):hms(el(s))}</div>
       <div class="meta">${s.mode==='frame'?s.fmt:'Hourly'} · ${esc(who(s))}</div>
-      <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`:`<div class="cta">${t.status==='free'?'<i>+</i>Start session':'Return to service'}</div>`}
-    </button>`}).join('')}</div>`;
+      <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>${s.mode==='frame'?frameBar(t):''}`:`<div class="cta">${t.status==='free'?'<i>+</i>Start session':'Return to service'}</div>`}
+    </div>`}).join('')}</div>`;
 }
 
 function players(){
@@ -1256,6 +1263,14 @@ function decider(id,L){
 function undoSettle(id){
   const t=tbl(id),s=t.s,n=s.snap;s.fl.pop();s.decs=(s.decs||[]).slice(0,-1);s.mark=n.mark;s.carry=n.carry;s.ud=(s.ud||[]).slice(0,n.ud||0);s.xf=n.xf||0;delete s.snap;render();sessM(t);
 }
+function sideLbl(s,x){const a=payerName(s,'A'),b=payerName(s,'B'),n=payerName(s,x);return(!n||/Walk-in/.test(n)||a===b)?'Side '+x:n}
+function frameCnt(s){const c=carryOf(s),p=s.fl.slice(s.mark||0),pa=p.filter(x=>x==='A').length;return{A:c.A+pa,B:c.B+p.length-pa}}
+function frameBar(t){
+  const s=t.s,c=frameCnt(s);
+  return `<div class="fb" onclick="event.stopPropagation()">${['A','B'].map(x=>`<button onclick="cardLost(${t.id},'${x}')" aria-label="${esc(sideLbl(s,x))} lost a frame"><small>Lost a frame</small><b>${esc(sideLbl(s,x))}</b><small>${c[x]} so far</small></button>`).join('')}${pend(s)>0?`<button class="fu" onclick="cardUndo(${t.id})" aria-label="Undo last frame" title="Undo last frame">↶</button>`:''}</div>`;
+}
+function cardLost(id,x){const t=tbl(id);if(!t||!t.s||t.s.mode!=='frame')return;delete t.s.ser;t.s.fl.push(x);render();toast(sideLbl(t.s,x)+' lost a frame')}
+function cardUndo(id){const t=tbl(id);if(!t||!t.s)return;if(t.s.ser||pend(t.s)<1){toast('Nothing to undo');return}t.s.fl.pop();render();toast('Last frame undone')}
 function frameLost(id,side){const t=tbl(id);delete t.s.ser;t.s.fl.push(side);render();sessM(t)}
 function undoFrame(id){const t=tbl(id);if(t.s.ser||pend(t.s)<1)return;t.s.fl.pop();render();sessM(t)}
 function togglePause(id){
