@@ -144,9 +144,17 @@ a.btn{text-decoration:none;color:var(--text);display:inline-block}
 :root{--nb:0px}
 html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) + var(--tb,60px))}
 .atool{position:sticky;top:var(--hh,64px);z-index:4;background:var(--bg);padding:10px 0 8px;margin-top:-8px;border-bottom:1px solid var(--line)}.atool .ph{margin:0}.atool h2{font-size:24px}
-.asec{min-height:calc(100dvh - var(--hh,64px) - var(--tb,60px) - var(--nb));scroll-snap-align:start;display:flex;align-items:center;padding:14px 0}
-.asec>.w{width:100%;margin:0;padding:18px 20px}.asec .w h3{font:700 26px var(--f-head);margin:0 0 12px}
-.asec .asvg{max-height:calc(100dvh - var(--hh,64px) - var(--tb,60px) - var(--nb) - 170px);width:100%}
+.asec{height:calc(100dvh - var(--hh,64px) - var(--tb,60px) - var(--nb));min-height:440px;scroll-snap-align:start;display:flex;align-items:stretch;padding:14px 0;box-sizing:border-box}
+.asec>.w,.asec>.akpi{width:100%;margin:0;min-width:0}
+.asec>.w{padding:20px 24px;display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box}
+.asec .w h3{font:700 28px var(--f-head);margin:0 0 12px;flex:none}
+.achart{flex:1 1 0;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.asec .asvg{width:100%;height:100%;max-height:none}.asec .at{font-size:13px}.asec .tip{flex:none}
+.hbl{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly}
+.asec .hb{margin:0;font-size:clamp(16px,1.5vw,22px);grid-template-columns:minmax(110px,22%) 1fr auto}.asec .hbt{height:clamp(14px,2.4vh,26px)}
+.dn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(20px,4vw,64px);width:100%}.dn svg{flex:none}.dn>div{flex:0 1 460px;min-width:200px}.asec .lg{font-size:clamp(16px,1.6vw,24px);margin:14px 0}
+.akpi{height:100%;display:flex;flex-direction:column;gap:16px;min-height:0}.akpi .astats{flex:none}.akpi .stat{padding:22px 24px}.akpi .stat div{font-size:clamp(36px,4.6vw,68px);line-height:1.05}
+.akpi>.w{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:20px 24px;margin:0}.akpi .insg{flex:1;min-height:0;align-content:stretch;grid-auto-rows:1fr}.akpi .ic{display:flex;align-items:center;font-size:clamp(16px,1.5vw,22px)}
 .adots{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:6}
 .adots button{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);background:transparent;padding:0}.adots button.on{background:var(--chalk);border-color:var(--chalk)}
 /* analytics drawer */
@@ -885,16 +893,17 @@ function aSeries(bills,a,b,g){
 const aFilter=all=>all.filter(l=>(!AN.tb.length||AN.tb.includes(l.table))&&(AN.mode==='all'||l.mode===AN.mode)&&(!AN.pl||(l.vis||[]).includes(AN.pl)));
 function aTot(bills){const t=bk();t.cr=0;bills.forEach(l=>{badd(t,l);partsOf(l).forEach(q=>{if(q.method==='credit')t.cr+=q.amount})});return t}
 
+let aDims={trend:{w:1100,h:420},heat:{w:1100,h:420},mix:{w:1100,h:420}},aRe=0,aRT=0;
 function aTrend(cur,prev,g){
-  const fn=AM[AN.m][1],fmt=AM[AN.m][2],W=720,H=250,L=48,R=8,T=14,B=26,n=cur.s.length;
+  const fn=AM[AN.m][1],fmt=AM[AN.m][2],W=aDims.trend.w,H=aDims.trend.h,L=56,R=10,T=16,B=30,n=cur.s.length;
   const cv=cur.s.map(fn),pv=prev?prev.s.map(fn):[],mx=anice(Math.max(1,...cv,...pv)),bw=(W-L-R)/n;
   const cx=i=>L+i*bw+bw/2,y=v=>T+(H-T-B)*(1-v/mx),pts=v=>v.map((q,i)=>(i?'L':'M')+cx(i).toFixed(1)+' '+y(q).toFixed(1)).join('');
   let s=`<svg viewBox="0 0 ${W} ${H}" class="asvg" role="img" aria-label="${AM[AN.m][0]} trend">`;
   for(let i=0;i<=4;i++){const yy=y(mx*i/4);s+=`<line class="ag" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="at" x="${L-6}" y="${yy+4}" text-anchor="end">${ashort(mx*i/4)}</text>`}
-  if(AN.ct==='bar')cv.forEach((v,i)=>{s+=`<rect class="ab" x="${L+i*bw+bw*.14}" y="${y(v)}" width="${bw*.72}" height="${Math.max(0,H-B-y(v))}" rx="2"/>`;if(n<=12&&v>0)s+=`<text class="at" x="${cx(i)}" y="${y(v)-4}" text-anchor="middle">${ashort(v)}</text>`});
-  else s+=`<path class="aa" d="${pts(cv)}L${cx(n-1)} ${H-B}L${cx(0)} ${H-B}Z"/><path class="al" d="${pts(cv)}"/>`+(n<=40?cv.map((v,i)=>`<circle class="ad" cx="${cx(i)}" cy="${y(v)}" r="3"/>`).join(''):'');
+  if(AN.ct==='bar')cv.forEach((v,i)=>{s+=`<rect class="ab" x="${L+i*bw+bw*.14}" y="${y(v)}" width="${bw*.72}" height="${Math.max(0,H-B-y(v))}" rx="2"/>`;if(n<=Math.floor(W/70)&&v>0)s+=`<text class="at" x="${cx(i)}" y="${y(v)-4}" text-anchor="middle">${ashort(v)}</text>`});
+  else s+=`<path class="aa" d="${pts(cv)}L${cx(n-1)} ${H-B}L${cx(0)} ${H-B}Z"/><path class="al" d="${pts(cv)}"/>`+(n<=40?cv.map((v,i)=>`<circle class="ad" cx="${cx(i)}" cy="${y(v)}" r="4"/>`).join(''):'');
   if(prev)s+=`<path class="ap" d="${pts(pv.slice(0,n))}"/>`;
-  const st=Math.ceil(n/8);cur.ks.forEach((k,i)=>{if(i%st===0)s+=`<text class="at" x="${cx(i)}" y="${H-8}" text-anchor="middle">${alab(k,g)}</text>`});
+  const st=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(W/100))));cur.ks.forEach((k,i)=>{if(i%st===0)s+=`<text class="at" x="${cx(i)}" y="${H-8}" text-anchor="middle">${alab(k,g)}</text>`});
   cv.forEach((v,i)=>{s+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"><title>${g==='week'?'Week of ':''}${alab(cur.ks[i],g)}: ${fmt(v)}${prev&&pv[i]!=null?' (previous: '+fmt(pv[i])+')':''}</title></rect>`});
   return s+'</svg>';
 }
@@ -903,19 +912,19 @@ function aHeat(bills){
   bills.forEach(l=>{const d=new Date(l.ts);badd(g[(d.getDay()+6)%7][d.getHours()],l)});
   const v=g.map(r=>r.map(fn)),mx=Math.max(1e-9,...v.flat());let h0=24,h1=-1;
   v.forEach(r=>r.forEach((q,h)=>{if(q>0){h0=Math.min(h0,h);h1=Math.max(h1,h)}}));if(h1<0){h0=10;h1=23}
-  const c=h1-h0+1,L=34,W=720,cw=(W-L)/c,ch=26;
+  const c=h1-h0+1,D=aDims.heat,L=46,W=D.w,cw=(W-L)/c,ch=Math.max(20,Math.floor((D.h-26)/7));
   let s=`<svg viewBox="0 0 ${W} ${7*ch+22}" class="asvg" role="img" aria-label="Busy hours heatmap">`;
   for(let d=0;d<7;d++){s+=`<text class="at" x="${L-6}" y="${d*ch+ch/2+4}" text-anchor="end">${DN[d]}</text>`;
     for(let h=h0;h<=h1;h++){const q=v[d][h];s+=`<rect class="ah" x="${L+(h-h0)*cw+1}" y="${d*ch+1}" width="${cw-2}" height="${ch-2}" rx="3" fill-opacity="${q?(.1+.9*q/mx).toFixed(2):.04}"><title>${DN[d]} ${hlab(h)}: ${fmt(q)}</title></rect>`}}
   for(let h=h0;h<=h1;h+=c>14?2:1)s+=`<text class="at" x="${L+(h-h0)*cw+cw/2}" y="${7*ch+15}" text-anchor="middle">${hlab(h)}</text>`;
   return{svg:s+'</svg>',v,mx,h0};
 }
-const hbars=(rows,fmt)=>{const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.length?rows.map(([l,v,x])=>`<div class="hb"><span>${esc(l)}</span><div class="hbt"><i style="width:${Math.max(2,v/mx*100)}%"></i></div><b>${fmt(v)}</b>${x?`<small class="mute">${x}</small>`:''}</div>`).join(''):'<div class="mute">No data in this period.</div>'};
+const hbars=(rows,fmt)=>{const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.length?'<div class="hbl">'+rows.map(([l,v,x])=>`<div class="hb"><span>${esc(l)}</span><div class="hbt"><i style="width:${Math.max(2,v/mx*100)}%"></i></div><b>${fmt(v)}</b>${x?`<small class="mute">${x}</small>`:''}</div>`).join('')+'</div>':'<div class="mute">No data in this period.</div>'};
 function aDonut(items){
   items=items.filter(i=>i[1]>0);const tot=items.reduce((x,i)=>x+i[1],0),C=2*Math.PI*54,col=['var(--chalk)','var(--free)','var(--pause)','var(--busy)','#a97bd8','#4cc3c7'];
   if(!tot)return'<div class="mute">No data in this period.</div>';let off=0;
   const seg=items.map(([l,v],i)=>{const d=v/tot*C,s=`<circle cx="70" cy="70" r="54" fill="none" stroke="${col[i%6]}" stroke-width="22" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${esc(l)}: ${money(v)}</title></circle>`;off+=d;return s});
-  return`<div class="row" style="align-items:center;gap:18px"><svg viewBox="0 0 140 140" width="140" height="140">${seg.join('')}</svg><div style="flex:1;min-width:150px">${items.map(([l,v],i)=>`<div class="lg"><i class="dot" style="background:${col[i%6]}"></i>${esc(l)}<b>${Math.round(v/tot*100)}%</b><span class="mute">${money(v)}</span></div>`).join('')}</div></div>`;
+  const dz=Math.round(Math.max(150,Math.min(aDims.mix.h-10,aDims.mix.w*.42)));return`<div class="dn"><svg viewBox="0 0 140 140" width="${dz}" height="${dz}">${seg.join('')}</svg><div style="flex:1;min-width:150px">${items.map(([l,v],i)=>`<div class="lg"><i class="dot" style="background:${col[i%6]}"></i>${esc(l)}<b>${Math.round(v/tot*100)}%</b><span class="mute">${money(v)}</span></div>`).join('')}</div></div>`;
 }
 let aTbOpen=false,aDrawer=0,aKeep=0;
 function aDrw(v){aDrawer=v?2:0;aKeep=1;analyticsView();if(aDrawer)aDrawer=1}
@@ -968,19 +977,29 @@ function analyticsView(){
     <details class="mt"><summary>Customize which widgets to show</summary><div class="fl mt">${[['kpi','Key numbers'],['trend','Trend'],['heat','Busy hours'],['tables','Tables'],['mix','Revenue mix'],['players','Top players'],['insights','Insights']].map(([k,l])=>`<label class="chk" style="margin:0"><input type="checkbox" ${AN.w[k]?'checked':''} onchange="aW('${k}')">${l}</label>`).join('')}<button class="btn" onclick="aReset()">Reset all</button></div></details>
 `;
   $('#main').innerHTML=`<div class="atool"><div class="ph atop"><div><h2 style="margin:0">Analytics</h2><span class="mute">${dlab(a)} to ${dlab(b-1)}${AN.cmp?' · vs the period before':''}</span></div><div class="row" style="gap:8px">${chips}<button class="btn" onclick="aDrw(1)">Filters${act?`<span class="bdg">${act}</span>`:''}</button></div></div></div>
-  ${(AN.w.kpi||AN.w.insights)?'<section class="asec" id="as-kpi"><div style="width:100%">':''}
+  ${(AN.w.kpi||AN.w.insights)?'<section class="asec" id="as-kpi"><div class="akpi">':''}
   ${AN.w.kpi?`<div class="stats astats">${K.map(([l,q,f2])=>`<div class="stat"><span>${l}</span><div>${f2(q(T))}</div>${delta(q(T),q(Q),l==='Udhaar given')}</div>`).join('')}</div>`:''}
   ${AN.w.insights?`<div class="w"><h3>Highlights</h3>${ins.length?'<div class="insg">'+ins.map(i=>`<div class="ic">${i}</div>`).join('')+'</div>':'<div class="mute">Nothing to report for these filters.</div>'}</div>`:''}
-  ${(AN.w.kpi||AN.w.insights)?'<div class="tip" style="text-align:center;margin-top:18px">Scroll down for the next analysis ↓</div></div></section>':''}
-  ${W('trend',`${ml} by ${g}`,aTrend(cs,ps,g)+(ps?'<div class="tip">Dashed line: previous period.</div>':''))}
-  ${W('heat',`Busy hours · ${ml}`,H.svg+'<div class="tip">Darker means busier. Use it to plan staffing and peak-hour pricing.</div>')}
+  ${(AN.w.kpi||AN.w.insights)?'<div class="tip" style="text-align:center;flex:none">Scroll down for the next analysis ↓</div></div></section>':''}
+  ${W('trend',`${ml} by ${g}`,'<div class="achart" data-k="trend">'+aTrend(cs,ps,g)+'</div>'+(ps?'<div class="tip">Dashed line: previous period.</div>':''))}
+  ${W('heat',`Busy hours · ${ml}`,'<div class="achart" data-k="heat">'+H.svg+'</div><div class="tip">Darker means busier. Use it to plan staffing and peak-hour pricing.</div>')}
   ${W('tables',`Tables · ${ml}`,hbars(tabs,fmt))}
-  ${W('mix','Revenue mix',dd('mix',[['pay','Payment'],['mode','Billing'],['type','Table type']])+'<div class="mt">'+aDonut(mix)+'</div>')}
+  ${W('mix','Revenue mix',dd('mix',[['pay','Payment'],['mode','Billing'],['type','Table type']])+'<div class="achart" data-k="mix">'+aDonut(mix)+'</div>')}
   ${W('players','Top players · amount paid',hbars(top,money))}
   ${aDrawer?`<div class="dov" onclick="aDrw(0)"></div><aside class="drw ${aDrawer===2?'slide':''}" aria-label="Analytics filters"><div class="dh"><b>Filters and settings</b><button class="iconbtn" onclick="aDrw(0)" aria-label="Close">✕</button></div><div class="db actl">${CTL}<div class="tip">Uses the bills stored on this device. Voided bills are left out and edits are applied.</div></div><div class="df"><button class="btn pri wide" onclick="aDrw(0)">Done</button></div></aside>`:''}
   <div class="adots" role="group" aria-label="Sections">${secs.map(([k,l])=>`<button title="${l}" aria-label="${l}" onclick="aGo('${k}')"></button>`).join('')}</div>`;
   aPost(y0);
+  if(aRe<2&&aFit()){aRe++;aKeep=1;analyticsView();aRe=0}
 }
+function aFit(){
+  let ch=false;
+  document.querySelectorAll('.achart[data-k]').forEach(c=>{
+    const k=c.dataset.k,w=Math.round(c.clientWidth),h=Math.round(c.clientHeight),o=aDims[k];
+    if(w>120&&h>120&&(Math.abs(o.w-w)>3||Math.abs(o.h-h)>3)){aDims[k]={w,h};ch=true}
+  });
+  return ch;
+}
+window.addEventListener('resize',()=>{clearTimeout(aRT);aRT=setTimeout(()=>{if(S&&tab==='analytics'){aKeep=1;analyticsView()}},180)});
 let aObs=null;
 function aGo(k){const e=document.getElementById('as-'+k);if(e)e.scrollIntoView({behavior:'smooth'})}
 function aPost(y){
