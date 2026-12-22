@@ -149,6 +149,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .big{font:700 52px/1 var(--f-head);font-variant-numeric:tabular-nums;margin:8px 0}
 .cb{position:relative}
 .cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);max-height:240px;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.cbl.cbl-portal{z-index:40}
 .cbl.on{display:block}.cbl div{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.cbl div:last-child{border-bottom:0}.cbl div:hover,.cbl div.hi{background:var(--panel2)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:var(--r1);font-weight:500;z-index:30}
 body.auth header,nav:empty{display:none}body.auth main{padding-bottom:24px}
@@ -998,6 +999,7 @@ function modal(html,cls){
   if(!old)dialogTrigger=document.activeElement;
   const focused=old?.contains(document.activeElement)?document.activeElement:null;
   const prev=old?.scrollTop||0;
+  document.querySelectorAll('.cbl-portal').forEach(el=>el.remove());
   $('#modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true" tabindex="-1">'+html+'</div></div>';
   const box=$('#modal .modal'),title=box.querySelector('h3');
   if(title){title.id='dialog-title';box.setAttribute('aria-labelledby',title.id)}
@@ -1009,6 +1011,7 @@ function modal(html,cls){
   (next||box).focus({preventScroll:true});
 }
 function closeM(){
+  document.querySelectorAll('.cbl-portal').forEach(el=>el.remove());
   $('#modal').innerHTML='';openId=null;
   $('header').inert=$('#main').inert=false;
   if(dialogTrigger?.isConnected)dialogTrigger.focus({preventScroll:true});
@@ -1621,11 +1624,14 @@ const slot=(id,lbl)=>`<label for="${id}q">${lbl}</label><div class="cb"><input t
 let cbHi=0,cbL=[];
 function cbOpen(id){
   const box=$('#'+id+'l'),inp=$('#'+id+'q'),cur=$('#'+id).value,q=inp.value===(cur?nm(cur):'')?'':inp.value;
+  if(!box.classList.contains('cbl-portal')){box.classList.add('cbl-portal');document.body.appendChild(box)}
   const other=(pickFmt==='2v2'?['a1','a2','b1','b2']:['a1','b1']).filter(x=>x!==id).map(x=>$('#'+x).value).filter(Boolean);
   cbL=[''].concat(plist({q,sort:F.st.sort,owe:false}).filter(p=>!other.includes(p.id)).map(p=>p.id));
   if(q)cbL.shift();
   if(cbHi>=cbL.length)cbHi=0;
-  box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div class="${i===cbHi?'hi':''}" onmousedown="event.preventDefault();cbPick('${id}','${pid}')">${pid?avatar(player(pid),26)+esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute" onmousedown="event.preventDefault()">No player found. Clear the box for a walk-in.</div>';
+  // Keep focus on the search field during a press. Scrolling must not select a player.
+  box.onmousedown=e=>e.preventDefault();
+  box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div class="${i===cbHi?'hi':''}" onclick="cbPick('${id}','${pid}')">${pid?avatar(player(pid),26)+esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute">No player found. Clear the box for a walk-in.</div>';
   box.classList.add('on');cbPos(id);
   const hi=box.querySelector('.hi');if(hi)box.scrollTop=Math.max(0,hi.offsetTop+hi.offsetHeight-box.clientHeight);
   const md=document.querySelector('#modal .modal');if(md)md.onscroll=()=>cbPos(id);
