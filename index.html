@@ -169,7 +169,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 /* Keyboard navigation */
 #key-help{margin-right:-12px}
 #key-help svg{width:23px;height:23px}
-#key-guide{color:var(--text);background:var(--panel);width:min(660px,94vw);max-height:90dvh;overflow:auto;
+#key-guide{color:var(--text);background:var(--panel);width:min(904px,94vw);max-height:92dvh;overflow:auto;
   border:1px solid var(--line);border-radius:var(--r3);padding:20px 22px;box-shadow:0 18px 90px #0004}
 #key-guide::backdrop{background:#050912a8}
 #key-guide h2{margin:0;font-size:26px}
@@ -180,6 +180,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 #key-guide kbd,#nav button[data-key]::after{font:600 14px/1.5 Barlow,system-ui,sans-serif;background:var(--panel2);
   color:var(--text);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;min-width:24px;text-align:center;padding:0 5px}
 .key-tabs{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px}
+@media(min-width:850px){
+  .key-tabs{justify-content:space-between}
+  .key-columns{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  #key-guide dl{gap:8px 12px;grid-template-columns:104px minmax(0,1fr)}
+}
 .key-tabs span{display:flex;align-items:center;gap:6px}
 #key-guide .chk{border-top:1px solid var(--line);padding-top:14px;margin:15px 0 0}
 #key-guide .tip{margin-top:6px}
@@ -761,28 +766,39 @@ html.snapY:has(.drw){scroll-snap-type:none}
 <dialog id="key-guide" aria-labelledby="key-title">
   <div class="mh"><h2 id="key-title">Keyboard shortcuts</h2>
     <button autofocus class="iconbtn" aria-label="Close shortcuts" onclick="this.closest('dialog').close()">✕</button></div>
-  <div class="key-intro"><b>Arrows and Enter</b> · Move up to the tabs. Use ← → to choose a screen, Enter to open it and ↓ to go inside. Press Enter to edit a field and again to finish.</div>
+  <div class="key-intro"><b>Use the arrows to move.</b> Press Enter to select or edit a field, then Enter again to finish.</div>
   <h3>Switch screens</h3>
   <div class="key-tabs"></div>
-  <h3>Move and select</h3>
+  <div class="key-columns"><div>
+  <h3>Move and go back</h3>
   <dl>
-    <dt><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dt><dd>Left, down, up, right. Arrow keys work too.</dd>
-    <dt><kbd>Space</kbd> or <kbd>Enter</kbd></dt><dd>Activate the focused card or button</dd>
-    <dt><kbd>U</kbd><kbd>I</kbd></dt><dd>Previous or next page of results</dd>
-    <dt><kbd>/</kbd> or <kbd>W</kbd></dt><dd>Search players from any main screen</dd>
-    <dt><kbd>Esc</kbd></dt><dd>Leave search, dismiss a list or close a dialog</dd>
-    <dt><kbd>Tab</kbd></dt><dd>Next control. Hold Shift to go back.</dd>
+    <dt><kbd>Tab</kbd></dt><dd>Next control. Shift + Tab goes back.</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close a list, go back or return to the tabs</dd>
+    <dt><kbd>PgUp</kbd> / <kbd>PgDn</kbd></dt><dd>Previous or next page</dd>
+    <dt><kbd>?</kbd></dt><dd>Show or hide this guide</dd>
   </dl>
   <h3>Quick actions</h3>
   <dl>
-    <dt><kbd>E</kbd></dt><dd id="key-action"></dd>
-    <dt><kbd>N</kbd> or <kbd>0</kbd>–<kbd>9</kbd></dt><dd>On Tables, find a free table by name or number</dd>
-    <dt><kbd>H</kbd><kbd>W</kbd><kbd>1</kbd><kbd>2</kbd></dt><dd>In a new session, choose hourly, walk-ins, 1v1 or 2v2</dd>
-    <dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Start the new session</dd>
-    <dt><kbd>1</kbd><kbd>2</kbd> or <kbd>P</kbd></dt><dd>In a live session, focus a losing side or Pause / Resume. Press Space to confirm.</dd>
-    <dt><kbd>B</kbd></dt><dd>In a live session, review the bill before payment</dd>
-    <dt><kbd>?</kbd></dt><dd>Show or hide this guide</dd>
+    <dt><kbd>N</kbd></dt><dd>New session or new player</dd>
+    <dt><kbd>F</kbd> / <kbd>/</kbd></dt><dd>F finds a player or opens Filters in Analytics. Use / to find a player from any screen.</dd>
+    <dt><kbd>H</kbd></dt><dd>Toggle bill history on Today</dd>
+    <dt><kbd>E</kbd> / <kbd>L</kbd></dt><dd>Edit or open the ledger in a player profile</dd>
   </dl>
+  </div><div>
+  <h3>Sessions</h3>
+  <dl>
+    <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Choose a free table by number</dd>
+    <dt><kbd>H</kbd> / <kbd>W</kbd> / <kbd>F</kbd></dt><dd>Hourly, Walk-ins or Frame</dd>
+    <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Choose 1v1 or 2v2</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Start the new session</dd>
+    </dl>
+  <h3>During play</h3>
+  <dl>
+    <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Focus side A or B. Press Enter to record a loss.</dd>
+    <dt><kbd>P</kbd> / <kbd>R</kbd></dt><dd>Choose Pause or Resume, then press Enter.</dd>
+    <dt><kbd>B</kbd></dt><dd>Review the bill before payment</dd>
+  </dl>
+  </div></div>
   <label class="chk"><input type="checkbox" id="key-enabled"> Enable single-key shortcuts on this device</label>
   <div class="tip">Letters and numbers type normally inside fields. Arrow keys and Tab still work with shortcuts off.</div>
 </dialog>
@@ -1025,7 +1041,7 @@ function secTables(){
 function secDevice(){
   const on=navigator.onLine;
   return `${appearancePanel()}
-  <div class="panel"><b>Keyboard navigation</b><div class="tip">Use the home row to switch screens, browse tables and find players.</div>
+  <div class="panel"><b>Keyboard navigation</b><div class="tip">Use initials to switch screens, or move with the arrow keys and Tab.</div>
     <button class="btn mt" aria-haspopup="dialog" onclick="keyGuide()">Keyboard shortcuts</button></div>
   <div class="panel"><b>Install the app</b>${deferredInstall?'<div class="tip">Add CueClub to this device so it opens like a normal app.</div><button class="btn pri mt" onclick="installApp()">Install CueClub</button>':'<div class="tip">On Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}</div>
   <div class="panel"><b>Connection and updates</b><div class="tip" id="device-connection"><span style="color:${on?'var(--free)':'var(--pause)'}">●</span> ${on?'Online. Changes upload automatically.':'Offline. Changes are kept on this device and upload when you reconnect.'}${lastLoad?'<br>Last loaded from the cloud at '+new Date(lastLoad).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.':''}</div>
@@ -1265,18 +1281,41 @@ function closeM(){
   else if(dialogTrigger?.closest('[data-nav-id]')&&S&&keyRows[tab])keyHome();
   dialogTrigger=null;
 }
+// Let Tab follow the browser's normal order on each screen. Keep dialogs self-contained.
+function keyTabStops(root){
+  return visibleKeys(keyControls+',[tabindex="0"]',root)
+    .filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&!el.closest('details:not([open]) > :not(summary)'));
+}
 document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.isComposing||guide.open)return;
-  const box=$('#modal .modal')||$('.drw');
-  if(!box)return;
-  if(e.key==='Escape'){e.preventDefault();if(box.classList.contains('drw'))aDrw(0);else closeM()}
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  const box=guide.open?guide:$('#modal .modal')||$('.drw');
   if(e.key==='Tab'){
-    const items=[...box.querySelectorAll('button:enabled,input:enabled,select:enabled,a[href],summary,[tabindex="0"]')].filter(el=>el.getClientRects().length);
-    const i=items.indexOf(document.activeElement);
-    if(i<0||(e.shiftKey?i===0:i===items.length-1)){
-      e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus();
-    }
+    const committing=selectPreview?.el===document.activeElement;
+    if(!box&&!committing)return;
+    if(committing)finishArrowEdit(selectPreview.el);
+    // Filter changes can replace the drawer while committing a selection.
+    const root=box?arrowRoot():document.body;
+    const items=keyTabStops(root),i=items.indexOf(document.activeElement),step=e.shiftKey?-1:1;
+    if(!items.length){if(box)e.preventDefault();return}
+    const next=i<0?(e.shiftKey?items.length-1:0):i+step;
+    if(!box&&(next<0||next>=items.length))return;
+    e.preventDefault();
+    items[(next+items.length)%items.length].focus();
+    return;
   }
+  if(e.key!=='Escape'||e.shiftKey)return;
+  if(guide.open){e.preventDefault();if(!e.repeat)guide.close();return}
+  const details=e.target.closest('details[open]');
+  if(details){
+    e.preventDefault();details.open=false;details.querySelector('summary')?.focus();return;
+  }
+  if(!box)return;
+  e.preventDefault();
+  if(e.repeat)return;
+  const back=box.querySelector('[data-go-back]');
+  if(box.classList.contains('drw'))aDrw(0);
+  else if(back)back.click();
+  else closeM();
 });
 
 /* ---------- views ---------- */
@@ -1457,14 +1496,14 @@ function profileM(id){
   ${p.phone?`<div class="row mt"><a class="btn sm" href="tel:${esc(p.phone)}">Call</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a></div>`:''}
   <div class="stats3 mt"><div><span>Visits</span><b>${p.visits}</b></div><div><span>Total spent</span><b>${money(p.spent)}</b></div><div><span>Owes</span><b class="${p.bal?'neg':''}">${money(p.bal)}</b></div></div>
   <div class="ptitle mt">Recent games</div>${g.length?g.map(l=>`<div class="gl"><span>${new Date(l.ts).toLocaleDateString([], {day:'numeric',month:'short'})} · ${esc(l.table)}</span><span class="mute">${esc(l.who||'')}</span><b>${money(l.amount)}</b></div>`).join(''):'<div class="tip">Games will appear here from now on.</div>'}
-  <div class="row mt"><button class="btn" onclick="closeM()">Close</button><button class="btn" onclick="editPM('${id}')">Edit</button><button class="btn pri" style="flex:1" onclick="ledger('${id}')">Udhaar ledger</button></div>`);
+  <div class="row mt"><button class="btn" onclick="closeM()">Close</button><button class="btn" data-shortcut="e" aria-keyshortcuts="e" onclick="editPM('${id}')">Edit</button><button class="btn pri" style="flex:1" data-shortcut="l" aria-keyshortcuts="l" onclick="ledger('${id}')">Udhaar ledger</button></div>`);
 }
 let AVD='';
 const avDraft=id=>id==='new'?{id:'new',name:($('#pn')||{}).value||'?'}:player(id);
 function avPrev(id){$('#avp').innerHTML=avatar({...avDraft(id),avatar:AVD},64);document.querySelectorAll('.avb').forEach(b=>b.classList.toggle('on',AVD==='s:'+b.dataset.k))}
 function pickAv(k,id){AVD='s:'+k;avPrev(id)}
 const avBtn=(k,id)=>`<button type="button" class="avb ${AVD==='s:'+k?'on':''}" data-k="${k}" aria-label="Avatar ${k}" onclick="pickAv('${k}','${id}')">${avatar({id:k,name:'?',avatar:'s:'+k},44)}</button>`;
-const avTop=id=>`<div class="row" style="gap:14px;margin:10px 0 2px"><span id="avp">${avatar({...(id==='new'?{id:'new',name:'?'}:player(id)),avatar:AVD},64)}</span><label class="btn sm" style="margin:0;cursor:pointer">Photo<input type="file" accept="image/*" hidden onchange="pickPhoto(this,'${id}')"></label><button type="button" class="btn sm" onclick="AVD='';avPrev('${id}')">Reset</button></div>`;
+const avTop=id=>`<div class="row" style="gap:14px;margin:10px 0 2px"><span id="avp">${avatar({...(id==='new'?{id:'new',name:'?'}:player(id)),avatar:AVD},64)}</span><label class="btn sm" tabindex="0" role="button" style="margin:0;cursor:pointer">Photo<input type="file" accept="image/*" hidden onchange="pickPhoto(this,'${id}')"></label><button type="button" class="btn sm" onclick="AVD='';avPrev('${id}')">Reset</button></div>`;
 const avGrids=id=>`<label>Characters</label><div class="avg">${AVK.people.map(k=>avBtn(k,id)).join('')}</div>
   <label>Snooker</label><div class="avg">${AVK.snooker.map(k=>avBtn(k,id)).join('')}</div>
   <label>Symbols</label><div class="symg">${SYMS.map(y=>`<button type="button" class="sym" onclick="pickSym('${y}','${id}')">${y}</button>`).join('')}</div>
@@ -1479,7 +1518,7 @@ function pickPhoto(inp,id){
 function editPM(id){
   const p=player(id);AVD=p.avatar||'';
   modal(`<h3>Edit player</h3><div class="mg ma"><div>${avTop(id)}<label for="en">Full name</label><input id="en" value="${esc(p.name)}" style="width:100%"><label for="ep">Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%"><div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div></div><div>${avGrids(id)}</div></div>
-  <div class="row mt"><button class="btn" onclick="profileM('${id}')">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`,'msess mwide');
+  <div class="row mt"><button class="btn" data-go-back onclick="profileM('${id}')">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`,'msess mwide');
 }
 function editP(id){
   const p=player(id),n=$('#en').value.trim(),ph=$('#ep').value.trim(),d=x=>x.replace(/[\s-]/g,'');
@@ -1501,7 +1540,7 @@ function settleM(id){
   modal(`<h3>Record payment</h3><div class="mute">${esc(p.name)} owes ${money(p.bal)}</div>
   <label for="sa">Amount received (Rs)</label><input id="sa" type="number" min="0" value="${p.bal}" style="width:100%">
   <label>Paid by</label><div class="seg" id="sm2">${[['cash','Cash'],['online','Online']].map(([k,l])=>`<button class="${k==='cash'?'on':''}" onclick="setM='${k}';[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join('')}</div>
-  <div class="row mt"><button class="btn" onclick="ledger('${id}')">Back</button><button class="btn pri" style="flex:1" onclick="settle('${id}')">Record payment</button></div>`);
+  <div class="row mt"><button class="btn" data-go-back onclick="ledger('${id}')">Back</button><button class="btn pri" style="flex:1" onclick="settle('${id}')">Record payment</button></div>`);
 }
 function settle(id){
   const p=player(id),a=Math.min(p.bal,Math.max(0,+$('#sa').value||0));
@@ -1514,7 +1553,7 @@ function addCreditM(id){
   modal(`<h3>Add udhaar</h3><div class="mute">For money ${esc(p.name)} already owed before using CueClub, for example from the old notebook.</div>
   <label for="ca">Amount (Rs)</label><input id="ca" type="number" min="0" style="width:100%">
   <label for="cn">Note</label><input id="cn" placeholder="For example: old notebook balance" style="width:100%">
-  <div class="row mt"><button class="btn" onclick="ledger('${id}')">Back</button><button class="btn pri" style="flex:1" onclick="addCredit('${id}')">Add to udhaar</button></div>`);
+  <div class="row mt"><button class="btn" data-go-back onclick="ledger('${id}')">Back</button><button class="btn pri" style="flex:1" onclick="addCredit('${id}')">Add to udhaar</button></div>`);
 }
 function addCredit(id){
   const p=player(id),a=Math.max(0,Math.round(+$('#ca').value||0)),n=$('#cn').value.trim();
@@ -1542,7 +1581,7 @@ function ledger(id){
   LDG=rows.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${dt(r.ts)}</td><td>${esc(r.t)}</td><td class="n" style="color:${r.a>0?'var(--busy)':'var(--free)'}">${r.a>0?'+':'−'}${money(Math.abs(r.a))}</td><td class="n">${money(r.bal)}</td></tr>`);PS.ld=0;previousStarts.ld=[];
   modal(`<h3>${esc(p.name)} · udhaar</h3><div class="row" style="justify-content:space-between"><span class="mute">${esc(p.phone||'No phone')}</span><span>Owes <b style="color:${p.bal?'var(--busy)':'inherit'}">${money(p.bal)}</b></span></div>
   <div class="wrap mt"><table><thead><tr><th>Date</th><th>Entry</th><th class="n">Amount</th><th class="n">Balance</th></tr></thead><tbody id="ldgB"></tbody></table><div id="ldgP"></div></div>
-  <div class="row mt"><button class="btn" onclick="closeM()">Close</button><button class="btn" onclick="addCreditM('${id}')">Add udhaar</button>${p.bal?`<button class="btn pri" style="flex:1" onclick="settleM('${id}')">Record payment</button>`:''}</div>`,'mwide');ldgRows();
+  <div class="row mt"><button class="btn" data-go-back onclick="profileM('${id}')">Back</button><button class="btn" onclick="addCreditM('${id}')">Add udhaar</button>${p.bal?`<button class="btn pri" style="flex:1" onclick="settleM('${id}')">Record payment</button>`:''}</div>`,'mwide');ldgRows();
 }
 
 function dayLog(){const d=new Date().toDateString();return S.log.filter(l=>new Date(l.ts).toDateString()===d)}
@@ -2055,8 +2094,8 @@ function chooseFreeTable(initial=''){
 
 /* ---------- keyboard navigation ---------- */
 const keyScreens=[
-  ['a','floor','Tables'],['s','players','Players'],['d','summary','Today'],
-  ['f','reports','Reports'],['g','analytics','Analytics'],['q','settings','Settings']
+  ['t','floor','Tables'],['p','players','Players'],['d','summary','Today'],
+  ['r','reports','Reports'],['a','analytics','Analytics'],['s','settings','Settings']
 ];
 let letterKeys=true;
 try{letterKeys=localStorage.getItem('cueclub-letter-keys')!=='off'}catch{}
@@ -2070,15 +2109,10 @@ const keyItems=()=>visibleKeys(keyRows[tab]||'#main h2');
 function keyGuide(){
   if(guide.open){guide.close();return}
   enableKeys.checked=letterKeys;
-  $('#key-action').textContent={
-    floor:'Tables · Start a new session',players:'Players · Add a player',
-    summary:'Today · Switch between bills and edit history',reports:'Reports · Focus the current period',
-    analytics:'Analytics · Open the filters',settings:'Settings · Enter the highlighted section'
-  }[tab];
   guide.showModal();guide.scrollTop=0;
 }
 guide.querySelector('.key-tabs').innerHTML=keyScreens.map(([key,,title])=>
-  '<span><kbd>'+key.toUpperCase()+'</kbd>'+title+'</span>').join('');
+  '<span><kbd>'+key.toUpperCase()+'</kbd>'+(key==='d'?'Today (daily summary)':title)+'</span>').join('');
 guide.addEventListener('click',e=>{
   const b=guide.getBoundingClientRect();
   if(e.target===guide&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))guide.close();
@@ -2088,7 +2122,7 @@ function showKeyHints(){
   for(const [i,[key,screen,name]] of keyScreens.entries()){
     const el=screen==='settings'?$('header [aria-label="Settings"]'):$('#nav').children[i];
     if(!el)continue;
-    el.title=letterKeys?name+' ('+key.toUpperCase()+')':name;
+    el.title=letterKeys?(screen==='summary'?'Daily summary':name)+' ('+key.toUpperCase()+')':name;
     if(letterKeys)el.setAttribute('aria-keyshortcuts',key);else el.removeAttribute('aria-keyshortcuts');
   }
   $('#key-help').title=letterKeys?'Keyboard shortcuts (?)':'Keyboard shortcuts';
@@ -2131,12 +2165,6 @@ function keySearch(){
   if(tab!=='players')go('players');
   const field=$('#psq');keyFocus(field);field.select();
 }
-function keySetting(item){
-  const chosen=item?.closest('.sitem')||$('.sitem.on');
-  if(chosen&&(!chosen.classList.contains('on')||!$('.scontent').getClientRects().length))chosen.click();
-  const controls=visibleKeys(keyControls,$('.scontent')).filter(el=>!el.classList.contains('back'));
-  keyFocus(controls.find(el=>el.matches('.mode-btn[aria-pressed=true]'))||controls[0]||$('.scontent'));
-}
 function keyPage(step,box){
   const focus=document.activeElement;
   const host=box||focus.closest('.r-table')||({floor:$('#fpg'),players:$('#plpg'),summary:$('#tdpg')})[tab];
@@ -2149,79 +2177,6 @@ function keyPage(step,box){
     keyFocus(tab==='reports'?host:rows[step>0?0:rows.length-1]);
   }
   return true;
-}
-function keyStep(items,el,d){
-  const i=items.indexOf(el);
-  const n=i<0?(d>0?0:items.length-1):Math.max(0,Math.min(items.length-1,i+d));
-  keyFocus(items[n]);
-}
-// Prefer the next control in the same row or column, even in a wrapped grid.
-function keyNearby(items,el,dir){
-  if(!items.includes(el)){keyFocus(items[0]);return}
-  const side=dir==='h'||dir==='l',sign=dir==='l'||dir==='j'?1:-1;
-  const pos=node=>{
-    const r=node.getBoundingClientRect();
-    return side?[r.left+r.width/2,r.top+r.height/2,r.height]:[r.top+r.height/2,r.left+r.width/2,r.width];
-  };
-  const [x,y,w]=pos(el);
-  let best=null,score=Infinity;
-  for(const item of items){
-    const [a,b,v]=pos(item),along=sign*(a-x),cross=Math.abs(b-y);
-    if(along<4)continue;
-    const cost=along+cross*.5+(cross>=(v+w)/2?10000:0);
-    if(cost<score){best=item;score=cost}
-  }
-  keyFocus(best);
-}
-function keyMove(dir,el,box){
-  const side=dir==='h'||dir==='l',d=dir==='h'||dir==='k'?-1:1;
-  if(box){
-    if(el===box&&box.querySelector('.mg .row2 button:enabled')){
-      keyFocus(box.querySelector('.mg .row2 button:enabled'));return;
-    }
-    keyNearby(visibleKeys(keyControls,box),el,dir);return;
-  }
-  const rows=keyItems(),row=el.closest(keyRows[tab]),i=rows.indexOf(row);
-  if(tab==='floor'){
-    if(!row){keyHome();return}
-    const cols=getComputedStyle($('#fgrid')).gridTemplateColumns.split(' ').length;
-    let n=i+d*(side?1:cols);
-    if(n>=rows.length&&!side&&Math.floor(i/cols)<Math.floor((rows.length-1)/cols))n=rows.length-1;
-    if(rows[n])keyFocus(rows[n]);else keyPage(d);
-  }else if(tab==='settings'){
-    if(el.closest('.scontent')){
-      if(el.classList.contains('back')&&dir==='h'){el.click();keyHome();return}
-      const controls=visibleKeys(keyControls,$('.scontent'));
-      keyNearby(controls,el,dir);
-    }else if(dir==='l')keySetting(row);
-    else if(!side)keyStep(rows,row,d);
-  }else if(tab==='summary'&&side&&row){
-    const buttons=visibleKeys('button:enabled',row);
-    keyStep([row,...buttons],el,d);
-  }else if(side){
-    const selector={players:'.ptool .fchip',summary:'.tgrid .fchip',reports:'.periods button',analytics:'.atool .fchip'}[tab];
-    const buttons=visibleKeys(selector);
-    keyStep(buttons,buttons.includes(el)?el:buttons.find(b=>b.matches('.on,[aria-pressed=true]')),d);
-  }else{
-    if(i>=0&&!rows[i+d]){
-      if(keyPage(d))return;
-      if(d<0&&tab==='players')keySearch();
-      else if(d<0&&tab==='summary')keyFocus($('.tgrid .fchip.on'));
-      else if(d<0&&['reports','analytics'].includes(tab))keyHome();
-      return;
-    }
-    keyFocus(rows[i<0?0:i+d],tab==='analytics'?'start':'nearest');
-  }
-}
-function keyAction(el){
-  switch(tab){
-    case 'floor':chooseFreeTable();break;
-    case 'players':addPM();break;
-    case 'summary':$('.tgrid .fchip:not(.on)')?.click();keyHome();break;
-    case 'reports':keyHome();break;
-    case 'analytics':aDrw(1);break;
-    case 'settings':keySetting(el);break;
-  }
 }
 /* Arrows move focus across the app. Enter activates a control or starts editing. */
 const arrowHint=$('#arrow-hint');
@@ -2493,10 +2448,12 @@ document.addEventListener('keydown',e=>{
   if(letterKeys&&key==='?'){e.preventDefault();if(!e.repeat)keyGuide();return}
   if(e.shiftKey)return;
   if(key==='escape'&&!box){
+    e.preventDefault();if(e.repeat)return;
     if(tab==='settings'&&el.closest('.scontent')){
       keyBackToSettings();
     }else if(el.closest('.card button'))keyFocus(el.closest('.card'));
     else if(el.closest('tr button'))keyFocus(el.closest('tr'));
+    else keyFocus(arrowTab());
     return;
   }
   if(!box&&tab==='summary'&&el.matches('#tdb tr,#tvb tr')&&(key==='enter'||key===' ')){
@@ -2517,27 +2474,33 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
-  const dir=letterKeys&&['h','j','k','l'].includes(key)?key:null;
-  if(dir){e.preventDefault();keyMove(dir,el,box);return}
-  if(key==='pageup'||key==='pagedown'||(letterKeys&&(key==='u'||key==='i'))){
-    if(keyPage(key==='i'||key==='pagedown'?1:-1,box))e.preventDefault();
+  if(key==='pageup'||key==='pagedown'){
+    if(keyPage(key==='pagedown'?1:-1,box))e.preventDefault();
     return;
   }
   if(!letterKeys||e.repeat)return;
   if(box){
-    if(box.querySelector('.mf .pri')&&box.querySelector('[data-tm]')){
-      const row=box.querySelector('.mg>div:first-child .row2');
-      if(key==='b'){e.preventDefault();box.querySelector('.mf .pri').click()}
-      else if((key==='1'||key==='2')&&row?.children.length>=2){e.preventDefault();keyFocus(row.children[Number(key)-1])}
-      else if(key==='p'&&row?.children.length===1){e.preventDefault();keyFocus(row.firstElementChild)}
+    // Only these explicit shortcuts can open another dialog. Scoring and
+    // pause/resume take a second, deliberate press on the focused button.
+    if(!/^[a-z12]$/.test(key))return;
+    const action=box.querySelector('[data-shortcut="'+key+'"]:enabled');
+    if(action){
+      e.preventDefault();
+      if(action.hasAttribute('data-focus-only'))keyFocus(action);
+      else action.click();
     }
     return;
   }
   const screen=keyScreens.find(([letter])=>letter===key);
   if(screen){e.preventDefault();keySwitch(screen[1])}
-  else if(key==='/'||key==='w'){e.preventDefault();keySearch()}
-  else if(key==='e'||(key==='n'&&['floor','players'].includes(tab))){e.preventDefault();keyAction(el)}
-  else if(tab==='floor'&&/^\d$/.test(key)){e.preventDefault();chooseFreeTable(key)}
+  else if(key==='f'&&tab==='analytics'){e.preventDefault();aDrw(1)}
+  else if(key==='/'||key==='f'){e.preventDefault();keySearch()}
+  else if(key==='n'&&tab==='players'){e.preventDefault();addPM()}
+  else if(key==='h'&&tab==='summary'){
+    e.preventDefault();$('.tgrid .fchip:not(.on)')?.click();keyHome();
+  }else if(tab==='floor'&&(key==='n'||/^\d$/.test(key))){
+    e.preventDefault();chooseFreeTable(key==='n'?'':key);
+  }
 });
 
 function tapTable(id){
@@ -2660,7 +2623,7 @@ function startM(t){
   pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};HPS=new Set();PS.st=0;previousStarts.st=[];
   const r=rateOf(t);
   modal(`<h3>${esc(t.name)}</h3><div class="mute">${t.type==='snooker'?'Snooker':'Pool'} · ${money(r.hr)}/hour · ${money(r.fr)}/frame</div>
-  <div class="session-keys"><span><kbd>H</kbd> Hourly</span><span><kbd>W</kbd> Walk-ins</span><span><kbd>1</kbd> 1v1</span><span><kbd>2</kbd> 2v2</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Start</span></div>
+  <div class="session-keys"><span><kbd>H</kbd> Hourly</span><span><kbd>W</kbd> Walk-ins</span><span><kbd>F</kbd> Frame</span><span><kbd>1</kbd> 1v1</span><span><kbd>2</kbd> 2v2</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Start</span></div>
   <label>How are they paying?</label>
   <div class="seg" id="seg"><button class="on" aria-keyshortcuts="h" onclick="seg('hour')">By the hour</button><button aria-keyshortcuts="f" onclick="seg('frame')">By the frame</button></div>
   <div id="hourBox" onkeydown="hourlyKeys(event)"><label>Find a regular player</label>${fbar('st','stRows')}
@@ -2717,13 +2680,13 @@ function sessM(t){
   const stat=`<div class="mst"><div class="big" data-tm="${id}">${fr?n+' frame'+(n===1?'':'s'):hms(el(s))}</div><div class="mamt" data-amt="${id}">${money(cost(t))}</div></div>`;
   const who_=fr?`<div class="meta"><b>A</b> ${esc(s.A.map(nm).join(' & '))} · lost ${c.A}<br><b>B</b> ${esc(s.B.map(nm).join(' & '))} · lost ${c.B}</div>`
     :`<div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`;
-  const acts=fr?`<label>Who lost the frame?</label><div class="row2"><button class="btn" onclick="frameLost(${id},'A')">${esc(sn(s,'A'))} lost</button><button class="btn" onclick="frameLost(${id},'B')">${esc(sn(s,'B'))} lost</button><button class="btn ic" title="Undo last frame" aria-label="Undo last frame" ${pend(s)>0?'':'disabled'} onclick="undoFrame(${id})">↶</button></div>
+  const acts=fr?`<label>Who lost the frame?</label><div class="row2"><button class="btn" data-focus-only data-shortcut="1" aria-keyshortcuts="1" onclick="frameLost(${id},'A')">${esc(sn(s,'A'))} lost</button><button class="btn" data-focus-only data-shortcut="2" aria-keyshortcuts="2" onclick="frameLost(${id},'B')">${esc(sn(s,'B'))} lost</button><button class="btn ic" title="Undo last frame" aria-label="Undo last frame" ${pend(s)>0?'':'disabled'} onclick="undoFrame(${id})">↶</button></div>
     ${o?`<div class="tip">${esc(sn(s,'A'))} owes ${o.A} frame${o.A===1?'':'s'}, ${esc(sn(s,'B'))} owes ${o.B}.${(s.decs||[]).length?' Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', ')+'.':''}</div>`:''}
     ${s.A.concat(s.B).filter(pid=>pid&&player(pid)&&(player(pid).bal>0||udOf(s,pid)>0)).map(pid=>`<div class="tip">${esc(nm(pid))}: udhaar ${money(player(pid).bal)}${udOf(s,pid)?` · ${money(udOf(s,pid))} used by deciders`:''} · <b>${money(avail(s,pid))} left</b></div>`).join('')}`
-    :`<div class="row2 mt"><button class="btn" onclick="togglePause(${id})">${t.status==='paused'?'Resume':'Pause'}</button></div>`;
+    :`<div class="row2 mt"><button class="btn" data-focus-only data-shortcut="${t.status==='paused'?'r':'p'}" aria-keyshortcuts="${t.status==='paused'?'r':'p'}" onclick="togglePause(${id})">${t.status==='paused'?'Resume':'Pause'}</button></div>`;
   const move=free.length?`<div class="row2 mv"><select id="tt" aria-label="Move players to another table">${free.map(x=>`<option value="${x.id}">Move to ${esc(x.name)}</option>`).join('')}</select><button class="btn" onclick="transfer(${id})">Move</button></div>`:'';
   modal(`${head}<div class="mg ${fr?'':'one'}"><div>${stat}${who_}${acts}</div>${fr?`<div>${serUI(t)}</div>`:''}</div>
-  <div class="mf"><button class="btn pri" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${id})`}">Stop and bill</button>${move}</div>`,'msess');
+  <div class="mf"><button class="btn pri" data-shortcut="b" aria-keyshortcuts="b" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${id})`}">Stop and bill</button>${move}</div>`,'msess');
 }
 let pickBest=3;
 function serUI(t){
@@ -2792,7 +2755,7 @@ function billS(id,reset,pick){
   ${who_}${rows}
   <label for="dc">Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billUpd(${id})" style="width:100%">
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total</span><span class="big" id="ftot" style="margin:0">${money(tot)}</span></div>
-  <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="payS(${id})">Confirm payment</button></div>`);
+  <div class="row mt"><button class="btn" data-go-back onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="payS(${id})">Confirm payment</button></div>`);
 }
 function billUpd(id){
   const t=tbl(id),dc=discount(t),{amt,tot}=sideAmts(t,dc,sel);
@@ -2823,7 +2786,7 @@ function billM(id,pick){
   <label>Payment method</label>
   <div class="seg methods" id="pm" style="flex-wrap:wrap">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===pay?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="setPay('${k}',this)">${l}</button>`).join('')}</div>
   ${can?'':'<div class="tip">Credit needs a registered player as the payer.</div>'}
-  <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="pay_(${id})">Confirm payment</button></div>`);
+  <div class="row mt"><button class="btn" data-go-back onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="pay_(${id})">Confirm payment</button></div>`);
   billTot(id);
 }
 function discount(t){return Math.min(cost(t),Math.max(0,+($('#dc')||{}).value||0))}
