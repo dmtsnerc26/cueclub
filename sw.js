@@ -1,28 +1,61 @@
-// CueClub service worker: lets the app open without internet.
-const V='cueclub-v12';
-const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
- 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
-self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
+// CueClub's own cache only. Leave other apps on the same origin alone.
+const ROOT = new URL('./', self.location.href);
+const PREFIX = 'cueclub:' + ROOT.pathname + ':';
+const VERSION = PREFIX + 'v13';
+const SHELL = [
+  'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+  'apple-touch-icon.png', 'icon-maskable-512.png',
+  'assets/supabase.js', 'assets/591.supabase.js',
+  ...[400,500,600,700].map(n => `assets/barlow-latin-${n}-normal.woff2`),
+  ...[500,600,700].map(n => `assets/barlow-condensed-latin-${n}-normal.woff2`)
+];
+const resources = new Set(SHELL.map(p => new URL(p, ROOT).href));
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await cache.addAll(SHELL.map(path => new Request(new URL(path, ROOT), {cache:'reload'})));
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith(PREFIX) && key !== VERSION) await caches.delete(key);
+      if (key === 'cueclub-v12') {
+        const old = await caches.open(key);
+        if (await old.match(new URL('index.html', ROOT))) await caches.delete(key);
+      }
+    }
+    await self.clients.claim();
+  })());
 });
-self.addEventListener('fetch',e=>{
-  const r=e.request;if(r.method!=='GET')return;
-  const u=new URL(r.url);
-  if(u.hostname.endsWith('supabase.co'))return;           // database calls always go to the network
-  if(r.mode==='navigate'){                                 // the app page: newest version if online, saved copy if not
-    e.respondWith(
-      Promise.race([fetch(r),new Promise((_,no)=>setTimeout(no,5000))])
-        .then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put('index.html',cp));return res})
-        .catch(()=>caches.match('index.html').then(m=>m||fetch(r))));
-    return;
-  }
-  if(u.origin===location.origin||['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net'].includes(u.hostname)){
-    e.respondWith(caches.open(V).then(c=>c.match(r).then(hit=>{
-      const net=fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res}).catch(()=>hit);
-      return hit||net;
-    })));
+async function navigate(request) {
+  const cache = await caches.open(VERSION);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(request, {signal:controller.signal, cache:'no-cache'});
+    clearTimeout(timer);
+    if (response.ok && response.headers.get('content-type')?.includes('text/html') &&
+        !response.redirected && !new URL(request.url).search) {
+      await cache.put('index.html', response.clone()).catch(() => {});
+    }
+    if (response.ok) return response;
+    return (await cache.match('index.html')) || response;
+  } catch (err) {
+    const offline = await cache.match('index.html');
+    if (offline) return offline;
+    throw err;
+  } finally { clearTimeout(timer); }
+}
+self.addEventListener('fetch', event => {
+  const r = event.request;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (u.origin !== ROOT.origin) return;
+  if (r.mode === 'navigate' && [ROOT.pathname, ROOT.pathname+'index.html'].includes(u.pathname)) {
+    event.respondWith(navigate(r));
+  } else if (resources.has(u.href)) {
+    event.respondWith(caches.open(VERSION).then(async cache => (await cache.match(r)) || fetch(r)));
   }
 });

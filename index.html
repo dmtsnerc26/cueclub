@@ -12,21 +12,57 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CueClub">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+// Resolve both preferences before the first paint, even when the device is offline.
+const THK='cueclub-theme', PALKEY='cueclub-palette';
+const MODES={auto:'Automatic',light:'Light',dark:'Dark'};
+const PALETTES={
+  emerald:['Emerald','#047857','#34d399'],
+  ocean:  ['Ocean',  '#0369a1','#38bdf8'],
+  indigo: ['Indigo', '#4338ca','#a5b4fc'],
+  violet: ['Violet', '#7e22ce','#c084fc'],
+  rose:   ['Rose',   '#be185d','#fb82ae'],
+  copper: ['Copper', '#b64312','#fb9561'],
+  gold:   ['Gold',   '#926000','#f7c445'],
+  slate:  ['Slate',  '#475569','#afc3db']
+};
+const systemDark=matchMedia('(prefers-color-scheme: dark)');
+function pref(key,options,fallback){
+  try{const v=localStorage.getItem(key);if(Object.hasOwn(options,v))return v}catch{}
+  return fallback;
+}
+let mode=pref(THK,MODES,'auto'),palette=pref(PALKEY,PALETTES,'emerald');
+function applyTheme(){
+  const root=document.documentElement,dark=mode==='auto'?systemDark.matches:mode==='dark';
+  root.dataset.theme=dark?'dark':'light';
+  root.dataset.palette=palette;
+  root.style.setProperty('--chalk',PALETTES[palette][dark?2:1]);
+  document.querySelector('meta[name="theme-color"]').content=dark?'#11151b':PALETTES[palette][1];
+}
+applyTheme();
+</script>
 <style>
+@font-face{font-family:'Barlow';src:url('assets/barlow-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Barlow';src:url('assets/barlow-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Barlow';src:url('assets/barlow-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow';src:url('assets/barlow-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('assets/barlow-condensed-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('assets/barlow-condensed-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('assets/barlow-condensed-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 /* ===== CueClub design system ===== */
 :root{
-  --bg:#f5f7f6;--panel:#fff;--panel2:#f0f3f2;--line:#e0e5e2;--text:#0f1513;--mute:#617069;
-  --chalk:#059669;--chalk-t:#fff;--accent:#047857;
-  --free:#059669;--busy:#dc2626;--pause:#b45309;--off:#6b7780;
-  --r1:8px;--r2:12px;--r3:16px;--shadow:0 1px 2px rgba(15,21,19,.06);
+  color-scheme:light;--chalk:#047857;--chalk-t:#fff;--accent:color-mix(in srgb,var(--chalk) 90%,#071315);
+  --bg:color-mix(in srgb,var(--chalk) 4%,#fafbfc);--panel:#fff;--panel2:color-mix(in srgb,var(--chalk) 6%,#fafbfc);
+  --line:color-mix(in srgb,var(--chalk) 11%,#e9eaee);--text:#10171b;--mute:#53616a;
+  --free:#04734b;--busy:#bd2230;--pause:#994600;--off:#525e67;
+  --r1:8px;--r2:12px;--r3:16px;--shadow:0 1px 2px rgba(15,21,19,.055);
   --f-head:'Barlow Condensed',Barlow,sans-serif;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0d0f10;--panel:#151819;--panel2:#1b1f21;--line:#262b2e;--text:#e9edeb;--mute:#8b9794;
-  --chalk:#10b981;--chalk-t:#03120b;--accent:#34d399;--free:#34d399;--busy:#f87171;--pause:#fbbf24;--off:#6b7780;--shadow:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d0f10;--panel:#151819;--panel2:#1b1f21;--line:#262b2e;--text:#e9edeb;--mute:#8b9794;
-  --chalk:#10b981;--chalk-t:#03120b;--accent:#34d399;--free:#34d399;--busy:#f87171;--pause:#fbbf24;--off:#6b7780;--shadow:none;color-scheme:dark}
+:root[data-theme="dark"]{
+  color-scheme:dark;--chalk-t:#08111b;--accent:var(--chalk);
+  --bg:color-mix(in srgb,var(--chalk) 4%,#090c10);--panel:color-mix(in srgb,var(--chalk) 6%,#11151b);
+  --panel2:color-mix(in srgb,var(--chalk) 10%,#171c24);--line:color-mix(in srgb,var(--chalk) 15%,#262c36);
+  --text:#f0f4f7;--mute:#acb9c4;--free:#52dda1;--busy:#ff8b92;--pause:#fbc258;--off:#aebdc9;--shadow:none}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -64,10 +100,10 @@ input,select{background:var(--panel2);border:1px solid var(--line);border-radius
 input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--chalk) 50%,transparent);border-color:var(--chalk)}
 input::placeholder{color:var(--mute)}
 label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin:12px 0 4px}
-.chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--text);font-size:15px}.chk input{width:18px;height:18px;padding:0;accent-color:var(--chalk)}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--text);font-size:15px}.chk input[type="checkbox"]{flex:none;width:18px;height:18px;padding:0;accent-color:var(--chalk)}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:var(--r1);padding:10px 16px;font-weight:600}
 .btn:hover{background:var(--panel2)}
-.btn.pri{background:var(--chalk);color:var(--chalk-t);border-color:var(--chalk)}.btn.pri:hover{filter:brightness(1.08)}
+.btn.pri{background:var(--chalk);color:var(--chalk-t);border-color:var(--chalk)}.btn.pri:hover{filter:brightness(.96)}
 .btn.bad{color:var(--busy)}.btn.wide{width:100%}.btn.sm{padding:6px 14px;font-size:14px}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r1);padding:11px;font-weight:600}
@@ -115,7 +151,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);max-height:240px;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .cbl.on{display:block}.cbl div{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.cbl div:last-child{border-bottom:0}.cbl div:hover,.cbl div.hi{background:var(--panel2)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:var(--r1);font-weight:500;z-index:30}
-body.auth header .brand,body.auth .iconbtn{visibility:hidden}
+body.auth header,nav:empty{display:none}body.auth main{padding-bottom:24px}
 .iconbtn{width:36px;height:36px;flex:none;border:0;background:none;border-radius:var(--r1);color:var(--mute);display:grid;place-items:center}
 .iconbtn:hover{background:var(--panel2);color:var(--text)}.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .trow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.trow input{flex:1 1 110px}.trow select{flex:0 0 auto}
@@ -138,7 +174,7 @@ body.auth header .brand,body.auth .iconbtn{visibility:hidden}
 .symg{display:flex;flex-wrap:wrap;gap:6px}.sym{width:40px;height:40px;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r1);font-size:22px;padding:0}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);padding:0}
 .cbl div{display:flex;align-items:center;gap:10px}
 a.btn{text-decoration:none;color:var(--text);display:inline-block}
-@media(min-width:701px) and (max-width:1180px){.brand{flex:none}.brand .cn{max-width:none}nav button{padding:8px 10px;gap:6px}header{gap:8px 14px}.sync{padding:3px 8px;font-size:12px}}
+@media(min-width:701px) and (max-width:1180px){.brand{flex:0 1 auto}.brand .cn{max-width:36vw}nav button{padding:8px 10px;gap:6px}header{gap:8px 14px}.sync{padding:3px 8px;font-size:12px}}
 @media(min-width:701px) and (max-width:1120px){nav button span{display:none}nav button{padding:9px 11px}}
 .astats{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
 /* analytics slides */
@@ -156,7 +192,7 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .dov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
 .drw{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);background:var(--panel);border-left:1px solid var(--line);z-index:41;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 .drw.slide{animation:dsl .2s ease-out}@keyframes dsl{from{transform:translateX(40px);opacity:0}}
-.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font:700 20px var(--f-head)}
+.drw .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font:700 20px var(--f-head)}
 .db{flex:1;overflow:auto;padding:14px 16px}.drw .fl{grid-template-columns:1fr}.df{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 /* phones */
 @media(max-width:700px){
@@ -223,7 +259,6 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .sx>.ph{display:none}
 @media(max-width:900px){.sx{grid-template-columns:1fr}.snav{position:static}.sx[data-open="0"] .scontent{display:none}.sx[data-open="1"] .snav{display:none}.sx[data-open="0"] .sitem.on{border-color:var(--line);background:var(--panel)}.back{display:inline-flex}}
 :root{--t-wood:#d9c29c;--t-rail:#ecdcc0;--t-felt-s:#74cf9c;--t-felt-p:#7dbde8;--t-line:#0a4a2b;--t-pk:#3a3731;--t-bs:rgba(0,0,0,.3);--t-room:#efe6d6;--t-roomw:#c2b59e;--tf-free:opacity(.58);--tf-busy:saturate(1.12);--tf-paused:saturate(.85) opacity(.85);--tf-off:grayscale(1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t-wood:#5c3a1d;--t-rail:#7d5330;--t-felt-s:#15794a;--t-felt-p:#1d6fa5;--t-line:#fff;--t-pk:#0a0a0a;--t-bs:transparent;--t-room:#3a3126;--t-roomw:#cfc9bd;--tf-free:saturate(.5) brightness(.75);--tf-paused:saturate(.55) brightness(.9);--tf-off:grayscale(1) brightness(.6);--tf-busy:none}}
 :root[data-theme="dark"]{--t-wood:#5c3a1d;--t-rail:#7d5330;--t-felt-s:#15794a;--t-felt-p:#1d6fa5;--t-line:#fff;--t-pk:#0a0a0a;--t-bs:transparent;--t-room:#3a3126;--t-roomw:#cfc9bd;--tf-free:saturate(.5) brightness(.75);--tf-paused:saturate(.55) brightness(.9);--tf-off:grayscale(1) brightness(.6);--tf-busy:none}
 .card{cursor:pointer}.card:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
 .fb{display:flex;gap:8px;margin-top:8px}.frow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-top:6px}.frow .time,.frow .amt{margin:0}
@@ -245,8 +280,8 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .grid.cmp{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.grid.cmp .tart{display:none}.grid.cmp .card{min-height:0}
 .mstart{max-width:640px}.mwide{max-width:640px}.sides{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.mstart .seg.mt{margin-top:8px}
 @media(max-width:560px){.sides{grid-template-columns:1fr}}
-/* fit to window: no page scrolling for the cashier */
-*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+/* Show scroll affordances for longer documents and dialogs. */
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .ptool{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap}.ptool .ptl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ptool h2{margin:0}.ptool .sbar{flex:1 1 240px}.ptool .sbar input{padding:10px 14px 10px 44px;font-size:16px}
 .tgrid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}.tcol{display:flex;flex-direction:column;gap:12px}.tcol .panel{margin:0}.tcol td{white-space:nowrap}.ma{grid-template-columns:300px 1fr}.mwide{max-width:920px}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}.rgrid .panel{margin:0}
@@ -255,12 +290,253 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .s8 .stat,.pstrip .stat{padding:8px 12px}.s8 .stat div,.pstrip .stat div{font-size:20px}.s8 .stat span,.pstrip .stat span{font-size:11px}
 @media(min-width:901px){main{padding:14px 20px;max-width:1280px}h2{font-size:24px;margin-bottom:10px}.panel{margin-bottom:12px}td,th{padding:8px 10px}.kpis,.stats{margin-bottom:12px}}
 @media(max-width:900px){.ma{grid-template-columns:1fr}.tgrid,.rgrid{grid-template-columns:1fr}.s8{grid-template-columns:1fr 1fr}.pstrip{grid-template-columns:1fr 1fr}.mg{grid-template-columns:1fr}.tcol .panel,.rgrid .panel{margin-bottom:12px}}
+
+/* Device appearance */
+.appearance h3{margin:0 0 10px;font-size:13px;line-height:1.3;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
+.modes,.palette{display:grid;gap:10px}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mode-btn,.theme-card{display:flex;align-items:center;min-width:0;color:var(--text);font-size:15px;font-weight:600;border-radius:var(--r1);border:1px solid var(--line);background:var(--panel)}
+.mode-btn{gap:8px;justify-content:center;min-height:52px;padding:10px 4px;background:var(--panel2)}
+.mode-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.appearance h3.color-label{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.palette{grid-template-columns:repeat(4,minmax(0,1fr))}
+.theme-card{flex-direction:column;align-items:stretch;padding:7px;gap:5px;border-radius:11px}
+.theme-name{display:flex;align-items:center;justify-content:space-between;padding:0 3px;font-size:14px}
+.theme-name svg{width:16px;height:16px;visibility:hidden}
+.theme-card[aria-pressed=true] svg{visibility:visible}
+.theme-card:hover{border-color:var(--sample)}
+.mode-btn:hover{border-color:var(--chalk)}
+.appearance button[aria-pressed=true]{background:color-mix(in srgb,var(--chalk) 8%,var(--panel));color:var(--accent);border-color:var(--chalk);box-shadow:inset 0 0 0 1px var(--chalk)}
+.mini-preview{--paper:white;--tint:color-mix(in srgb,var(--sample) 14%,white);background:var(--tint);display:flex;gap:5px;flex-direction:column;border-radius:6px;padding:7px;height:72px}
+[data-theme=dark] .mini-preview{--paper:color-mix(in srgb,var(--sample) 8%,#13171f);--tint:color-mix(in srgb,var(--sample) 21%,#0a0d14)}
+.mini-panel,.mini-body i{background:var(--paper);border-radius:3px}
+.mini-panel{display:flex;align-items:center;gap:4px;padding:4px 5px}
+.mini-panel:before,.mini-panel:after,.mini-body i:before,.mini-body i:after{content:"";display:block;border-radius:4px;background:var(--sample)}
+.mini-panel:before{width:7px;height:7px}.mini-panel:after{width:23%;height:3px;opacity:.72}
+.mini-body{display:flex;gap:5px;flex:1}.mini-body i{flex:1;padding:5px 4px}
+.mini-body i:before{height:3px;width:68%;opacity:.3}.mini-body i:after{width:44%;height:4px;margin-top:4px;opacity:.8}
+.mini-action{align-self:flex-end;height:7px;width:31%;background:var(--sample);border-radius:6px}
+.sx{grid-template-columns:300px minmax(0,1fr)}
+.scontent,.snav,.sitem,.sitem .tx,.panel,.tcol,.rgrid>*,.card,.stat,.kpi,.row>*,.mg>*,.row2>*,.mh>*,.mf>*{min-width:0}
+.scontent,.modal,.card,.hb,.stat,.kpi,.insg,.tgrid td,.rgrid td,.pmain,.pm,.stats3>div{overflow-wrap:anywhere}
+.sitem .tx span{line-height:1.5}.club-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rate-table input[type=number]{min-width:0!important}
+.rate-table th,.rate-table td{width:31%}.rate-table th:first-child,.rate-table td:first-child{width:38%}
+.brand .cn{max-width:100%}
+header nav{flex:none}.sync{flex:none;gap:6px}.sync span{margin-left:-2px}
+header>.iconbtn{width:40px;height:40px}
+.iconbtn[aria-pressed=true]{background:color-mix(in srgb,var(--chalk) 12%,var(--panel));color:var(--accent)}
+input,select,.btn{max-width:100%}
+body.auth main>.panel{margin:clamp(20px,9vh,88px) auto!important}
+body.auth .authh{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.btn:disabled,.mode-btn:disabled{cursor:not-allowed}
+html:has(.ov,.drw){overflow:hidden}
+.modal,.db,.cbl{overscroll-behavior:contain}
+.modal{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.modal:focus{outline:none}
+.modal h3{overflow-wrap:anywhere}
+.toast{width:max-content;max-width:min(90vw,580px);overflow-wrap:anywhere;text-align:center;pointer-events:none}
+.stats3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mg,.sides{grid-template-columns:repeat(2,minmax(0,1fr))}.mg.ma{grid-template-columns:minmax(230px,300px) minmax(0,1fr)}
+.mst{flex-wrap:wrap;gap:4px 12px}
+.dbox .dh{gap:8px;justify-content:space-between}
+.dbox .five button{min-height:42px}
+.cbl>div{flex-wrap:wrap;column-gap:8px;row-gap:3px}
+.cbl .av{flex:none}.cbl .meta{font-size:13px}
+.methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.methods button{min-height:44px;padding:8px 3px;font-size:15px}
+.pg{gap:10px}.pg .btn{padding:6px 10px;min-width:74px}
+.pg span{font-size:14px;text-align:center}
+.card.off{opacity:1;background:var(--panel2)}.card.off .cta{color:var(--accent)}
+.card .top>div{min-width:0}.card .top{flex-wrap:wrap}.card .top b{overflow-wrap:anywhere}
+.card .time{font-size:clamp(28px,2.55vw,36px)}
+.card .fb .lw{display:none}
+.fb button:not(.fu) small:before{content:"Lost "}
+.fb button{padding:6px;justify-content:center}.fb .fu{width:38px}
+.card .fb{gap:5px}.fb button b{font-family:var(--f-head);font-size:16px;letter-spacing:.01em}
+.grid.cmp .card{min-height:134px}
+.grid.cmp .card.free{background:linear-gradient(165deg,var(--panel) 54%,color-mix(in srgb,var(--free) 5%,var(--panel)))}
+.grid.cmp .cta{padding-top:12px}
+.kpis,.stats:not(.s8,.pstrip,.astats,.club-stats){grid-template-columns:repeat(4,minmax(0,1fr))}
+.asec>.w,.asec>div{min-width:0}
+.insg{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.asec .asvg{max-height:max(180px,calc(100dvh - var(--hh,64px) - var(--tb,60px) - var(--nb) - 170px))}
+.donut{justify-content:center}.donut .dot{display:block;flex:none;width:10px;height:10px;border-radius:50%}
+.donut .lg{flex-wrap:wrap}.lg span{min-width:0;text-align:right}
+.adots{right:3px;gap:2px}.adots button{width:22px;height:24px;display:grid;place-items:center;border:0}
+.adots button:after{content:"";display:block;width:8px;height:8px;border:1px solid var(--mute);border-radius:50%}
+.adots button.on{background:none}.adots button.on:after{background:var(--chalk);border-color:var(--chalk)}
+.drw .ddp{position:static;margin:6px 0;max-height:32dvh;overflow-y:auto;box-shadow:none}
+.actl summary{min-height:40px;padding:8px 0}
+.drw .chk{min-height:34px;overflow-wrap:anywhere}
+.drw .db{min-height:0}.df,.drw .dh{flex:none}
+html.snapY{scroll-snap-type:y proximity}
+html.snapY:has(.drw){scroll-snap-type:none}
+.dates{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.date-field{display:flex;align-items:center;gap:8px;font-size:15px;margin:0;color:var(--text)}
+.date-field input{width:166px;height:44px;min-width:0}
+.periods{flex-wrap:wrap;gap:6px}.periods button{flex:1 0 auto;min-height:44px;padding:8px 14px}
+.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rgrid .panel{padding:12px}.rgrid th,.rgrid td{padding:9px 6px}.rgrid th{letter-spacing:.035em}
+.tgrid{grid-template-columns:minmax(300px,33%) minmax(0,1fr)}.tcol td{white-space:normal}
+.tgrid .panel{min-width:0}.tgrid .n{white-space:nowrap}
+.tgrid .btab .btn{min-height:32px}
+.s8{grid-template-columns:repeat(8,minmax(0,1fr))}
+.pstrip{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(min-width:701px) and (max-width:1180px){
+  header{padding:10px 14px;gap:10px}.brand{min-width:0}
+  .sync span{display:none}
+}
+@media(min-width:901px) and (max-width:1180px){
+  .s8{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rgrid th,.rgrid td{padding:8px 4px}.rgrid th{font-size:11px;letter-spacing:0}
+  .rgrid .panel{padding:9px}.rgrid td{font-size:14px}
+  .sx{grid-template-columns:250px minmax(0,1fr);gap:16px}
+}
+@media(max-width:900px){
+  .sx,.mg,.mg.ma,.tgrid,.rgrid{grid-template-columns:minmax(0,1fr)}
+  .tgrid,.rgrid{gap:12px}.rgrid .panel,.tcol .panel{margin:0}
+  .s8,.pstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .snav{max-width:100%}
+  .scontent>.ph{margin-bottom:12px}
+  .scontent .back{margin-bottom:2px;min-height:38px}
+  .scontent>.tip{margin:0 0 12px!important}
+  .tcol td{white-space:normal}
+  .ptool{gap:8px}
+  .mg.one{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  header{gap:6px;padding:8px 10px}
+  .sync{padding:4px 7px;font-size:12px;gap:4px}.sync span{display:none}
+  .sync.ok{font-size:0;gap:0;padding:6px}.brand{gap:7px}.brand .cn{font-size:20px}
+  .clock{font-size:14px}.iconbtn[aria-label=Settings]{flex:none}
+  nav button{line-height:1.3}.kpis,.stats:not(.s8,.pstrip,.astats,.club-stats){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis,.stats{margin-bottom:12px;gap:8px}
+  .kpi,.stat{padding:9px 10px}
+  .s8 .stat,.pstrip .stat{padding:8px 10px}
+  .s8 .stat div,.pstrip .stat div{font-size:21px}
+  .club-stats .stat{padding:8px}
+  .pstrip .stat:last-child,.astats .stat:last-child{grid-column:1/-1}
+  .grid.cmp{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .grid.cmp .card{padding:10px;min-height:132px}
+  .grid .card .top{flex-direction:column-reverse;gap:5px}
+  .grid .card .top>div{max-width:100%}
+  .card .top b{font-size:19px}.card .time{font-size:27px}
+  .card .frow{gap:2px 6px}.card .amt{font-size:18px}
+  .grid .card .fb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .grid .card .fb button{padding:4px;min-height:44px}
+  .grid .card .fb .fu{width:100%;min-height:32px;grid-column:1/-1;flex-direction:row;font-size:17px;gap:4px;align-items:center}
+  .fb .fu:after{content:"Undo";font:600 12px Barlow,sans-serif}
+  .grid .card .cta{font-size:14px;gap:6px}.card .cta i{flex:none;width:23px;height:23px}
+  .modal{max-height:calc(100dvh - 12px - env(safe-area-inset-top,0px));padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  .modal .mg{grid-template-columns:minmax(0,1fr)}.row2 .btn{padding:7px 6px}
+  .modal .stats3 div{padding:7px}.stats3 b{font-size:18px}
+  .modal .big{font-size:36px}.mst .big{font-size:38px}.mamt{font-size:25px}
+  .methods button{font-size:14px}
+  .start-actions{display:grid;grid-template-columns:auto 1fr}
+  .start-actions .pri{grid-column:1/-1}
+  .ptool .ptl,.ptool .sbar{flex:1 1 100%}
+  .ptool .ptl{align-items:baseline;gap:3px 8px;justify-content:space-between}
+  .ptool .ptl .mute{font-size:13px}.ptool .fchip{min-height:38px}
+  .ptool select,.ptool .btn{flex:1;padding:9px 8px;min-height:44px;font-size:15px}
+  .ptool .btn{white-space:nowrap}.prow{gap:3px 8px;padding:12px 0}.pm{gap:4px 10px}
+  .prow>.pc.n{font-size:15px}.pmain span{display:block;font-size:13px}
+  .ptool .sbar input{font-size:16px}
+  .tgrid td{padding:10px 4px}.tgrid .row{gap:6px}
+  .tgrid .fchip{font-size:13px;padding:7px 10px;min-height:38px}
+  .btab,.vtab,.btab tbody,.vtab tbody{display:block}
+  .btab thead,.vtab thead{display:none}
+  .btab tr,.vtab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;border-top:1px solid var(--line);padding:12px 0;align-items:baseline}
+  .btab td,.vtab td{border:none;padding:0;min-width:0;white-space:normal}
+  .btab td[colspan],.vtab td[colspan]{grid-column:1/-1}
+  .btab .meta{font-size:13px}.btab td:nth-child(5)>div{text-align:left}
+  .btab td:nth-child(5)>span{color:var(--text)}.btab .btn{min-height:38px}
+  .dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .date-field{flex-direction:column;align-items:stretch;gap:3px;font-size:13px;min-width:0}
+  .date-field input{width:100%;padding:8px 6px;font-size:15px}
+  .rtop{gap:10px}.rtop>.row{width:100%;justify-content:space-between;gap:8px}
+  .rtop .row button{font-size:14px;padding:8px 10px}
+  .rtop .mute{font-size:14px}
+  .periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .periods button{padding:8px 2px;min-width:0;font-size:14px}
+  .rgrid th,.rgrid td{padding:8px 4px}
+  .rgrid th{font-size:11px;letter-spacing:.02em}
+  .atool .ph{display:block}
+  .atool .ph>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .atool .row{overflow:visible;flex-wrap:wrap;gap:4px!important;padding-top:2px}
+  .atool .row .filters{position:absolute;right:0;top:6px;min-height:36px}
+  .atool .row .fchip{flex:1;font-size:13px;padding:6px 5px;min-height:34px}
+  .adots{right:0}.adots button{width:13px}.adots button:after{width:6px;height:6px}
+  .asec{min-height:auto;display:block;padding:7px 0;scroll-snap-align:none}
+  .asec .w{padding:12px}.asec .w h3{font-size:21px}
+  .asec .tip,.insg .ic{font-size:14px}.insg{gap:6px}.insg .ic{padding:10px 12px}
+  .asec .astats{margin-bottom:10px}.astats .stat:last-child{grid-column:auto}
+  .asec .w{margin-bottom:0}.asec .asvg{max-height:none}
+  .donut>div{flex-basis:100%!important}.donut .lg{font-size:14px}
+  .hb{font-size:14px}.hb span{overflow-wrap:anywhere}
+  .trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+  .trow input{grid-column:1/-1;width:100%}.trow .btn{min-height:43px}
+  .rate-table{table-layout:fixed}.rate-table input[type=number]{padding:7px 4px}
+  .rate-table th,.rate-table td{padding:8px 4px;letter-spacing:0;white-space:normal}
+  .rate-table th{font-size:11px}.rate-table th:first-child,.rate-table td:first-child{width:32%}
+  .rate-table th:not(:first-child),.rate-table td:not(:first-child){width:34%}
+}
+@media(max-width:620px){
+  .palette{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .modes{gap:6px}.mode-btn{flex-direction:column;gap:5px;font-size:14px;padding:9px 3px}
+  .mini-preview{height:61px;padding:5px;gap:4px}
+  .appearance h3.color-label{margin-top:13px;padding-top:13px}
+}
+@media(max-width:560px){.sides{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:365px){
+  .clock{display:none}.sync{padding:4px}
+  .pg{gap:6px}.pg span{font-size:13px}.pg .btn{min-width:62px;padding:6px}
+  .theme-card{padding:5px}.mode-btn{font-size:13px}
+  .grid.cmp .card{padding:8px}.pill{padding:3px 7px;gap:4px;font-size:11px}
+  .grid .card .cta{font-size:13px}.grid .card .cta i{display:none}
+  .grid .card .time{font-size:25px}.grid .card .fb button b{font-size:14px}
+  .ptool .btn{font-size:14px}.ptool .ptl{flex-wrap:wrap}.ptool select{max-width:53%!important}
+  .methods{grid-template-columns:1fr 1fr}.dates{grid-template-columns:1fr}
+  .rgrid .panel{padding:8px}.rgrid th,.rgrid td{padding:7px 3px}.rgrid th{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.drw.slide{animation:none}}
+/* Keep the player sort value visible when search and filters wrap. */
+.ptool select{min-width:150px}
+@media(max-width:700px){
+  .ptool{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+  .ptool .ptl,.ptool .sbar{grid-column:1/-1}
+  .ptool select{min-width:0;width:100%;max-width:none!important}
+  .ptool .fchip{padding:7px 5px;font-size:14px}
+  .ptool .sbar input{font-size:16px}
+  .astats .stat:last-child{grid-column:1/-1}
+  .asec .w .asvg text{font-size:16px}
+  .asec .w .asvg{overflow:visible}
+  .asec .w svg[aria-label="Busy hours heatmap"] text{font-size:14px}
+  .drw .fl{gap:10px}.db .fld select,.db .fld input{min-height:42px}
+  .asec .tip:empty{display:none}
+}
+#plb,#tdb,#tvb,#rdb,#rtb,#rpb,#fgrid{scroll-margin-top:calc(var(--hh,65px) + 8px)}
+@media(max-width:365px){.ptool .fchip{font-size:13px}}
+.settings-heading{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+.settings-heading h2{margin:0;font-size:26px}
+@media(max-width:900px){
+  main>.ph:has(+.sx[data-open="1"]){display:none}
+  .settings-heading{margin:0 0 7px;justify-content:space-between}
+  .settings-heading h2{order:-1;font-size:24px}
+  .settings-heading .back{margin:0;white-space:nowrap}
+}
+@media(max-width:620px){
+  .mini-preview{height:54px}
+  .mini-body i{padding:3px 4px}.mini-body i:after{margin-top:3px;height:3px}
+  .mini-panel{padding:3px 5px}.mini-action{height:6px}
+}
+
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6.2" fill="#fff"/><circle cx="7.1" cy="12" r="1.6" fill="#d6efe3"/><circle cx="17" cy="8" r="4" fill="#e5483d"/><circle cx="15.8" cy="6.7" r="1.1" fill="#ff9a90"/></svg></span><span class="bt"><span class="cn">CueClub</span></span></div>
-  <nav id="nav"></nav>
+  <nav id="nav" aria-label="Main"></nav>
   <div class="sp"></div>
   <div class="sync" id="sync"></div>
   <div class="clock" id="clock"></div>
@@ -268,7 +544,7 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 </header>
 <main id="main"></main>
 <div id="modal"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -278,8 +554,8 @@ const uid=()=>crypto.randomUUID();
 /* ---------- cloud (Supabase) ---------- */
 const SB_URL='https://varwmhdaaukstowosyni.supabase.co',SB_KEY='sb_publishable_u-dKCoSbE1XafY8iPs6Eqw_HwLw_Syw';
 let RECOVERY=/type=recovery/.test(location.hash),LINKERR=/error_description=/.test(location.hash)?(new URLSearchParams(location.hash.slice(1)).get('error_description')||'').replace(/\+/g,' '):'';
-const sb=supabase.createClient(SB_URL,SB_KEY);
-sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;recoveryView()}});
+const sb=window.supabase?.createClient(SB_URL,SB_KEY);
+sb?.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;recoveryView()}});
 let S=null,tab='floor',openId=null,CLUB=null,EMAIL='',UID='',snap={},recent={},saveT=null,syncing=false,again=false,dirty=false,lastErr='',chan=null,lastLoad=0,deferredInstall=null;
 const CK='cueclub-cache-v1';
 const isNet=e=>!navigator.onLine||/fetch|network|offline|load failed/i.test((e&&e.message)||'');
@@ -291,10 +567,11 @@ const fromPlayer=p=>({id:p.id,club_id:CLUB.id,name:p.name,phone:p.phone||null,vi
 const toTable=r=>({id:r.sort_order,dbid:r.id,name:r.name,type:r.type,status:r.status,s:r.session});
 const fromTable=t=>({id:t.dbid,club_id:CLUB.id,name:t.name,type:t.type,status:t.status,session:t.s||null,sort_order:t.id});
 function setSync(k){const e=$('#sync');if(!e)return;
-  e.className='sync '+k;e.innerHTML='<i></i>'+(k==='ok'?'Saved':k==='busy'?'Saving…':k==='off'?'Offline · will sync':'Not saved');e.title=k==='err'?lastErr:'';}
+  e.className='sync '+k;e.innerHTML='<i></i>'+(k==='ok'?'Saved':k==='busy'?'Saving…':k==='off'?'Offline<span>· will sync</span>':'Not saved');e.title=k==='err'?lastErr:e.textContent;
+  e.setAttribute('aria-label',k==='off'?'Offline. Changes will sync later.':e.textContent);}
 function save(){if(!S)return;dirty=true;writeCache();clearTimeout(saveT);saveT=setTimeout(sync,400)}
 async function sync(){
-  if(!S||!CLUB)return true;
+  if(!S||!CLUB||!sb)return true;
   if(syncing){again=true;return false}
   if(!navigator.onLine){setSync('off');return false}
   syncing=true;dirty=false;
@@ -326,10 +603,16 @@ async function sync(){
   }catch(e){lastErr=e.message||String(e);setSync(isNet(e)?'off':'err');setTimeout(sync,5000);return false}
   finally{syncing=false;writeCache();if(again){again=false;setTimeout(sync,0)}}
 }
-window.addEventListener('online',()=>{sync().then(()=>boot(true))});
-window.addEventListener('offline',()=>setSync('off'));
+window.addEventListener('online',()=>{
+  if($('#device-connection'))settings();
+  sync().then(()=>boot(true));
+});
+window.addEventListener('offline',()=>{
+  if(S)setSync('off');
+  if($('#device-connection'))settings();
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&Date.now()-lastLoad>60000)boot(true)});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&tab==='settings')render()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(S&&tab==='settings'&&setSec==='device')settings()});
 window.addEventListener('appinstalled',()=>{deferredInstall=null});
 async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render()}
 
@@ -356,13 +639,13 @@ function onRT(k,e){
   if(ch&&$('#modal').innerHTML===''&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();
 }
 
-function msg(t,retry){$('#nav').innerHTML='';$('#sync').textContent='';$('#main').innerHTML=`<div class="panel" style="max-width:420px;margin:40px auto"><div>${esc(t)}</div>${retry?'<button class="btn pri mt" onclick="boot()">Try again</button>':''}</div>`}
+function msg(t,retry){document.body.classList.add('auth');$('#nav').innerHTML='';$('#sync').textContent='';$('#main').innerHTML=`<div class="panel" style="max-width:420px;margin:40px auto"><div>${esc(t)}</div>${retry?'<button class="btn pri mt" onclick="location.reload()">Try again</button>':''}</div>`}
 function authView(mode){
   mode=mode||'in';const inn=mode==='in';
   $('#nav').innerHTML='';$('#sync').textContent='';
   $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto">${authHead()}<h2>${inn?'Log in':'Create your club account'}</h2>
-  <label>Email</label><input id="em" type="email" autocomplete="username" style="width:100%">
-  <label>Password (6+ characters)</label><input id="pw" type="password" autocomplete="${inn?'current-password':'new-password'}" style="width:100%" onkeydown="if(event.key==='Enter')doAuth('${mode}')">
+  <label for="em">Email</label><input id="em" type="email" autocomplete="username" style="width:100%">
+  <label for="pw">Password (6+ characters)</label><input id="pw" type="password" autocomplete="${inn?'current-password':'new-password'}" style="width:100%" onkeydown="if(event.key==='Enter')doAuth('${mode}')">
   <div id="aerr" class="tip" style="color:var(--busy)">${LINKERR?'That reset link has expired or was already used. Use Forgot password to get a new one.':''}</div>
   <button class="btn pri wide mt" onclick="doAuth('${mode}')">${inn?'Log in':'Create account'}</button>
   ${inn?'<div class="tip mt"><a href="#" onclick="forgotView();return false">Forgot password?</a></div>':''}
@@ -380,7 +663,7 @@ const authHead=()=>{document.body.classList.add('auth');return `<div class="auth
 function forgotView(){
   $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto">${authHead()}<h2>Reset your password</h2>
   <div class="tip">Enter your account email. We will email you a link to choose a new password.</div>
-  <label>Email</label><input id="em" type="email" autocomplete="username" style="width:100%" onkeydown="if(event.key==='Enter')sendReset()">
+  <label for="em">Email</label><input id="em" type="email" autocomplete="username" style="width:100%" onkeydown="if(event.key==='Enter')sendReset()">
   <div id="aerr" class="tip"></div>
   <button class="btn pri wide mt" id="rb" onclick="sendReset()">Send reset link</button>
   <div class="tip mt"><a href="#" onclick="authView('in');return false">Back to log in</a></div></div>`;
@@ -396,8 +679,8 @@ async function sendReset(){
 function recoveryView(){
   $('#nav').innerHTML='';$('#sync').textContent='';
   $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto">${authHead()}<h2>Choose a new password</h2>
-  <label>New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
-  <label>Type it again</label><input id="np2" type="password" autocomplete="new-password" style="width:100%" onkeydown="if(event.key==='Enter')saveNewPw()">
+  <label for="np">New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
+  <label for="np2">Type it again</label><input id="np2" type="password" autocomplete="new-password" style="width:100%" onkeydown="if(event.key==='Enter')saveNewPw()">
   <div id="aerr" class="tip" style="color:var(--busy)"></div>
   <button class="btn pri wide mt" id="nb" onclick="saveNewPw()">Save new password</button></div>`;
 }
@@ -413,44 +696,91 @@ async function saveNewPw(){
 /* ---------- settings: tables ---------- */
 /* ---------- settings page ---------- */
 let setSec=null;
-const THK='cueclub-theme',themeNow=()=>{try{return localStorage.getItem(THK)||'auto'}catch(e){return 'auto'}};
-function applyTheme(){const k=themeNow();if(k==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k}
-function setTheme(k){try{k==='auto'?localStorage.removeItem(THK):localStorage.setItem(THK,k)}catch(e){}applyTheme();render()}
-applyTheme();
-function openSettings(){setSec=null;tab='settings';render();scrollTo(0,0)}
+const modeIcons={
+  auto:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/>',
+  light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
+  dark:'<path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z"/>'
+};
+const appearanceSummary=()=>PALETTES[palette][0]+' · '+MODES[mode]+' · Install and sync';
+function appearancePanel(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  const modes=Object.entries(MODES).map(([v,label])=>`
+    <button class="mode-btn" data-mode="${v}" aria-pressed="${mode===v}" onclick="chooseAppearance('mode','${v}')">
+      <svg viewBox="0 0 24 24" aria-hidden="true">${modeIcons[v]}</svg>${label}
+    </button>`).join('');
+  const swatches=Object.entries(PALETTES).map(([v,[label,light,night]])=>`
+    <button class="theme-card" data-color="${v}" aria-pressed="${palette===v}" onclick="chooseAppearance('palette','${v}')" style="--sample:${dark?night:light}">
+      <span class="mini-preview" aria-hidden="true">
+        <span class="mini-panel"></span><span class="mini-body"><i></i><i></i><i></i></span><span class="mini-action"></span>
+      </span>
+      <span class="theme-name">${label}<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="var(--sample)"/><path d="m5.7 10 2.9 3 5.8-6" fill="none" stroke="var(--chalk-t)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>`).join('');
+  return `<section class="panel appearance" aria-label="Appearance">
+    <h3 id="mode-label">Display mode</h3>
+    <div class="modes" role="group" aria-labelledby="mode-label">${modes}</div>
+    <div class="tip">Automatic follows your device’s light or dark setting.</div>
+    <h3 class="color-label" id="color-label">Color theme</h3>
+    <div class="palette" role="group" aria-labelledby="color-label">${swatches}</div>
+  </section>`;
+}
+// Updating a local preference should never rebuild forms or trigger a club sync.
+function refreshAppearance(){
+  applyTheme();
+  const dark=document.documentElement.dataset.theme==='dark';
+  document.querySelectorAll('.mode-btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  document.querySelectorAll('.theme-card').forEach(b=>{
+    b.setAttribute('aria-pressed',b.dataset.color===palette);
+    b.style.setProperty('--sample',PALETTES[b.dataset.color][dark?2:1]);
+  });
+  const sub=$('[data-section="device"] .tx span');
+  if(sub)sub.textContent=appearanceSummary();
+}
+function chooseAppearance(kind,v){
+  const isMode=kind==='mode';
+  if(!Object.hasOwn(isMode?MODES:PALETTES,v))return;
+  if(isMode)mode=v;else palette=v;
+  try{localStorage.setItem(isMode?THK:PALKEY,v)}catch{toast('Appearance changed for this session only. Device storage is unavailable.')}
+  refreshAppearance();
+}
+systemDark.addEventListener('change',()=>{if(mode==='auto')refreshAppearance()});
+addEventListener('storage',e=>{
+  if(e.key!==null&&e.key!==THK&&e.key!==PALKEY)return;
+  mode=pref(THK,MODES,'auto');palette=pref(PALKEY,PALETTES,'emerald');refreshAppearance();
+});
+function openSettings(){setSec=null;go('settings')}
 function settingsM(){closeM();tab='settings';render()}
 function setOpen(k){setSec=k;render();scrollTo(0,0)}
 const SET_SECS=[['club','Club'],['tables','Tables and rooms'],['rates','Rates and billing'],['device','This device'],['data','Data'],['account','Account']];
 function settings(){
-  const hd=$('header');document.documentElement.style.setProperty('--hh',(hd?hd.offsetHeight:58)+'px');
-  const sec=setSec||'club',T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom),pl=n=>n+' '+(n===1?'':'s');
+  measureBars();
+  const sec=setSec||'club',T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
   const sub={club:CLUB.name,tables:T.length+' table'+(T.length===1?'':'s')+(R.length?' · '+R.length+' room'+(R.length===1?'':'s'):''),rates:'Snooker '+money(S.rates.snooker.hr)+'/hr · '+money(S.rates.snooker.fr)+'/frame',
-    device:({auto:'Appearance: automatic',light:'Appearance: light',dark:'Appearance: dark'})[themeNow()]+' · install and sync',data:'Players list and backup',account:EMAIL};
+    device:appearanceSummary(),data:'Players list and backup',account:EMAIL};
   const desc={rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Your club’s name and a quick overview.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
   const body={club:secClub,tables:secTables,rates:secRates,device:secDevice,data:secData,account:secAccount}[sec]();
   const title=(SET_SECS.find(x=>x[0]===sec)||[])[1];
   $('#main').innerHTML=`<div class="ph"><h2>Settings</h2></div><div class="sx" data-open="${setSec?1:0}">
-  <div class="snav">${SET_SECS.map(([k,l])=>`<button class="sitem ${k===sec?'on':''}" onclick="setOpen('${k}')"><div class="tx"><b>${l}</b><span>${esc(sub[k]||'')}</span></div><i>›</i></button>`).join('')}</div>
-  <div class="scontent"><button class="btn sm back" onclick="setSec=null;render()">‹ All settings</button><div class="ph" style="margin-top:6px"><h2>${title}</h2></div><div class="tip" style="margin:-8px 0 14px">${desc[sec]||''}</div>${body}</div></div>`;
+  <div class="snav">${SET_SECS.map(([k,l])=>`<button data-section="${k}" aria-current="${k===sec?'page':'false'}" class="sitem ${k===sec?'on':''}" onclick="setOpen('${k}')"><div class="tx"><b>${l}</b><span>${esc(sub[k]||'')}</span></div><i>›</i></button>`).join('')}</div>
+  <div class="scontent"><div class="settings-heading"><button class="btn sm back" onclick="setOpen(null)">‹ All settings</button><h2>${title}</h2></div><div class="tip" style="margin:-8px 0 14px">${desc[sec]||''}</div>${body}</div></div>`;
 }
 function secClub(){
   const T=S.tables.filter(t=>!isRoom(t)).length,R=S.tables.length-T;
-  return `<div class="panel"><b>Club name</b><div class="tip">Shown at the top of the app and on downloaded reports.</div><div class="row" style="margin-top:8px"><input id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn pri" onclick="renameClub()">Save name</button></div></div>
-  <div class="stats"><div class="stat"><span>Tables</span><div>${T}</div></div><div class="stat"><span>Rooms</span><div>${R}</div></div><div class="stat"><span>Players</span><div>${S.players.length}</div></div></div>`;
+  return `<div class="panel"><b>Club name</b><div class="tip">Shown at the top of the app and on downloaded reports.</div><div class="row" style="margin-top:8px"><input aria-label="Club name" id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn pri" onclick="renameClub()">Save name</button></div></div>
+  <div class="stats club-stats"><div class="stat"><span>Tables</span><div>${T}</div></div><div class="stat"><span>Rooms</span><div>${R}</div></div><div class="stat"><span>Players</span><div>${S.players.length}</div></div></div>`;
 }
 function secTables(){
   const row=t=>{const live=t.status==='busy'||t.status==='paused';
-    return `<div class="trow"><input value="${esc(t.name)}" maxlength="30" aria-label="Name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button></div>`};
+    return `<div class="trow"><input ${live?'disabled':''} value="${esc(t.name)}" maxlength="30" aria-label="Name" onchange="renTable(${t.id},this.value)"><select ${live?'disabled':''} aria-label="Type" onchange="typeTable(${t.id},this.value)"><option value="snooker" ${t.type==='snooker'?'selected':''}>Snooker</option><option value="pool" ${t.type==='pool'?'selected':''}>Pool</option></select><button class="btn sm bad" ${live?'disabled title="Finish the session first"':''} onclick="rmTableM(${t.id})">Remove</button></div>`};
   const T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
-  const add=(k,ph)=>`<div class="trow"><input id="n${k}" placeholder="${ph}" maxlength="30"><select id="n${k}t"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable(${k==='r'})">Add</button></div>`;
+  const add=(k,ph)=>`<div class="trow"><input id="n${k}" aria-label="New ${k==='r'?'room':'table'} name" placeholder="${ph}" maxlength="30"><select id="n${k}t" aria-label="New ${k==='r'?'room':'table'} type"><option value="snooker">Snooker</option><option value="pool">Pool</option></select><button class="btn sm pri" onclick="addTable(${k==='r'})">Add</button></div>`;
   return `<div class="panel"><b>Tables</b><div class="tip">A table with a running session can’t be changed or removed.</div>${T.map(row).join('')||'<div class="tip">No tables yet.</div>'}<div class="tip" style="margin-top:14px">Add a table</div>${add('t','Table '+(T.length+1))}</div>
   <div class="panel"><b>Private rooms</b><div class="tip">A room works like a table (hourly or per frame, its own rate) but shows as a room on the floor.</div>${R.map(row).join('')||'<div class="tip">No rooms yet.</div>'}<div class="tip" style="margin-top:14px">Add a room</div>${add('r','Room '+(R.length+1))}</div>`;
 }
 function secDevice(){
-  const k=themeNow(),on=navigator.onLine;
-  return `<div class="panel"><b>Appearance</b><div class="seg" style="margin-top:8px">${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${k===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div><div class="tip">Automatic follows your device’s own light or dark setting.</div></div>
+  const on=navigator.onLine;
+  return `${appearancePanel()}
   <div class="panel"><b>Install the app</b>${deferredInstall?'<div class="tip">Add CueClub to this device so it opens like a normal app.</div><button class="btn pri mt" onclick="installApp()">Install CueClub</button>':'<div class="tip">On Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}</div>
-  <div class="panel"><b>Connection and updates</b><div class="tip"><span style="color:${on?'var(--free)':'var(--pause)'}">●</span> ${on?'Online. Changes upload automatically.':'Offline. Changes are kept on this device and upload when you reconnect.'}${lastLoad?'<br>Last loaded from the cloud at '+new Date(lastLoad).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.':''}</div>
+  <div class="panel"><b>Connection and updates</b><div class="tip" id="device-connection"><span style="color:${on?'var(--free)':'var(--pause)'}">●</span> ${on?'Online. Changes upload automatically.':'Offline. Changes are kept on this device and upload when you reconnect.'}${lastLoad?'<br>Last loaded from the cloud at '+new Date(lastLoad).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.':''}</div>
   <button class="btn mt" onclick="location.reload()">Reload the app</button><div class="tip">Reloading fetches the newest version of CueClub when you are online. Rate and table changes made on another device also appear after a reload.</div></div>`;
 }
 function secData(){
@@ -483,7 +813,7 @@ function rmTableM(id){
   const t=tbl(id);
   if(S.tables.length<=1){toast('Keep at least one table');return}
   modal(`<h3>Remove ${esc(t.name)}?</h3><div class="tip">It disappears from the floor. Bills already made keep their record. Its own rate, if you set one, is removed too.</div>
-  <div class="row mt"><button class="btn" onclick="settingsM()">Cancel</button><button class="btn pri" style="flex:1;background:var(--busy);border-color:var(--busy);color:#fff" onclick="rmTable(${id})">Remove table</button></div>`);
+  <div class="row mt"><button class="btn" onclick="settingsM()">Cancel</button><button class="btn pri" style="flex:1;background:var(--busy);border-color:var(--busy);color:var(--chalk-t)" onclick="rmTable(${id})">Remove table</button></div>`);
 }
 function rmTable(id){
   const t=tbl(id);if(!t||t.status==='busy'||t.status==='paused'||S.tables.length<=1){settingsM();return}
@@ -492,8 +822,8 @@ function rmTable(id){
   delete snap['t'+t.dbid];save();render();settingsM();toast(t.name+' removed');
 }
 function changePwM(){
-  modal(`<h3>Change password</h3><label>New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
-  <label>Type it again</label><input id="np2" type="password" autocomplete="new-password" style="width:100%">
+  modal(`<h3>Change password</h3><label for="np">New password (6+ characters)</label><input id="np" type="password" autocomplete="new-password" style="width:100%">
+  <label for="np2">Type it again</label><input id="np2" type="password" autocomplete="new-password" style="width:100%">
   <div id="aerr" class="tip" style="color:var(--busy)"></div>
   <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" id="nb" onclick="saveNewPw2()">Save password</button></div>`);
 }
@@ -509,9 +839,9 @@ async function saveNewPw2(){
 function setupView(){
   $('#nav').innerHTML='';$('#sync').textContent='';
   $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto">${authHead()}<h2>Set up your club</h2>
-  <label>Club name</label><input id="cn" style="width:100%" placeholder="e.g. Royal Cue Club">
-  <label>Snooker tables</label><input id="sn" type="number" min="0" max="30" value="6" style="width:100%">
-  <label>Pool tables</label><input id="po" type="number" min="0" max="30" value="2" style="width:100%">
+  <label for="cn">Club name</label><input id="cn" style="width:100%" placeholder="e.g. Royal Cue Club">
+  <label for="sn">Snooker tables</label><input id="sn" type="number" min="0" max="30" value="6" style="width:100%">
+  <label for="po">Pool tables</label><input id="po" type="number" min="0" max="30" value="2" style="width:100%">
   <div id="aerr" class="tip" style="color:var(--busy)"></div>
   <button class="btn pri wide mt" id="cb" onclick="createClub()">Create club</button></div>`;
 }
@@ -529,6 +859,7 @@ async function signOut(){
   await sb.auth.signOut();try{localStorage.removeItem(CK)}catch(e){}S=null;CLUB=null;snap={};recent={};authView();
 }
 async function boot(quiet){
+  if(!sb){msg('CueClub could not load its connection files. Check your connection and reload the app.',true);return}
   if(RECOVERY){recoveryView();return}
   if(quiet&&(!S||$('#modal').innerHTML!==''))return;
   if(!quiet)msg('Loading…');
@@ -649,7 +980,7 @@ function plist(f,keep){
   const c={recent:(x,y)=>(seen[y.p.id]||0)-(seen[x.p.id]||0)||(y.p.created||0)-(x.p.created||0)||byName(x,y),new:(x,y)=>(y.p.created||0)-(x.p.created||0)||y.i-x.i,az:byName,owe:(x,y)=>y.p.bal-x.p.bal||byName(x,y),visits:(x,y)=>y.p.visits-x.p.visits||byName(x,y),spent:(x,y)=>y.p.spent-x.p.spent||byName(x,y)};
   return a.sort(c[f.sort]||c.az).map(x=>x.p);
 }
-function fbar(k,cb){const f=F[k];return `<div class="row"><input type="search" placeholder="Search players" value="${esc(f.q)}" oninput="F['${k}'].q=this.value;${cb}()" style="flex:2;min-width:150px"><select onchange="F['${k}'].sort=this.value;${cb}()" style="flex:1;min-width:140px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select><label class="chk" style="margin:0"><input type="checkbox" ${f.owe?'checked':''} onchange="F['${k}'].owe=this.checked;${cb}()">Owes only</label></div>`}
+function fbar(k,cb){const f=F[k];return `<div class="row"><input type="search" aria-label="Search players" placeholder="Search players" value="${esc(f.q)}" oninput="F['${k}'].q=this.value;${cb}()" style="flex:2;min-width:150px"><select aria-label="Sort players" onchange="F['${k}'].sort=this.value;${cb}()" style="flex:1;min-width:140px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select><label class="chk" style="margin:0"><input type="checkbox" ${f.owe?'checked':''} onchange="F['${k}'].owe=this.checked;${cb}()">Owes only</label></div>`}
 const owesTag=p=>p.bal?` <span style="color:var(--busy)">· owes ${money(p.bal)}</span>`:'';
 const pname=id=>player(id)?player(id).name:'Walk-in';
 const nm=id=>id?pname(id):'Walk-in';
@@ -660,21 +991,57 @@ function who(s){
 const tbl=id=>S.tables.find(t=>t.id===id);
 const stateLabel={free:'Free',busy:'Playing',paused:'Paused',off:'Out of service'};
 
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-function modal(html,cls){$('#modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal'+(cls?' '+cls:'')+'">'+html+'</div></div>'}
-function closeM(){$('#modal').innerHTML='';openId=null}
+function toast(m){$('.toast')?.remove();const d=document.createElement('div');d.setAttribute('role','status');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+let dialogTrigger=null;
+function modal(html,cls){
+  const old=$('#modal .modal');
+  if(!old)dialogTrigger=document.activeElement;
+  const focused=old?.contains(document.activeElement)?document.activeElement:null;
+  const prev=old?.scrollTop||0;
+  $('#modal').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="modal'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true" tabindex="-1">'+html+'</div></div>';
+  const box=$('#modal .modal'),title=box.querySelector('h3');
+  if(title){title.id='dialog-title';box.setAttribute('aria-labelledby',title.id)}
+  $('header').inert=$('#main').inert=true;
+  const same=old&&title&&old.querySelector('h3')?.textContent===title.textContent;
+  if(same)box.scrollTop=prev;
+  const action=focused?.getAttribute('onclick');
+  const next=same&&focused?(focused.id?document.getElementById(focused.id):action&&[...box.querySelectorAll('button')].find(b=>b.getAttribute('onclick')===action)):null;
+  (next||box).focus({preventScroll:true});
+}
+function closeM(){
+  $('#modal').innerHTML='';openId=null;
+  $('header').inert=$('#main').inert=false;
+  if(dialogTrigger?.isConnected)dialogTrigger.focus({preventScroll:true});
+  dialogTrigger=null;
+}
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented)return;
+  const box=$('#modal .modal')||$('.drw');
+  if(!box)return;
+  if(e.key==='Escape'){e.preventDefault();if(box.classList.contains('drw'))aDrw(0);else closeM()}
+  if(e.key==='Tab'){
+    const items=[...box.querySelectorAll('button:enabled,input:enabled,select:enabled,a[href],summary,[tabindex="0"]')].filter(el=>el.getClientRects().length);
+    const i=items.indexOf(document.activeElement);
+    if(i<0||(e.shiftKey?i===0:i===items.length-1)){
+      e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus();
+    }
+  }
+});
 
 /* ---------- views ---------- */
 const LOGO='<span class="logo"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6.2" fill="#fff"/><circle cx="7.1" cy="12" r="1.6" fill="#d6efe3"/><circle cx="17" cy="8" r="4" fill="#e5483d"/><circle cx="15.8" cy="6.7" r="1.1" fill="#ff9a90"/></svg></span>';
 const IC={floor:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="1.3"/><path d="M13 12h5"/>',players:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.9-5 5.5-5s4.9 1.7 5.5 5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.3c1.6.7 2.6 2.3 3 4.7"/>',summary:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',reports:'<path d="M5 20V10M12 20V4M19 20v-7"/>',analytics:'<path d="M4 19h16"/><path d="M6 15l4-5 3 3 5-7"/><circle cx="18" cy="6" r="1.2"/>',rates:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
 function drawNav(){
   document.body.classList.remove('auth');
+  if(CLUB)$('.brand').title=CLUB.name;
   if(CLUB)$('.brand').innerHTML=`${LOGO}<span class="bt"><span class="cn">${esc(CLUB.name)}</span><small>CueClub</small></span>`;
   const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['analytics','Analytics']];
-  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
-  const g=document.querySelector('.iconbtn[aria-label="Settings"]');if(g)g.style.color=tab==='settings'?'var(--accent)':'';
+  $('#nav').innerHTML=tabs.map(([k,l])=>`<button title="${l}" aria-label="${l}" aria-current="${tab===k?'page':'false'}" class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
+  const g=document.querySelector('.iconbtn[aria-label="Settings"]');if(g)g.setAttribute('aria-pressed',tab==='settings');
 }
-function go(k){tab=k;render()}
+function go(k){
+  aDrawer=0;tab=k;render();window.scrollTo(0,0);
+}
 function render(){if(!S)return;document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();({floor,players,summary,reports,analytics:analyticsView,settings}[tab])();save()}
 
 const isRoom=t=>!!((S.rates.rooms||{})[t.dbid]);
@@ -699,30 +1066,66 @@ function tableArt(t){
   return `<svg class="tart" viewBox="0 0 200 100" aria-hidden="true"><rect width="200" height="100" rx="10" style="fill:var(--t-room)"/><path d="${pl}" stroke="#000" stroke-opacity=".18" stroke-width=".8"/><rect x="2" y="2" width="196" height="96" rx="8" fill="none" style="stroke:var(--t-roomw)" stroke-width="4"/><rect x="11" y="94" width="22" height="8" style="fill:var(--t-room)"/><path d="M12 98V77" style="stroke:var(--t-roomw)" stroke-width="2.4"/><path d="M12 77A21 21 0 0 1 33 98" fill="none" style="stroke:var(--t-roomw)" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"/><g transform="translate(20 10) scale(.8)">${core}</g></svg>`;
 }
 /* ---------- fit to window: show only what fits, page the rest ---------- */
-const PS={},PN={},PSIG={};
+const PS={},PN={},PSIG={},previousStarts={};
 const docOver=()=>document.documentElement.scrollHeight>innerHeight+1;
 const modOver=()=>{const m=document.querySelector('#modal .modal');return !!m&&m.scrollHeight>m.clientHeight+1};
-function fitList(over,draw,total,min,max){let n=Math.max(1,Math.min(total,max));draw(n);while(n>min&&over()){n--;draw(n)}return n}
-function pgStart(k,total,n){const s=Math.min(PS[k]||0,Math.max(0,Math.floor((total-1)/n)*n));PS[k]=s;PN[k]=n;return s}
-function pgSig(k,sig){if(PSIG[k]!==sig){PSIG[k]=sig;PS[k]=0}}
-function pgBar(k,total,n,st,fn){if(total<=n)return '';const b=Math.min(total,st+n);return `<div class="pg"><button class="btn sm" ${st?'':'disabled'} onclick="pgGo('${k}',-1,'${fn}')" aria-label="Previous page">‹ Prev</button><span>${st+1}–${b} of ${total}</span><button class="btn sm" ${b<total?'':'disabled'} onclick="pgGo('${k}',1,'${fn}')" aria-label="Next page">Next ›</button></div>`}
-function pgGo(k,d,fn){PS[k]=Math.max(0,(PS[k]||0)+d*(PN[k]||1));window[fn]()}
+function fitList(over,draw,total,min,max){
+  const limit=Math.max(1,Math.min(total,max));
+  draw(limit);
+  if(limit<=min||!over())return limit;
+  let low=min,high=limit-1;
+  while(low<high){
+    const mid=Math.ceil((low+high)/2);
+    draw(mid);
+    if(over())high=mid-1;else low=mid;
+  }
+  draw(low);
+  return low;
+}
+function pgStart(k,total,n){
+  if((PS[k]||0)>=total){PS[k]=0;previousStarts[k]=[]}
+  PN[k]=n;
+  return PS[k]||0;
+}
+function pgSig(k,sig){
+  if(PSIG[k]!==sig){PSIG[k]=sig;PS[k]=0;previousStarts[k]=[]}
+}
+function pgBar(k,total,n,st,fn){if(total<=n&&!st)return '';const b=Math.min(total,st+n);return `<div class="pg"><button class="btn sm" ${st?'':'disabled'} onclick="pgGo('${k}',-1,'${fn}')" aria-label="Previous page">‹ Prev</button><span aria-live="polite">${st+1}–${b} of ${total}</span><button class="btn sm" ${b<total?'':'disabled'} onclick="pgGo('${k}',1,'${fn}')" aria-label="Next page">Next ›</button></div>`}
+function pgGo(k,d,fn){
+  const history=previousStarts[k]||(previousStarts[k]=[]),start=PS[k]||0;
+  if(d>0){history.push(start);PS[k]=start+(PN[k]||1)}
+  else PS[k]=history.pop()??Math.max(0,start-(PN[k]||1));
+  window[fn]();
+  const host={pl:'plpg',st:'hpList',ld:'ldgP',td:'tdpg',tv:'tdpg',fl:'fpg'}[k]||k+'pg';
+  const bar=document.getElementById(host);
+  if(bar){
+    const btn=bar.querySelector(d>0?'button:last-child:enabled':'button:first-child:enabled')||bar.querySelector('button:enabled');
+    if(btn)btn.focus({preventScroll:true});
+    if(innerWidth<=900&&!bar.closest('.modal')){
+      const first={pl:'#plb',td:'#tdb',tv:'#tvb',fl:'#fgrid'}[k]||'#'+k+'b';
+      const list=$(first);
+      if(list&&list.getBoundingClientRect().top<$('header').offsetHeight)list.scrollIntoView({block:'start'});
+    }
+  }
+}
 function fitFloor(){
   const g=$('#fgrid');if(!g)return;const cards=[...g.children],pg=$('#fpg');
   cards.forEach(c=>c.style.display='');g.className='grid';pg.innerHTML='';
-  if(!docOver())return;
-  g.className='grid cmp';if(!docOver())return;
+  if(!docOver()){PS.fl=0;previousStarts.fl=[];return}
+  g.className='grid cmp';
+  if(!docOver()){PS.fl=0;previousStarts.fl=[];return}
   const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').length);let rows=Math.max(1,Math.ceil(cards.length/cols)-1);
   const draw=r=>{const n=r*cols,st=pgStart('fl',cards.length,n);cards.forEach((c,i)=>c.style.display=(i>=st&&i<st+n)?'':'none');pg.innerHTML=pgBar('fl',cards.length,n,st,'fitFloor')};
   draw(rows);while(rows>1&&docOver()){rows--;draw(rows)}
 }
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!S)return;if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();if($('#ldgB'))ldgRows();if(tab==='players'&&$('#plb'))plRows();if(tab==='floor')fitFloor();if(tab==='summary'&&$('#tdb'))todayRows();if(tab==='reports'&&$('#rdb'))reportRows()},150)});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!S)return;if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();if($('#ldgB'))ldgRows();if(tab==='players'&&$('#plb'))plRows();if(tab==='floor')fitFloor();if(tab==='summary'&&($('#tdb')||$('#tvb')))todayRows();if(tab==='reports'&&$('#rdb'))reportRows();if(tab==='analytics')measureBars();placeChoices()},150)});
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
   $('#main').innerHTML=`<h2>Tables</h2>
   <div class="kpis"><div class="kpi"><span>Playing now</span><b>${c.busy+c.paused}<small> / ${S.tables.length}</small></b></div><div class="kpi"><span>Free tables</span><b>${c.free}</b></div>
   <div class="kpi"><span>Today’s revenue</span><b>${money(rev)}</b></div><div class="kpi"><span>Udhaar owed</span><b>${money(owed)}</b></div></div>
+  ${!S.tables.length?'<div class="panel empty"><b>No tables yet</b><button class="btn pri mt" onclick="tab=\'settings\';setOpen(\'tables\')">Add a table</button></div>':''}
   <div class="grid" id="fgrid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
     return `<div class="card ${t.status}" role="button" tabindex="0" onclick="tapTable(${t.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapTable(${t.id})}">
@@ -739,12 +1142,12 @@ function floor(){
 function players(){
   const owed=S.players.reduce((x,p)=>x+(p.bal||0),0),nOwe=S.players.filter(p=>p.bal>0).length,f=F.pl;
   $('#main').innerHTML=`<div class="panel ptool"><div class="ptl"><h2>Players</h2><span class="mute">${S.players.length} registered · ${money(owed)} owed</span></div>
-  <div class="sbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="psq" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(f.q)}" oninput="F.pl.q=this.value;plRows()" onkeydown="plKey(event)"></div>
+  <div class="sbar"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="psq" aria-label="Search by name or phone" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(f.q)}" oninput="F.pl.q=this.value;plRows()" onkeydown="plKey(event)"></div>
   <button class="fchip ${f.owe?'':'on'}" onclick="F.pl.owe=false;players()">All ${S.players.length}</button><button class="fchip ${f.owe?'on':''}" onclick="F.pl.owe=true;players()">Owes udhaar ${nOwe}</button>
   <select aria-label="Sort" onchange="F.pl.sort=this.value;plRows()" style="max-width:170px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select><button class="btn pri" onclick="addPM()">+ Add player</button></div>
   <div class="panel"><div class="tip" id="pcount" style="margin:0 0 4px"></div><div class="phead"><span></span><span>Player</span><span>Last played</span><span class="n">Visits</span><span class="n">Total spent</span><span class="n">Owes</span></div><div id="plb"></div><div id="plpg"></div></div>`;
   plRows();
-  if(matchMedia('(pointer:fine)').matches){const i=$('#psq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+  if(!$('#modal').firstChild&&matchMedia('(pointer:fine)').matches){const i=$('#psq');i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}
 }
 function plKey(e){
   if(e.key==='Enter'){const p=plist(F.pl)[0];if(p)profileM(p.id)}
@@ -753,17 +1156,17 @@ function plKey(e){
 function plRows(){
   const L=plist(F.pl),seen=seenMap();pgSig('pl',F.pl.q+'|'+F.pl.sort+'|'+F.pl.owe);
   $('#pcount').textContent=(F.pl.q||F.pl.owe)?L.length+' of '+S.players.length+' players':S.players.length+' players. Tap one to open.';
-  const row=p=>`<div class="prow" role="button" tabindex="0" onclick="profileM('${p.id}')" onkeydown="if(event.key==='Enter')profileM('${p.id}')">${avatar(p,44)}<div class="pmain"><b>${esc(p.name)}</b><span>${esc(p.phone||'No phone')}</span></div><div class="pm"><div class="pc">${seen[p.id]?'<i class="lb">Played </i>'+ago(seen[p.id]):'<span class="zero">Never played</span>'}</div><div class="pc n">${p.visits}<i class="lb"> visits</i></div><div class="pc n">${money(p.spent)}</div></div><div class="pc n ${p.bal?'neg':'zero'}">${money(p.bal)}</div></div>`,empty=`<div class="empty"><b>${S.players.length?'No players match':'No players yet'}</b>${S.players.length?'Check the spelling, or clear the filters.':'Tap “+ Add player” to add your first regular.'}</div>`;
+  const row=p=>`<div class="prow" role="button" tabindex="0" onclick="profileM('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();profileM('${p.id}')}">${avatar(p,44)}<div class="pmain"><b>${esc(p.name)}</b><span>${esc(p.phone||'No phone')}</span></div><div class="pm"><div class="pc">${seen[p.id]?'<i class="lb">Played </i>'+ago(seen[p.id]):'<span class="zero">Never played</span>'}</div><div class="pc n">${p.visits}<i class="lb"> visits</i></div><div class="pc n">${money(p.spent)}</div></div><div class="pc n ${p.bal?'neg':'zero'}">${money(p.bal)}</div></div>`,empty=`<div class="empty"><b>${S.players.length?'No players match':'No players yet'}</b>${S.players.length?'Check the spelling, or clear the filters.':'Tap “+ Add player” to add your first regular.'}</div>`;
   const draw=n=>{const st=pgStart('pl',L.length,n);$('#plb').innerHTML=L.length?L.slice(st,st+n).map(row).join(''):empty;$('#plpg').innerHTML=pgBar('pl',L.length,n,st,'plRows')};
-  fitList(docOver,draw,L.length,3,80);
+  if(innerWidth<=700)draw(8);else fitList(docOver,draw,L.length,2,80);
 }
 function addPM(){
   AVD='';
-  modal(`<h3>Add player</h3><div class="mg ma"><div>${avTop('new')}<label>Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%" oninput="avPrev('new')" onkeydown="if(event.key==='Enter')$('#pp').focus()"><label>Phone (optional)</label><input id="pp" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" style="width:100%" onkeydown="if(event.key==='Enter')addPlayer()"><div class="tip">Pick an avatar, or skip it and the player gets a coloured badge with their initials. You can change it later in Edit.</div></div><div>${avGrids('new')}</div></div>
+  modal(`<h3>Add player</h3><div class="mg ma"><div>${avTop('new')}<label for="pn">Full name</label><input id="pn" placeholder="Ali Raza" style="width:100%" oninput="avPrev('new')" onkeydown="if(event.key==='Enter')$('#pp').focus()"><label for="pp">Phone (optional)</label><input id="pp" type="tel" inputmode="tel" placeholder="03XX XXXXXXX" style="width:100%" onkeydown="if(event.key==='Enter')addPlayer()"><div class="tip">Pick an avatar, or skip it and the player gets a coloured badge with their initials. You can change it later in Edit.</div></div><div>${avGrids('new')}</div></div>
   <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="addPlayer()">Add player</button></div>`,'msess mwide');$('#pn').focus();
 }
 function profileM(id){
-  const p=player(id),V=voids(),seen=seenMap(),g=S.log.filter(l=>l.kind==='session'&&(l.vis||[]).includes(id)&&!V[lkey(l)]).slice(-6).reverse();
+  const p=player(id),V=voids(),seen=seenMap(),E=edits(),g=S.log.filter(l=>l.kind==='session'&&(l.vis||[]).includes(id)&&!V[lkey(l)]).sort((a,b)=>b.ts-a.ts).slice(0,6).map(l=>eff(l,E));
   const ph=(p.phone||'').replace(/\D/g,''),wa=ph.startsWith('0')?'92'+ph.slice(1):ph;
   modal(`<div class="pf">${avatar(p,76)}<div style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><div class="mute">${esc(p.phone||'No phone saved')}</div><div class="mute">${seen[id]?'Last played '+ago(seen[id]).toLowerCase():'No games recorded yet'}</div></div></div>
   ${p.phone?`<div class="row mt"><a class="btn sm" href="tel:${esc(p.phone)}">Call</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a></div>`:''}
@@ -790,7 +1193,7 @@ function pickPhoto(inp,id){
 }
 function editPM(id){
   const p=player(id);AVD=p.avatar||'';
-  modal(`<h3>Edit player</h3><div class="mg ma"><div>${avTop(id)}<label>Full name</label><input id="en" value="${esc(p.name)}" style="width:100%"><label>Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%"><div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div></div><div>${avGrids(id)}</div></div>
+  modal(`<h3>Edit player</h3><div class="mg ma"><div>${avTop(id)}<label for="en">Full name</label><input id="en" value="${esc(p.name)}" style="width:100%"><label for="ep">Phone</label><input id="ep" type="tel" value="${esc(p.phone||'')}" style="width:100%"><div class="tip">Past bills keep the name used at the time. Udhaar, visits and spending stay with the player.</div></div><div>${avGrids(id)}</div></div>
   <div class="row mt"><button class="btn" onclick="profileM('${id}')">Cancel</button><button class="btn pri" style="flex:1" onclick="editP('${id}')">Save changes</button></div>`,'msess mwide');
 }
 function editP(id){
@@ -811,7 +1214,7 @@ let setM='cash';
 function settleM(id){
   const p=player(id);setM='cash';
   modal(`<h3>Record payment</h3><div class="mute">${esc(p.name)} owes ${money(p.bal)}</div>
-  <label>Amount received (Rs)</label><input id="sa" type="number" min="0" value="${p.bal}" style="width:100%">
+  <label for="sa">Amount received (Rs)</label><input id="sa" type="number" min="0" value="${p.bal}" style="width:100%">
   <label>Paid by</label><div class="seg" id="sm2">${[['cash','Cash'],['online','Online']].map(([k,l])=>`<button class="${k==='cash'?'on':''}" onclick="setM='${k}';[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join('')}</div>
   <div class="row mt"><button class="btn" onclick="ledger('${id}')">Back</button><button class="btn pri" style="flex:1" onclick="settle('${id}')">Record payment</button></div>`);
 }
@@ -824,8 +1227,8 @@ function settle(id){
 function addCreditM(id){
   const p=player(id);
   modal(`<h3>Add udhaar</h3><div class="mute">For money ${esc(p.name)} already owed before using CueClub, for example from the old notebook.</div>
-  <label>Amount (Rs)</label><input id="ca" type="number" min="0" style="width:100%">
-  <label>Note</label><input id="cn" placeholder="For example: old notebook balance" style="width:100%">
+  <label for="ca">Amount (Rs)</label><input id="ca" type="number" min="0" style="width:100%">
+  <label for="cn">Note</label><input id="cn" placeholder="For example: old notebook balance" style="width:100%">
   <div class="row mt"><button class="btn" onclick="ledger('${id}')">Back</button><button class="btn pri" style="flex:1" onclick="addCredit('${id}')">Add to udhaar</button></div>`);
 }
 function addCredit(id){
@@ -851,7 +1254,7 @@ function ledger(id){
   if(run)rows.unshift({ts:0,t:'Earlier balance (before the ledger started)',a:run,open:1}),run=0;
   rows.forEach(r=>{run+=r.a;r.bal=run});
   const dt=ts=>ts?new Date(ts).toLocaleDateString([], {day:'numeric',month:'short'})+', '+new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'–';
-  LDG=rows.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${dt(r.ts)}</td><td>${esc(r.t)}</td><td class="n" style="color:${r.a>0?'var(--busy)':'var(--free)'}">${r.a>0?'+':'−'}${money(Math.abs(r.a))}</td><td class="n">${money(r.bal)}</td></tr>`);PS.ld=0;
+  LDG=rows.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${dt(r.ts)}</td><td>${esc(r.t)}</td><td class="n" style="color:${r.a>0?'var(--busy)':'var(--free)'}">${r.a>0?'+':'−'}${money(Math.abs(r.a))}</td><td class="n">${money(r.bal)}</td></tr>`);PS.ld=0;previousStarts.ld=[];
   modal(`<h3>${esc(p.name)} · udhaar</h3><div class="row" style="justify-content:space-between"><span class="mute">${esc(p.phone||'No phone')}</span><span>Owes <b style="color:${p.bal?'var(--busy)':'inherit'}">${money(p.bal)}</b></span></div>
   <div class="wrap mt"><table><thead><tr><th>Date</th><th>Entry</th><th class="n">Amount</th><th class="n">Balance</th></tr></thead><tbody id="ldgB"></tbody></table><div id="ldgP"></div></div>
   <div class="row mt"><button class="btn" onclick="closeM()">Close</button><button class="btn" onclick="addCreditM('${id}')">Add udhaar</button>${p.bal?`<button class="btn pri" style="flex:1" onclick="settleM('${id}')">Record payment</button>`:''}</div>`,'mwide');ldgRows();
@@ -880,7 +1283,7 @@ let TD={b:[],v:[]},TDt='b';
 function todayRows(){
   const v=TDt==='v',A=v?TD.v:TD.b,k=v?'tv':'td',tb=v?'#tvb':'#tdb',cols=v?4:5,e=v?'No bills voided or edited today.':'No sessions billed yet today.';
   const draw=n=>{const st=pgStart(k,A.length,n);$(tb).innerHTML=A.length?A.slice(st,st+n).join(''):`<tr><td colspan="${cols}" class="mute">${e}</td></tr>`;$('#tdpg').innerHTML=pgBar(k,A.length,n,st,'todayRows')};
-  if(innerWidth>900)fitList(docOver,draw,A.length,2,60);else draw(A.length||1);
+  if(innerWidth>900)fitList(docOver,draw,A.length,2,60);else draw(10);
 }
 
 /* ---------- void bills ---------- */
@@ -890,8 +1293,8 @@ function voidM(k){
   const l=eff(S.log.find(x=>lkey(x)===k));if(!l)return;
   modal(`<h3>Void bill</h3><div class="mute">${esc(l.table)} · ${esc(l.who)} · ${money(l.amount)}</div>
   <div class="tip">${l.fx?'The players’ spending and any credit (udhaar) from this bill will be reversed.':'This bill was made before voiding existed, so players’ totals and udhaar won’t change. Adjust them by hand if needed.'} The void is saved with your account name and can’t be undone.</div>
-  <label>Reason (required)</label><input id="vr" placeholder="For example: wrong table, entered twice" style="width:100%">
-  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn" style="flex:1;background:var(--busy);color:#fff;border-color:var(--busy)" onclick="voidB('${k}')">Void bill</button></div>`);
+  <label for="vr">Reason (required)</label><input id="vr" placeholder="For example: wrong table, entered twice" style="width:100%">
+  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn" style="flex:1;background:var(--busy);color:var(--chalk-t);border-color:var(--busy)" onclick="voidB('${k}')">Void bill</button></div>`);
 }
 function voidB(k){
   const r=$('#vr').value.trim();if(r.length<3){toast('Write a reason for the void');return}
@@ -917,9 +1320,9 @@ function editM(k){
   const P=partsOf(l),fx=fxSides(l);em=P.map(q=>q.method);
   modal(`<h3>Edit bill</h3><div class="mute">${esc(l.table)} · ${esc(l.who)}</div>
   ${P.map((q,i)=>{const ps=fx.filter(f=>f.pi===i);return `<div class="panel" style="padding:10px;margin-top:10px"><b>${q.side?'Side '+esc(q.side)+': ':'Paid by '}${esc(ps.map(f=>nm(f.pid)).join(' & ')||'walk-in')}</b>
-  <label>Amount (Rs)</label><input id="ea${i}" type="number" min="0" value="${q.amount}" style="width:100%">
-  <div class="seg" style="flex-wrap:wrap;margin-top:8px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([m,t])=>`<button class="${em[i]===m?'on':''}" ${m==='credit'&&!ps.length?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="em[${i}]='${m}';[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${t}</button>`).join('')}</div></div>`}).join('')}
-  <label>Reason (required)</label><input id="er" placeholder="For example: paid online, not cash" style="width:100%">
+  <label for="ea${i}">Amount (Rs)</label><input id="ea${i}" type="number" min="0" value="${q.amount}" style="width:100%">
+  <div class="seg methods" style="flex-wrap:wrap;margin-top:8px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([m,t])=>`<button class="${em[i]===m?'on':''}" ${m==='credit'&&!ps.length?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="em[${i}]='${m}';[...this.parentNode.children].forEach(b=>b.classList.remove('on'));this.classList.add('on')">${t}</button>`).join('')}</div></div>`}).join('')}
+  <label for="er">Reason (required)</label><input id="er" placeholder="For example: paid online, not cash" style="width:100%">
   <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" style="flex:1" onclick="editB('${k}')">Save changes</button></div>`);
 }
 function editB(k){
@@ -973,6 +1376,7 @@ function reports(){
     .catch(e=>{RXk='';const n=$('#rnote');if(n)n.textContent='Could not load older bills: '+(e.message||e)});}
 }
 function rDraw(){
+  ['rd','rt','rp'].forEach(k=>pgSig(k,[R.p,R.from,R.to].join('|')));
   const c=rCalc(),P=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['lmonth','Last month'],['custom','Custom']];
   const st=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`,tb=(h,rows,e)=>`<div class="panel wrap"><table><thead><tr>${h}</tr></thead><tbody>${rows||`<tr><td colspan="9" class="mute">${e}</td></tr>`}</tbody></table></div>`;
   const top=Object.entries(c.pl).filter(([id])=>player(id)).sort((x,y)=>y[1].sp-x[1].sp).slice(0,10);
@@ -980,9 +1384,9 @@ function rDraw(){
   RD={day:Object.values(c.days).reverse().map(d=>`<tr><td>${new Date(d.ts).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}</td><td class="n">${d.n}</td><td class="n">${money(d.rev)}</td><td class="n">${money(d.cr)}</td></tr>`),
     tab:Object.entries(c.tabs).sort((x,y)=>y[1].rev-x[1].rev).map(([n,t])=>`<tr><td>${esc(n)}</td><td class="n">${t.n}</td><td class="n">${(t.mins/60).toFixed(1)}</td><td class="n">${money(t.rev)}</td></tr>`),
     top:Object.entries(c.pl).filter(([id])=>player(id)).sort((x,y)=>y[1].sp-x[1].sp).map(([id,p])=>`<tr><td>${esc(nm(id))}</td><td class="n">${p.v}</td><td class="n">${money(p.sp)}</td></tr>`)};
-  $('#main').innerHTML=`<div class="rtop"><h2>Reports</h2><div class="seg" style="flex:0 1 auto;flex-wrap:wrap">${P.map(([k,l])=>`<button class="${R.p===k?'on':''}" onclick="R.p='${k}';reports()">${l}</button>`).join('')}</div>
+  $('#main').innerHTML=`<div class="rtop"><h2>Reports</h2><div class="seg periods">${P.map(([k,l])=>`<button class="${R.p===k?'on':''}" onclick="R.p='${k}';reports()">${l}</button>`).join('')}</div>
   <div class="row"><span class="mute">${dlab(c.a)} to ${dlab(c.b-1)}</span><button class="btn" onclick="rCSV()">Export to Excel (CSV)</button></div></div>
-  ${R.p==='custom'?`<div class="row" style="margin-bottom:10px"><label class="chk" style="margin:0">From <input type="date" value="${R.from}" onchange="R.from=this.value;reports()"></label><label class="chk" style="margin:0">To <input type="date" value="${R.to}" onchange="R.to=this.value;reports()"></label></div>`:''}
+  ${R.p==='custom'?`<div class="dates"><label class="date-field">From <input type="date" value="${R.from}" onchange="R.from=this.value;reports()"></label><label class="date-field">To <input type="date" value="${R.to}" onchange="R.to=this.value;reports()"></label></div>`:''}
   <div class="tip" id="rnote" style="margin:0 0 6px">${S.log.length>=1900&&!navigator.onLine?'Offline: only recent bills are included.':''}</div>
   <div class="stats s8">${sd('Table revenue',money(c.rev))}${sd('Money received',money(c.recv))}${sd('Sessions',c.ok.length)}${sd('Hours played',(c.mins/60).toFixed(1))}${sd('Udhaar given',money(c.by.credit))}${sd('Udhaar collected',money(c.coll))}${sd('Discounts',money(c.dc))}${sd('Voided',c.vd.length+' · '+money(c.vd.reduce((x,l)=>x+l.amount,0)))}</div>
   <div class="stats pstrip">${sd('Cash',money(c.by.cash))}${sd('Card',money(c.by.card))}${sd('Online',money(c.by.online))}${sd('Credit (udhaar)',money(c.by.credit))}${sd('Old udhaar collected',money(c.coll))}</div>
@@ -994,7 +1398,7 @@ function reportRows(){
   const L=[['rd',RD.day,4,'No bills in this period.'],['rt',RD.tab,4,'No tables used in this period.'],['rp',RD.top,3,'No regular players billed.']];
   const draw=n=>L.forEach(([k,A,cols,e])=>{const st=pgStart(k,A.length,n);$(`#${k}b`).innerHTML=A.length?A.slice(st,st+n).join(''):`<tr><td colspan="${cols}" class="mute">${e}</td></tr>`;$(`#${k}pg`).innerHTML=pgBar(k,A.length,n,st,'reportRows')});
   const mx=Math.max(1,...L.map(x=>x[1].length));
-  if(innerWidth>900)fitList(docOver,draw,mx,2,40);else draw(mx);
+  if(innerWidth>900)fitList(docOver,draw,mx,2,40);else draw(10);
 }
 function rCSV(){
   const c=RC||rCalc(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nmM={cash:'Cash',card:'Card',online:'Online',credit:'Credit'};
@@ -1077,11 +1481,16 @@ function aHeat(bills){
   return{svg:s+'</svg>',v,mx,h0};
 }
 const hbars=(rows,fmt)=>{const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.length?rows.map(([l,v,x])=>`<div class="hb"><span>${esc(l)}</span><div class="hbt"><i style="width:${Math.max(2,v/mx*100)}%"></i></div><b>${fmt(v)}</b>${x?`<small class="mute">${x}</small>`:''}</div>`).join(''):'<div class="mute">No data in this period.</div>'};
+// Keep the other series distinguishable from the selected accent.
+const chartColors=Object.fromEntries(Object.keys(PALETTES).map(k=>[k,
+  ['gold','copper'].includes(k)?['#2193cc','#9c6bde','#20ae89','#dc557a','#7c8b9f']:
+  ['rose','violet','indigo'].includes(k)?['#11a583','#eba12c','#3399d5','#d65352','#7c8b9f']:
+  ['#e9a52e','#9c71e7','#df597e','#47a5bb','#7c8b9f']]));
 function aDonut(items){
-  items=items.filter(i=>i[1]>0);const tot=items.reduce((x,i)=>x+i[1],0),C=2*Math.PI*54,col=['var(--chalk)','var(--free)','var(--pause)','var(--busy)','#a97bd8','#4cc3c7'];
+  items=items.filter(i=>i[1]>0);const tot=items.reduce((x,i)=>x+i[1],0),C=2*Math.PI*54,col=['var(--chalk)',...chartColors[palette]];
   if(!tot)return'<div class="mute">No data in this period.</div>';let off=0;
   const seg=items.map(([l,v],i)=>{const d=v/tot*C,s=`<circle cx="70" cy="70" r="54" fill="none" stroke="${col[i%6]}" stroke-width="22" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${esc(l)}: ${money(v)}</title></circle>`;off+=d;return s});
-  return`<div class="row" style="align-items:center;gap:18px"><svg viewBox="0 0 140 140" width="140" height="140">${seg.join('')}</svg><div style="flex:1;min-width:150px">${items.map(([l,v],i)=>`<div class="lg"><i class="dot" style="background:${col[i%6]}"></i>${esc(l)}<b>${Math.round(v/tot*100)}%</b><span class="mute">${money(v)}</span></div>`).join('')}</div></div>`;
+  return`<div class="row donut" style="align-items:center;gap:18px"><svg viewBox="0 0 140 140" width="140" height="140">${seg.join('')}</svg><div style="flex:1;min-width:150px">${items.map(([l,v],i)=>`<div class="lg"><i class="dot" style="background:${col[i%6]}"></i>${esc(l)}<b>${Math.round(v/tot*100)}%</b><span class="mute">${money(v)}</span></div>`).join('')}</div></div>`;
 }
 let aTbOpen=false,aDrawer=0,aKeep=0;
 function aDrw(v){aDrawer=v?2:0;aKeep=1;analyticsView();if(aDrawer)aDrawer=1}
@@ -1091,10 +1500,12 @@ const aW=k=>{AN.w[k]=AN.w[k]?0:1;aSave();aKeep=1;analyticsView()};
 const aReset=()=>{AN={...ADEF,tb:[],w:{...ADEF.w}};aSave();aKeep=1;analyticsView()};
 
 function analyticsView(){
+  const db=$('.drw .db'),drawerScroll=db?.scrollTop||0,widgetsOpen=$('.widgets')?.open;
+  const previousFocus=db?[...db.querySelectorAll('select,input,summary,button')].indexOf(document.activeElement):-1;
   const all=aBills(),[a,b]=aRange(all),pa=a-(b-a),f=aFilter(all),cur=f.filter(l=>l.ts>=a&&l.ts<b),prv=f.filter(l=>l.ts>=pa&&l.ts<a);
   const g=AN.g,cs=aSeries(f,a,b,g),ps=AN.cmp?aSeries(f,pa,a,g):null,fn=AM[AN.m][1],fmt=AM[AN.m][2],ml=AM[AN.m][0],T=aTot(cur),Q=aTot(prv);
   const dd=(k,rows)=>`<select onchange="aSet('${k}',this.value)">${rows.map(([v,l])=>`<option value="${v}" ${AN[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
-  const fld=(l,h)=>`<div class="fld"><span class="cl">${l}</span>${h}</div>`;
+  const fld=(l,h)=>`<div class="fld"><span class="cl">${l}</span>${h.replace(/^<(select|input) /,`<$1 aria-label="${l}" `)}</div>`;
   const P=[['7d','7 days'],['30d','30 days'],['90d','90 days'],['month','This month'],['lmonth','Last month'],['year','This year'],['all','All time'],['custom','Custom']];
   const delta=(c,p,bad)=>{if(!AN.cmp)return'';if(!p)return c?'<small class="dl">new</small>':'';const d=(c-p)/p*100,up=d>=0;return`<small class="dl ${up!==!!bad?'good':'bad'}">${up?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</small>`};
   const K=[['Revenue',t=>t.rev,money],['Sessions',t=>t.n,x=>String(x)],['Hours played',t=>t.mins/60,x=>x.toFixed(1)],['Average bill',t=>t.n?t.rev/t.n:0,money],['Udhaar given',t=>t.cr,money]];
@@ -1106,12 +1517,12 @@ function analyticsView(){
   let mix;if(AN.mix==='pay'){const o={Cash:0,Card:0,Online:0,'Credit (udhaar)':0},mn={cash:'Cash',card:'Card',online:'Online',credit:'Credit (udhaar)'};cur.forEach(l=>partsOf(l).forEach(q=>o[mn[q.method]]+=q.amount));mix=Object.entries(o)}
   else if(AN.mix==='mode')mix=grp(cur,l=>l.mode==='frame'?'Per frame':'Hourly').map(([k,x])=>[k,x.rev]);
   else mix=grp(cur,tt).map(([k,x])=>[k,x.rev]);
-  const H=aHeat(cur);let hi=[0,0,0];H.v.forEach((r,d)=>r.forEach((q,h)=>{if(q>hi[0])hi=[q,d,h+0]}));
+  const H=aHeat(cur);let hi=[0,0,0];H.v.forEach((r,d)=>r.forEach((q,h)=>{if(q>hi[0])hi=[q,d,h]}));
   const dayT=DN.map((n,d)=>[n,H.v[d].reduce((x,y)=>x+y,0)]).sort((x,y)=>y[1]-x[1])[0];
   const ins=[];
   if(!cur.length)ins.push('No bills match these filters in this period.');else{
     if(AN.cmp&&Q.rev)ins.push(`Revenue is <b>${T.rev>=Q.rev?'up':'down'} ${Math.abs((T.rev-Q.rev)/Q.rev*100).toFixed(0)}%</b> compared with the previous period (${money(Q.rev)}).`);
-    if(hi[0]>0)ins.push(`Busiest slot: <b>${DN[hi[1]]} around ${hlab(hi[2]+H.h0)}</b> (${fmt(hi[0])}).`);
+    if(hi[0]>0)ins.push(`Busiest slot: <b>${DN[hi[1]]} around ${hlab(hi[2])}</b> (${fmt(hi[0])}).`);
     if(dayT[1]>0)ins.push(`Best weekday: <b>${dayT[0]}</b> (${fmt(dayT[1])}).`);
     if(tabs[0])ins.push(`Top table: <b>${esc(tabs[0][0])}</b> (${fmt(tabs[0][1])}).`);
     const hs=cur.filter(l=>l.mode==='hour');if(hs.length)ins.push(`Average hourly session: <b>${Math.round(hs.reduce((x,l)=>x+(l.mins||0),0)/hs.length)} minutes</b>.`);
@@ -1131,26 +1542,39 @@ function analyticsView(){
       ${fld('Tables',`<details class="dd" ${aTbOpen?'open':''} ontoggle="aTbOpen=this.open"><summary>${AN.tb.length?AN.tb.length+' of '+S.tables.length+' tables':'All tables'}</summary><div class="ddp">${S.tables.map((t,i)=>`<label class="chk"><input type="checkbox" ${AN.tb.includes(t.name)?'checked':''} onchange="aTb(${i})">${esc(t.name)}</label>`).join('')}<button class="btn mt" onclick="aSet('tb',[])">Select all tables</button></div></details>`)}
     </div>
     <label class="chk"><input type="checkbox" ${AN.cmp?'checked':''} onchange="aSet('cmp',this.checked)">Compare with previous period</label>
-    <details class="mt"><summary>Customize which widgets to show</summary><div class="fl mt">${[['kpi','Key numbers'],['trend','Trend'],['heat','Busy hours'],['tables','Tables'],['mix','Revenue mix'],['players','Top players'],['insights','Insights']].map(([k,l])=>`<label class="chk" style="margin:0"><input type="checkbox" ${AN.w[k]?'checked':''} onchange="aW('${k}')">${l}</label>`).join('')}<button class="btn" onclick="aReset()">Reset all</button></div></details>
+    <details class="mt widgets" ${widgetsOpen?'open':''}><summary>Customize which widgets to show</summary><div class="fl mt">${[['kpi','Key numbers'],['trend','Trend'],['heat','Busy hours'],['tables','Tables'],['mix','Revenue mix'],['players','Top players'],['insights','Insights']].map(([k,l])=>`<label class="chk" style="margin:0"><input type="checkbox" ${AN.w[k]?'checked':''} onchange="aW('${k}')">${l}</label>`).join('')}<button class="btn" onclick="aReset()">Reset all</button></div></details>
 `;
-  $('#main').innerHTML=`<div class="atool"><div class="ph atop"><div><h2 style="margin:0">Analytics</h2><span class="mute">${dlab(a)} to ${dlab(b-1)}${AN.cmp?' · vs the period before':''}</span></div><div class="row" style="gap:8px">${chips}<button class="btn" onclick="aDrw(1)">Filters${act?`<span class="bdg">${act}</span>`:''}</button></div></div></div>
+  $('#main').innerHTML=`<div class="atool"><div class="ph atop"><div><h2 style="margin:0">Analytics</h2><span class="mute">${dlab(a)} to ${dlab(b-1)}${AN.cmp?' · vs the period before':''}</span></div><div class="row" style="gap:8px">${chips}<button class="btn filters" onclick="aDrw(1)">Filters${act?`<span class="bdg">${act}</span>`:''}</button></div></div></div>
   ${(AN.w.kpi||AN.w.insights)?'<section class="asec" id="as-kpi"><div style="width:100%">':''}
   ${AN.w.kpi?`<div class="stats astats">${K.map(([l,q,f2])=>`<div class="stat"><span>${l}</span><div>${f2(q(T))}</div>${delta(q(T),q(Q),l==='Udhaar given')}</div>`).join('')}</div>`:''}
   ${AN.w.insights?`<div class="w"><h3>Highlights</h3>${ins.length?'<div class="insg">'+ins.map(i=>`<div class="ic">${i}</div>`).join('')+'</div>':'<div class="mute">Nothing to report for these filters.</div>'}</div>`:''}
-  ${(AN.w.kpi||AN.w.insights)?'<div class="tip" style="text-align:center;margin-top:18px">Scroll down for the next analysis ↓</div></div></section>':''}
+  ${(AN.w.kpi||AN.w.insights)?(secs.length>1?'<div class="tip" style="text-align:center;margin-top:18px">Scroll down for the next analysis ↓</div>':'')+'</div></section>':''}
   ${W('trend',`${ml} by ${g}`,aTrend(cs,ps,g)+(ps?'<div class="tip">Dashed line: previous period.</div>':''))}
-  ${W('heat',`Busy hours · ${ml}`,H.svg+'<div class="tip">Darker means busier. Use it to plan staffing and peak-hour pricing.</div>')}
+  ${W('heat',`Busy hours · ${ml}`,H.svg+'<div class="tip">Stronger color means busier. Use it to plan staffing and peak-hour pricing.</div>')}
   ${W('tables',`Tables · ${ml}`,hbars(tabs,fmt))}
   ${W('mix','Revenue mix',dd('mix',[['pay','Payment'],['mode','Billing'],['type','Table type']])+'<div class="mt">'+aDonut(mix)+'</div>')}
   ${W('players','Top players · amount paid',hbars(top,money))}
-  ${aDrawer?`<div class="dov" onclick="aDrw(0)"></div><aside class="drw ${aDrawer===2?'slide':''}" aria-label="Analytics filters"><div class="dh"><b>Filters and settings</b><button class="iconbtn" onclick="aDrw(0)" aria-label="Close">✕</button></div><div class="db actl">${CTL}<div class="tip">Uses the bills stored on this device. Voided bills are left out and edits are applied.</div></div><div class="df"><button class="btn pri wide" onclick="aDrw(0)">Done</button></div></aside>`:''}
+  ${aDrawer?`<div class="dov" onclick="aDrw(0)"></div><aside role="dialog" aria-modal="true" class="drw ${aDrawer===2?'slide':''}" aria-label="Analytics filters"><div class="dh"><b>Filters and settings</b><button class="iconbtn" onclick="aDrw(0)" aria-label="Close">✕</button></div><div class="db actl">${CTL}<div class="tip">Uses the bills stored on this device. Voided bills are left out and edits are applied.</div></div><div class="df"><button class="btn pri wide" onclick="aDrw(0)">Done</button></div></aside>`:''}
+  ${!secs.length?'<div class="panel empty"><b>All charts are hidden</b><button class="btn mt" onclick="aDrw(1)">Customize widgets</button></div>':''}
   <div class="adots" role="group" aria-label="Sections">${secs.map(([k,l])=>`<button title="${l}" aria-label="${l}" onclick="aGo('${k}')"></button>`).join('')}</div>`;
   aPost(y0);
+  if(aDrawer){
+    const panel=$('.drw .db');panel.scrollTop=drawerScroll;
+    const focus=panel.querySelectorAll('select,input,summary,button')[previousFocus]||$('.drw .iconbtn');
+    focus.focus({preventScroll:true});
+  }else if(db)$('.filters')?.focus({preventScroll:true});
 }
+function measureBars(){
+  const r=document.documentElement.style;
+  r.setProperty('--hh',$('header').offsetHeight+'px');
+  r.setProperty('--tb',($('.atool')?.offsetHeight||0)+'px');
+}
+const barsObserver=new ResizeObserver(measureBars);
+barsObserver.observe($('header'));
 let aObs=null;
 function aGo(k){const e=document.getElementById('as-'+k);if(e)e.scrollIntoView({behavior:'smooth'})}
 function aPost(y){
-  const r=document.documentElement.style;r.setProperty('--hh',document.querySelector('header').offsetHeight+'px');r.setProperty('--tb',($('.atool')||{offsetHeight:0}).offsetHeight+'px');
+  measureBars();
   window.scrollTo(0,y||0);
   const secs=[...document.querySelectorAll('.asec')],dots=[...document.querySelectorAll('.adots button')];
   if(aObs)aObs.disconnect();
@@ -1160,16 +1584,16 @@ function aPost(y){
 
 function secRates(){
   const r=S.rates;
-  const f=(ty,k,l)=>`<label>${l}</label><input type="number" min="0" value="${r[ty][k]}" onchange="setRate('${ty}','${k}',this.value)" style="width:100%">`;
+  const f=(ty,k,l)=>`<label for="rate-${ty}-${k}">${l}</label><input id="rate-${ty}-${k}" type="number" min="0" value="${r[ty][k]}" onchange="setRate('${ty}','${k}',this.value)" style="width:100%">`;
   return `<div class="row" style="align-items:stretch">
   <div class="panel" style="flex:1;min-width:240px"><b>Snooker tables</b>${f('snooker','hr','Per hour (Rs)')}${f('snooker','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div>
   <div class="panel" style="flex:1;min-width:240px"><b>Pool tables</b>${f('pool','hr','Per hour (Rs)')}${f('pool','fr','Per frame, 1v1 (Rs). 2v2 pays double')}</div></div>
   <div class="panel wrap"><b>Rates for each table</b><div class="tip">Leave a box empty to use the snooker or pool rate above. Fill it in for a table that charges differently, for example a VIP table.</div>
-  <table class="mt"><thead><tr><th>Table</th><th>Per hour (Rs)</th><th>Per frame, 1v1 (Rs)</th></tr></thead><tbody>
-  ${S.tables.map(t=>{const o=(r.tables||{})[t.dbid]||{},d=r[t.type];return `<tr><td>${esc(t.name)}<div class="meta">${t.type==='pool'?'Pool':'Snooker'}</div></td>${['hr','fr'].map(k=>`<td><input type="number" min="0" value="${o[k]!=null?o[k]:''}" placeholder="${d[k]}" onchange="setTRate('${t.dbid}','${k}',this.value)" style="width:100%;min-width:90px"></td>`).join('')}</tr>`}).join('')}
+  <table class="mt rate-table"><thead><tr><th>Table</th><th>Per hour (Rs)</th><th>Per frame, 1v1 (Rs)</th></tr></thead><tbody>
+  ${S.tables.map(t=>{const o=(r.tables||{})[t.dbid]||{},d=r[t.type];return `<tr><td>${esc(t.name)}<div class="meta">${t.type==='pool'?'Pool':'Snooker'}</div></td>${['hr','fr'].map(k=>`<td><input type="number" min="0" aria-label="${esc(t.name)} per ${k==='hr'?'hour':'frame'}" data-base="${t.type}-${k}" value="${o[k]!=null?o[k]:''}" placeholder="${d[k]}" onchange="setTRate('${t.dbid}','${k}',this.value)" style="width:100%;min-width:90px"></td>`).join('')}</tr>`}).join('')}
   </tbody></table></div>
   <div class="panel"><b>Hourly rounding</b><div class="tip">Time is rounded up to the next block. Every hourly session bills at least one block.</div>
-  <select onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>`;
+  <select aria-label="Hourly rounding" onchange="S.round=+this.value;save();toast('Saved')" style="margin-top:8px">${[1,5,10,15,30].map(m=>`<option value="${m}" ${S.round===m?'selected':''}>${m} minute${m>1?'s':''}</option>`).join('')}</select></div>`;
 }
 async function renameClub(){
   const n=$('#cname').value.trim();if(n.length<2){toast('Enter the club name');return}
@@ -1183,7 +1607,7 @@ function setTRate(id,k,v){
   if(v===''||v==null)delete o[k];else o[k]=Math.max(0,+v||0);
   if(!Object.keys(o).length)delete T[id];save();toast(v===''?'Table uses the standard rate':'Table rate saved');
 }
-function setRate(ty,k,v){S.rates[ty][k]=Math.max(0,+v||0);save();toast('Rate saved')}
+function setRate(ty,k,v){S.rates[ty][k]=Math.max(0,+v||0);document.querySelectorAll(`[data-base="${ty}-${k}"]`).forEach(i=>i.placeholder=S.rates[ty][k]);save();toast('Rate saved')}
 
 /* ---------- table actions ---------- */
 function tapTable(id){
@@ -1193,29 +1617,37 @@ function tapTable(id){
   else sessM(t);
 }
 let pickMode='hour',pickFmt='1v1',pay='cash',sel='',curT=null;
-const slot=(id,lbl)=>`<label>${lbl}</label><div class="cb"><input type="hidden" id="${id}" value=""><input id="${id}q" type="search" autocomplete="off" placeholder="Walk-in. Tap and type a name or phone" onfocus="this.select();cbOpen('${id}')" oninput="cbHi=0;cbOpen('${id}')" onblur="setTimeout(()=>cbClose('${id}'),180)" onkeydown="cbKey(event,'${id}')" style="width:100%"><div class="cbl" id="${id}l"></div></div>`;
+const slot=(id,lbl)=>`<label for="${id}q">${lbl}</label><div class="cb"><input type="hidden" id="${id}" value=""><input id="${id}q" type="search" autocomplete="off" placeholder="Walk-in. Tap and type a name or phone" onfocus="this.select();cbOpen('${id}')" oninput="cbHi=0;cbOpen('${id}')" onblur="setTimeout(()=>cbClose('${id}'),180)" onkeydown="cbKey(event,'${id}')" style="width:100%"><div class="cbl" id="${id}l"></div></div>`;
 let cbHi=0,cbL=[];
 function cbOpen(id){
   const box=$('#'+id+'l'),inp=$('#'+id+'q'),cur=$('#'+id).value,q=inp.value===(cur?nm(cur):'')?'':inp.value;
-  const other=['a1','a2','b1','b2'].filter(x=>x!==id).map(x=>$('#'+x).value).filter(Boolean);
+  const other=(pickFmt==='2v2'?['a1','a2','b1','b2']:['a1','b1']).filter(x=>x!==id).map(x=>$('#'+x).value).filter(Boolean);
   cbL=[''].concat(plist({q,sort:F.st.sort,owe:false}).filter(p=>!other.includes(p.id)).map(p=>p.id));
   if(q)cbL.shift();
   if(cbHi>=cbL.length)cbHi=0;
   box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div class="${i===cbHi?'hi':''}" onmousedown="event.preventDefault();cbPick('${id}','${pid}')">${pid?avatar(player(pid),26)+esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute" onmousedown="event.preventDefault()">No player found. Clear the box for a walk-in.</div>';
   box.classList.add('on');cbPos(id);
+  const hi=box.querySelector('.hi');if(hi)box.scrollTop=Math.max(0,hi.offsetTop+hi.offsetHeight-box.clientHeight);
   const md=document.querySelector('#modal .modal');if(md)md.onscroll=()=>cbPos(id);
 }
 function cbPos(id){   // keep the list inside the screen, never clipped by the window
   const i=$('#'+id+'q'),b=$('#'+id+'l');if(!i||!b)return;
-  const r=i.getBoundingClientRect(),vh=innerHeight,below=vh-r.bottom-10,above=r.top-10,up=below<170&&above>below,h=Math.max(110,Math.min(280,up?above:below));
-  Object.assign(b.style,{position:'fixed',left:r.left+'px',right:'auto',width:r.width+'px',maxHeight:h+'px',marginTop:'0',top:up?'auto':(r.bottom+4)+'px',bottom:up?(vh-r.top+4)+'px':'auto'});
+  const r=i.getBoundingClientRect(),vv=window.visualViewport,top=vv?.offsetTop||0;
+  const below=top+(vv?.height||innerHeight)-r.bottom-10,above=r.top-top-10;
+  const up=below<170&&above>below,h=Math.max(0,Math.min(280,up?above:below));
+  Object.assign(b.style,{position:'fixed',left:r.left+'px',right:'auto',width:r.width+'px',maxHeight:h+'px',marginTop:'0',top:up?'auto':(r.bottom+4)+'px',bottom:up?(innerHeight-r.top+4)+'px':'auto'});
 }
+function placeChoices(){
+  document.querySelectorAll('.cbl.on').forEach(list=>cbPos(list.id.slice(0,-1)));
+}
+window.visualViewport?.addEventListener('resize',placeChoices);
+window.visualViewport?.addEventListener('scroll',placeChoices);
 function cbPick(id,pid){$('#'+id).value=pid;const i=$('#'+id+'q');i.value=pid?nm(pid):'';$('#'+id+'l').classList.remove('on');cbHi=0;i.blur()}
-function cbClose(id){const l=$('#'+id+'l'),i=$('#'+id+'q');if(!l||!i)return;l.classList.remove('on');const cur=$('#'+id).value;if(!i.value.trim())$('#'+id).value='';else i.value=cur?nm(cur):''}
+function cbClose(id){const l=$('#'+id+'l'),i=$('#'+id+'q');if(!l||!i||i===document.activeElement)return;l.classList.remove('on');const cur=$('#'+id).value;if(!i.value.trim())$('#'+id).value='';else i.value=cur?nm(cur):''}
 function cbKey(e,id){
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cbHi=Math.max(0,Math.min(cbL.length-1,cbHi+(e.key==='ArrowDown'?1:-1)));cbOpen(id)}
   else if(e.key==='Enter'){e.preventDefault();if(cbL.length)cbPick(id,cbL[cbHi])}
-  else if(e.key==='Escape'){$('#'+id+'l').classList.remove('on')}
+  else if(e.key==='Escape'&&$('#'+id+'l').classList.contains('on')){e.preventDefault();$('#'+id+'l').classList.remove('on')}
 }
 let HPS=new Set();
 function hpTog(id,on){on?HPS.add(id):HPS.delete(id)}
@@ -1229,20 +1661,20 @@ function payers(s,x){return s.mode==='frame'?s[x].filter(Boolean):(x?[x]:[])}
 function payerName(s,x){return s.mode==='frame'?s[x].map(nm).join(' & '):nm(x)}
 
 function startM(t){
-  pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};HPS=new Set();
-  const r=S.rates[t.type];
+  pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};HPS=new Set();PS.st=0;previousStarts.st=[];
+  const r=rateOf(t);
   modal(`<h3>${esc(t.name)}</h3><div class="mute">${t.type==='snooker'?'Snooker':'Pool'} · ${money(r.hr)}/hour · ${money(r.fr)}/frame</div>
   <label>How are they paying?</label>
   <div class="seg" id="seg"><button class="on" onclick="seg('hour')">By the hour</button><button onclick="seg('frame')">By the frame</button></div>
   <div id="hourBox"><label>Find a regular player</label>${fbar('st','stRows')}<label>Regular players (tick who is playing)</label><div id="hpList"></div>
-  <label>Other players (walk-ins)</label><input id="ex" type="number" min="0" max="10" value="0" inputmode="numeric" onfocus="this.select()" style="width:100%">
+  <label for="ex">Other players (walk-ins)</label><input id="ex" type="number" min="0" max="10" value="0" inputmode="numeric" onfocus="this.select()" style="width:100%">
   <div class="tip">2 to 10 players. The loser pays for the whole hour.</div></div>
   <div id="frameBox" style="display:none">
   <div class="seg mt" id="fmt"><button class="on" onclick="fmt('1v1')">1 v 1</button><button onclick="fmt('2v2')">2 v 2</button></div>
   <div class="tip" id="ftip"></div>
   <div class="sides"><div>${slot('a1','Side A, player 1')}<div id="a2w" style="display:none">${slot('a2','Side A, player 2')}</div></div>
   <div>${slot('b1','Side B, player 1')}<div id="b2w" style="display:none">${slot('b2','Side B, player 2')}</div></div></div></div>
-  <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button><button class="btn bad" onclick="tbl(${t.id}).status='off';closeM();render()">Out of service</button><button class="btn pri" style="flex:1" onclick="startS(${t.id})">Start session</button></div>`,'mstart');stRows();
+  <div class="row mt start-actions"><button class="btn" onclick="closeM()">Cancel</button><button class="btn bad" onclick="tbl(${t.id}).status='off';closeM();render()">Out of service</button><button class="btn pri" style="flex:1" onclick="startS(${t.id})">Start session</button></div>`,'mstart');stRows();
 }
 function seg(m){
   pickMode=m;[...$('#seg').children].forEach((b,i)=>b.classList.toggle('on',(i===0)===(m==='hour')));
@@ -1251,7 +1683,7 @@ function seg(m){
 }
 function fmt(f){
   pickFmt=f;[...$('#fmt').children].forEach((b,i)=>b.classList.toggle('on',(i===0)===(f==='1v1')));
-  const two=f==='2v2',fr=S.rates[curT.type].fr;
+  const two=f==='2v2',fr=rateOf(curT).fr;
   $('#a2w').style.display=$('#b2w').style.display=two?'':'none';
   $('#ftip').textContent=(two?money(fr*2)+' per frame (double for 2v2)':money(fr)+' per frame')+'. The losing side pays.';
 }
@@ -1342,25 +1774,25 @@ let sm={A:'cash',B:'cash'};
 function billS(id,reset,pick){
   const t=tbl(id),s=t.s,keep=reset?0:+(($('#dc')||{}).value)||0,n=s.fl.length,p=pend(s),c=carryOf(s);
   if(reset){sm={A:'cash',B:'cash'};sel=p?s.fl[n-1]:'A'}else if(pick)sel=pick;
-  const dc=Math.min(cost(t),keep),{fr,amt,tot}=sideAmts(t,dc,sel),u=rateOf(t).fr*(s.fmt==='2v2'?2:1);
+  const dc=discount(t),{fr,amt,tot}=sideAmts(t,dc,sel),u=rateOf(t).fr*(s.fmt==='2v2'?2:1);
   const rows=['A','B'].filter(x=>fr[x]>0).map(x=>{
     const can=payers(s,x).length>0;if(!can&&sm[x]==='credit')sm[x]='cash';
     return `<div class="panel" style="padding:10px;margin-top:10px"><div class="row" style="justify-content:space-between"><b>Side ${x}: ${esc(payerName(s,x))}</b><b id="amt${x}">${money(amt[x])}</b></div>
     <div class="meta">${fr[x]} frame${fr[x]===1?'':'s'} × ${money(u)}</div>
-    <div class="seg" style="flex-wrap:wrap;margin-top:6px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===sm[x]?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="sm['${x}']='${k}';billS(${id})">${l}</button>`).join('')}</div></div>`}).join('');
+    <div class="seg methods" style="flex-wrap:wrap;margin-top:6px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===sm[x]?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="sm['${x}']='${k}';billS(${id})">${l}</button>`).join('')}</div></div>`}).join('');
   const who_=`<div class="tip">Each side pays for the frames it lost${c.A+c.B?', including frames settled by deciders':''}.</div>`;
   modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${n} frame${n===1?'':'s'}${s.fmt==='2v2'?' at double rate':''}</div>
   ${who_}${rows}
-  <label>Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billUpd(${id})" style="width:100%">
+  <label for="dc">Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billUpd(${id})" style="width:100%">
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total</span><span class="big" id="ftot" style="margin:0">${money(tot)}</span></div>
   <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="payS(${id})">Confirm payment</button></div>`);
 }
 function billUpd(id){
-  const t=tbl(id),dc=Math.min(cost(t),Math.max(0,+$('#dc').value||0)),{amt,tot}=sideAmts(t,dc,sel);
+  const t=tbl(id),dc=discount(t),{amt,tot}=sideAmts(t,dc,sel);
   ['A','B'].forEach(x=>{const e=$('#amt'+x);if(e)e.textContent=money(amt[x])});$('#ftot').textContent=money(tot);
 }
 function payS(id){
-  const t=tbl(id),s=t.s,dc=Math.min(cost(t),+(($('#dc')||{}).value)||0),{fr,amt,tot}=sideAmts(t,dc,sel),parts=[],names=[],fx=[];
+  const t=tbl(id),s=t.s,dc=discount(t),{fr,amt,tot}=sideAmts(t,dc,sel),parts=[],names=[],fx=[];
   ['A','B'].filter(x=>fr[x]>0).forEach(x=>{
     const ps=payers(s,x);parts.push({side:x,amount:amt[x],method:sm[x]});names.push(payerName(s,x)+(parts.length>1||fr.A*fr.B>0?' '+money(amt[x]):''));
     ps.forEach(pid=>{const q=player(pid),share=Math.round(amt[x]/ps.length);if(q){q.spent+=share;if(sm[x]==='credit')q.bal+=share;fx.push({pid,pi:parts.length-1,spent:share,bal:sm[x]==='credit'?share:0})}});
@@ -1378,11 +1810,11 @@ function billM(id,pick){
   :`<select style="width:100%" onchange="billM(${id},this.value)"><option value="">Walk-in / other player</option>${s.pids.map(p=>`<option value="${p}" ${sel===p?'selected':''}>${esc(nm(p))}${player(p)&&player(p).bal?' · owes '+money(player(p).bal):''}</option>`).join('')}</select>`;
   modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${fr?n+' frame'+(n===1?'':'s')+(s.fmt==='2v2'?' at double rate':''):Math.ceil(el(s)/60000)+' min played'}</div>
   <label>Who lost and pays?</label>${opts}
-  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Table charge</span><b>${money(cost(t))}</b></div>
-  <label>Discount (Rs)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billTot(${id})" style="width:100%">
-  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total to pay</span><span class="big" id="tot" style="margin:0"></span></div>
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Table charge</span><b data-amt="${id}">${money(cost(t))}</b></div>
+  <label for="dc">Discount (Rs)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billTot(${id})" style="width:100%">
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total to pay</span><span class="big" id="tot" data-table="${id}" style="margin:0"></span></div>
   <label>Payment method</label>
-  <div class="seg" id="pm" style="flex-wrap:wrap">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===pay?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="setPay('${k}',this)">${l}</button>`).join('')}</div>
+  <div class="seg methods" id="pm" style="flex-wrap:wrap">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===pay?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="setPay('${k}',this)">${l}</button>`).join('')}</div>
   ${can?'':'<div class="tip">Credit needs a registered player as the payer.</div>'}
   <div class="row mt"><button class="btn" onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="pay_(${id})">Confirm payment</button></div>`);
   billTot(id);
@@ -1400,6 +1832,8 @@ function pay_(id){
 
 /* ---------- live tick ---------- */
 function tick(){
+  const total=$('#tot');
+  if(total&&tbl(+total.dataset.table)?.s)billTot(+total.dataset.table);
   $('#clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   document.querySelectorAll('[data-tm]').forEach(n=>{
     const t=tbl(+n.dataset.tm);if(!t||!t.s)return;
@@ -1411,6 +1845,7 @@ function tick(){
 }
 setInterval(tick,1000);
 tick();boot();
+document.fonts.ready.then(()=>window.dispatchEvent(new Event('resize')));
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
