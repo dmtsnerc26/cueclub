@@ -153,6 +153,32 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cbl div[role=option].hi,#hpList .chk:focus-within{
   background:color-mix(in srgb,var(--chalk) 13%,var(--panel));
   box-shadow:inset 3px 0 var(--chalk)}
+/* Time alerts are independent of the table status, keyboard focus and theme. */
+#fgrid .card.hour-alert,.modal.hour-alert{
+  border-color:#ec9e15;box-shadow:0 0 0 3px #ec9e15,0 3px 18px #dc911a44;
+  background:color-mix(in srgb,#fbbd35 16%,var(--panel))}
+.hour-alert [data-tm]{color:var(--pause)}
+.hour-badge:not([hidden]),#hour-notice:not(:empty){
+  display:inline-flex;align-items:center;gap:5px;font:700 13px/1.25 Barlow,system-ui,sans-serif;
+  border-radius:7px;padding:4px 7px;color:#362200;background:#ffca57}
+.hour-badge::before,#hour-notice::before{content:"";width:15px;height:15px;flex:none;
+  background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 17v-1l2-3V9a6 6 0 0 1 12 0v4l2 3v1H4zm6 3a2 2 0 0 0 4 0M12 1v3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#hour-notice:not(:empty){position:fixed;left:50%;transform:translateX(-50%);z-index:45;
+  bottom:calc(20px + var(--nb,0px) + env(safe-area-inset-bottom,0px));
+  box-shadow:0 5px 24px #0003;max-width:min(94vw,600px);width:max-content;pointer-events:none;
+  padding:11px 16px;font-size:16px;gap:9px;overflow-wrap:anywhere}
+#hour-notice:not(:empty)::before{width:20px;height:20px}
+body:has(.toast) #hour-notice:not(:empty){bottom:calc(82px + var(--nb,0px) + env(safe-area-inset-bottom,0px))}
+@container(max-width:185px){
+  .score-question .undo-start{font-size:12px;padding-inline:4px}
+  .score-question:has(.undo-start){flex-wrap:wrap}
+  .hour-badge:not([hidden]){padding-inline:5px;font-size:12px}
+}
+@media(max-width:700px){
+  body #hour-notice:not(:empty),body:has(.toast) #hour-notice:not(:empty){
+    top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;font-size:14px;padding:10px 12px}
+}
+.walk-start small span{white-space:nowrap}
 /* Cashier view and table actions */
 header button[hidden],body.cashier .full-only,body:not(.cashier) .counter-only{display:none!important}
 .counter-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -827,6 +853,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
 </header>
 <main id="main"></main>
 <div id="modal"></div>
+<div id="hour-notice" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="arrow-hint" role="status" hidden></div>
 <dialog id="key-guide" aria-labelledby="key-title">
   <div class="mh"><h2 id="key-title">Keyboard shortcuts</h2>
@@ -852,9 +879,9 @@ html.snapY:has(.drw){scroll-snap-type:none}
   </div><div>
   <h3>Sessions</h3>
   <dl>
-    <dt><kbd>W</kbd></dt><dd>Start 2 walk-ins on a focused free table</dd>
+    <dt><kbd>W</kbd></dt><dd>Start a 1v1 frame for 2 walk-ins on a free table</dd>
     <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Choose a free table by number</dd>
-    <dt><kbd>H</kbd> / <kbd>W</kbd> / <kbd>F</kbd></dt><dd>Hourly, Walk-ins or Frame</dd>
+    <dt><kbd>H</kbd> / <kbd>W</kbd> / <kbd>F</kbd></dt><dd>In setup, choose Hourly, hourly Walk-ins or Frame</dd>
     <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Choose 1v1 or 2v2</dd>
     <dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Start the new session</dd>
     </dl>
@@ -862,7 +889,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
   <dl>
     <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Choose the losing side, A or B. Enter records the loss.</dd>
     <dt><kbd>P</kbd> / <kbd>R</kbd></dt><dd>Choose Pause or Resume, then press Enter.</dd>
-    <dt><kbd>U</kbd></dt><dd>Undo a quick start within 15 seconds</dd>
+    <dt><kbd>U</kbd></dt><dd>Undo a quick start before scoring (15 seconds)</dd>
     <dt><kbd>B</kbd></dt><dd>Review the bill before payment</dd>
   </dl>
   </div></div>
@@ -1094,6 +1121,7 @@ function cashierMenu(){
   modal(`<div class="mh"><h3>Cashier mode</h3><button class="iconbtn" aria-label="Close" onclick="closeM()">✕</button></div>
   <p>Use Tables, Players and Today at the counter. Switch to the full view for reports, analytics and settings.</p>
   <button class="btn wide" onclick="keyGuide()">Keyboard shortcuts</button>
+  <button class="btn wide mt" onclick="testChime()">Test 30-minute chime</button>
   <button class="btn pri wide mt" id="full-view" onclick="setCashier(false)">Switch to full view</button>`);
 }
 function openSettings(){if(cashier)return;setSec=null;go('settings')}
@@ -1135,6 +1163,9 @@ function secDevice(){
     <div class="tip">Show only Tables, Players and Today on this device. Anyone can switch back using the Cashier menu.</div></div>
     <button type="button" class="btn" id="cashier-on" onclick="setCashier(true)">Use cashier mode</button></div>
   ${appearancePanel()}
+  <div class="panel counter-setting"><div><b>Hourly session alerts</b>
+    <div class="tip">Every 30 minutes of play, a chime sounds and the table lights up for one minute. Pauses and frame sessions don’t count.</div></div>
+    <button type="button" class="btn" id="test-chime" onclick="testChime()">Test chime</button></div>
   <div class="panel"><b>Keyboard navigation</b><div class="tip">Use initials to switch screens, or move with the arrow keys and Tab.</div>
     <button class="btn mt" aria-haspopup="dialog" onclick="keyGuide()">Keyboard shortcuts</button></div>
   <div class="panel"><b>Install the app</b>${deferredInstall?'<div class="tip">Add CueClub to this device so it opens like a normal app.</div><button class="btn pri mt" onclick="installApp()">Install CueClub</button>':'<div class="tip">On Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}</div>
@@ -1541,15 +1572,16 @@ let rzT;addEventListener('resize',()=>{
 const quickStarts=new Map();
 function activeQuick(t){
   const q=t&&quickStarts.get(t.dbid);
-  return !!q&&q.session===t.s&&t.status==='busy'&&t.s.last===q.started&&Date.now()<q.until;
+  return !!q&&q.session===t.s&&t.status==='busy'&&t.s.mode==='frame'&&
+    !t.s.fl.length&&t.s.last===q.started&&Date.now()<q.until;
 }
-function startWalkIns(button){
+function startWalkIns(button,event){
   const card=button.closest('.card'),t=tbl(+card.dataset.table);
   if(!button.isConnected||!t||t.dbid!==card.dataset.navId||t.status!=='free'||t.s){
     toast('This table is no longer free');return;
   }
   const now=Date.now();
-  t.s=hourSession([],2,now);t.status='busy';
+  t.s=frameSession('1v1',[null],[null],now);t.status='busy';
   const q={session:t.s,started:now,until:now+15000};
   quickStarts.set(t.dbid,q);
   setTimeout(()=>{
@@ -1560,7 +1592,19 @@ function startWalkIns(button){
     if(el===document.activeElement)keyFocus(el.closest('.card').querySelector('.table-open'));
     el.remove();
   },15000);
-  render();toast(t.name+' started · 2 walk-ins · '+money(rateOf(t).hr)+'/hr');
+  render();
+  // The second tap of a double-click must not activate a newly drawn control.
+  if(event.detail){
+    const grid=$('#fgrid'),x=event.clientX,y=event.clientY;
+    const guard=e=>{
+      if(e.detail&&Math.hypot(e.clientX-x,e.clientY-y)<12){
+        e.preventDefault();e.stopPropagation();
+      }
+    };
+    grid.addEventListener('click',guard,true);
+    setTimeout(()=>grid.removeEventListener('click',guard,true),450);
+  }
+  toast(t.name+' · 1v1 started · '+money(rateOf(t).fr)+'/frame');
 }
 function undoWalkIns(button){
   const card=button.closest('.card'),t=tbl(+card.dataset.table);
@@ -1571,16 +1615,17 @@ function undoWalkIns(button){
   t.s=null;t.status='free';render();toast(t.name+' is free · No charge');
 }
 function freeControls(t){
-  const rate=money(rateOf(t).hr)+'/hr';
+  const rate=money(rateOf(t).fr)+'/frame';
   return `<div class="start-options">
-    <button class="walk-start" type="button" onclick="startWalkIns(this)" title="Start two walk-ins by the hour${letterKeys?' (W)':''}"
-      aria-label="Start 2 walk-ins on ${esc(t.name)} at ${rate}">
+    <button class="walk-start" type="button" onclick="startWalkIns(this,event)" title="Start a 1v1 frame for two walk-ins${letterKeys?' (W)':''}"
+      aria-label="Start a 1v1 frame for 2 walk-ins on ${esc(t.name)} at ${rate}">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z" fill="currentColor"/></svg>
-      <span>Start 2 walk-ins</span><small>${rate}</small>
+      <span>Start frame</span><small>2 walk-ins · <span>${rate}</span></small>
     </button>
-    <span class="custom-start">Set up session <span aria-hidden="true">›</span></span>
+    <span class="custom-start">Hourly or custom <span aria-hidden="true">›</span></span>
   </div>`;
 }
+function frameSession(fmt,A,B,last){return{mode:'frame',fmt,A,B,fl:[],acc:0,last}}
 function hourSession(pids,extra,last=Date.now()){return{mode:'hour',pids,extra,acc:0,last}}
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
@@ -1594,7 +1639,7 @@ function floor(){
   <div class="grid" id="fgrid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
     const unavailable=cashier&&t.status==='off';
-    const action=t.status==='free'?'Set up session':live?'Open session':'Return to service';
+    const action=t.status==='free'?'Hourly or custom session':live?'Open session':'Return to service';
     return `<div class="card ${t.status}" data-nav-id="${esc(t.dbid)}" data-table="${t.id}">
       ${unavailable?'':`<button type="button" class="table-open" onclick="tapTable(${t.id})" aria-label="${esc(t.name)} · ${stateLabel[t.status]} · ${action}"></button>`}
       ${tableArt(t)}
@@ -1603,9 +1648,10 @@ function floor(){
       :`<div class="time" data-tm="${t.id}">${hms(el(s))}</div>
       <div class="meta">Hourly · ${s.pids.length===0?s.extra+' walk-ins':esc(who(s))}</div>
       <div class="hour-cost"><div class="amt" data-amt="${t.id}">${money(cost(t))}</div>
-      ${activeQuick(t)?'<button type="button" class="undo-start" onclick="undoWalkIns(this)" title="Undo this start within 15 seconds">↶ Undo start</button>':''}</div>`):t.status==='free'?freeControls(t):`<div class="cta">${cashier?'Unavailable':'Return to service'}</div>`}
+      <span class="hour-badge" data-minute="${t.id}" hidden></span></div>`):t.status==='free'?freeControls(t):`<div class="cta">${cashier?'Unavailable':'Return to service'}</div>`}
     </div>`}).join('')}</div><div id="fpg"></div>`;
   for(const box of document.querySelectorAll('#fgrid .scoring'))box.session=tbl(+box.closest('.card').dataset.table).s;
+  updateHourAlerts();
   fitFloor();
 }
 
@@ -2795,7 +2841,7 @@ function startM(t){
   pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};HPS=new Set();PS.st=0;previousStarts.st=[];
   const r=rateOf(t);
   modal(`<h3>${esc(t.name)}</h3><div class="mute">${t.type==='snooker'?'Snooker':'Pool'} · ${money(r.hr)}/hour · ${money(r.fr)}/frame</div>
-  <div class="session-keys"><span><kbd>H</kbd> Hourly</span><span><kbd>W</kbd> Walk-ins</span><span><kbd>F</kbd> Frame</span><span><kbd>1</kbd> 1v1</span><span><kbd>2</kbd> 2v2</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Start</span></div>
+  <div class="session-keys"><span><kbd>H</kbd> Hourly</span><span><kbd>W</kbd> Hourly walk-ins</span><span><kbd>F</kbd> Frame</span><span><kbd>1</kbd> 1v1</span><span><kbd>2</kbd> 2v2</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Start</span></div>
   <label>How are they paying?</label>
   <div class="seg" id="seg"><button class="on" aria-keyshortcuts="h" onclick="seg('hour')">By the hour</button><button aria-keyshortcuts="f" onclick="seg('frame')">By the frame</button></div>
   <div id="hourBox" onkeydown="hourlyKeys(event)"><label>Find a regular player</label>${fbar('st','stRows')}
@@ -2822,12 +2868,12 @@ function fmt(f){
   $('#ftip').textContent=(two?money(fr*2)+' per frame (double for 2v2)':money(fr)+' per frame')+'. The losing side pays.';
 }
 function startS(id){
-  const t=tbl(id),base={acc:0,last:Date.now()};let s;
+  const t=tbl(id),now=Date.now();let s;
   if(!t||t.dbid!==curT.dbid||t.status!=='free'||t.s){closeM();render();toast('That table is no longer free');return}
   if(pickMode==='hour'){
     const pids=[...HPS],extra=Number($('#ex').value),n=pids.length+extra;
     if(!$('#ex').validity.valid||!Number.isInteger(extra)||extra<0||n<2||n>10){toast('Hourly games need 2 to 10 players');return}
-    s=hourSession(pids,extra,base.last);
+    s=hourSession(pids,extra,now);
   }else{
     for(const slotId of frameSlots()){
       const field=$('#'+slotId+'q'),pid=$('#'+slotId).value;
@@ -2840,7 +2886,7 @@ function startS(id){
     const A=[g('#a1')].concat(two?[g('#a2')]:[]),B=[g('#b1')].concat(two?[g('#b2')]:[]);
     const all=A.concat(B).filter(Boolean);
     if(new Set(all).size<all.length){toast('A player can only be on one side');return}
-    s={mode:'frame',fmt:pickFmt,A,B,fl:[],...base};
+    s=frameSession(pickFmt,A,B,now);
   }
   t.s=s;t.status='busy';closeM();toast(t.name+' started');render();
 }
@@ -2848,7 +2894,7 @@ const sn=(s,x)=>s[x].some(Boolean)?s[x].map(nm).join(' & '):'Side '+x;
 function sessM(t){
   if(t.s)delete t.s.ser;
   const s=t.s,fr=s.mode==='frame',id=t.id,free=S.tables.filter(x=>x.status==='free'),n=(s.fl||[]).length,o=fr&&n?sideFr(s):null;
-  const head=`<div class="mh"><div><h3>${esc(t.name)}</h3><div class="mute">${fr?s.fmt+' · per frame':'Hourly'} · ${stateLabel[t.status]}</div></div><button class="iconbtn" aria-label="Close" onclick="closeM()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  const head=`<div class="mh"><div><h3>${esc(t.name)}</h3><div class="mute">${fr?s.fmt+' · per frame':'Hourly'} · ${stateLabel[t.status]}${fr?'':` <span class="hour-badge" data-minute="${id}" hidden></span>`}</div></div><button class="iconbtn" aria-label="Close" onclick="closeM()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   const stat=`<div class="mst"><div class="big" data-tm="${id}">${fr?n+' frame'+(n===1?'':'s'):hms(el(s))}</div><div class="mamt" data-amt="${id}">${money(cost(t))}</div></div>`;
   const who_=fr?'':`<div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`;
   const acts=fr?`${scoreControls(t,false)}
@@ -2861,7 +2907,7 @@ function sessM(t){
   const extra=fr?(cashier?`<details class="decider" ${expand?'open':''}><summary>Decider</summary>${serUI(t)}</details>`:`<div>${serUI(t)}</div>`):'';
   modal(`${head}<div class="mg ${fr&&!cashier?'':'one'}"><div>${stat}${who_}${acts}</div>${extra}</div>
   <div class="mf"><button class="btn pri" data-shortcut="b" aria-keyshortcuts="b" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${id})`}">Stop and bill</button>${move}</div>`,'msess');
-  if(fr)$('#modal .scoring').session=s;
+  if(fr)$('#modal .scoring').session=s;else updateHourAlerts();
 }
 let pickBest=3;
 function serUI(t){
@@ -2916,7 +2962,9 @@ function scoreControls(t,onFloor){
       <b>${onFloor?'':`<kbd>${i+1}</kbd>`}${short}${onFloor?'':' lost'}</b>
       <small>${lost[opposite(x)]} won · ${lost[x]} lost</small></button>`;
   }).join('');
-  const undo=pend(s)>0?`<button type="button" class="undo-loss" title="Undo last frame" aria-label="Undo last frame on ${esc(t.name)}" onclick="undoLoss(${t.id},${onFloor},this)">↶ Undo</button>`:'';
+  const undo=onFloor&&activeQuick(t)?
+    '<button type="button" class="undo-start" onclick="undoWalkIns(this)" title="Undo this start within 15 seconds">↶ Undo start</button>':
+    pend(s)>0?`<button type="button" class="undo-loss" title="Undo last frame" aria-label="Undo last frame on ${esc(t.name)}" onclick="undoLoss(${t.id},${onFloor},this)">↶ Undo</button>`:'';
   return `<div class="scoring ${onFloor?'compact-score':'live-score'}" role="group" aria-label="Who lost frame ${n+1}?" data-frame="${n}">
     <div class="score-question"><strong>Who lost${onFloor?'?':' frame '+(n+1)+'?'}</strong>${undo}</div>
     <div class="score-pair">${choices}</div>
@@ -2939,6 +2987,7 @@ function recordLoss(id,side,onFloor,button,event){
     if(prev?.side===side&&performance.now()-prev.time<450)return;
     lastScoreTap.set(s,{side,time:performance.now()});
   }
+  quickStarts.delete(t.dbid);
   delete s.ser;s.fl.push(side);
   render();if(!onFloor)sessM(t);
   toast(t.name+' · '+scoreName(s,opposite(side))+' won · '+scoreName(s,side)+' lost');
@@ -2951,7 +3000,7 @@ function undoLoss(id,onFloor,button){
 }
 function togglePause(id){
   const t=tbl(id),s=t.s;
-  quickStarts.delete(t.dbid);
+  updateHourAlerts();
   if(t.status==='paused'){s.last=Date.now();t.status='busy'}else{s.acc=el(s);s.last=0;t.status='paused'}
   render();sessM(t);
 }
@@ -3022,8 +3071,115 @@ function pay_(id){
   t.s=null;t.status='free';closeM();toast('Paid '+money(amt)+' · '+t.name+' is free');render();
 }
 
+/* ---------- 30-minute reminders for hourly play ---------- */
+const HALF_HOUR=30*60*1000,HIGHLIGHT_MS=60*1000;
+const hourMarks=new WeakMap();
+let bellAudio=null;
+
+// Enable browser audio on a real interaction, never require a network sound file.
+function enableBell(){
+  if(bellAudio?.state==='running')return;
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    if(!bellAudio||bellAudio.state==='closed')bellAudio=new Audio();
+    if(bellAudio.state!=='running')bellAudio.resume().catch(()=>{});
+  }catch{} // A blocked speaker must not prevent the visual reminder.
+}
+for(const event of ['pointerdown','keydown','click']){
+  document.addEventListener(event,e=>{if(e.isTrusted)enableBell()},true);
+}
+function ringBell(){
+  const ctx=bellAudio;
+  if(ctx?.state!=='running')return false;
+  try{
+    // Two short notes and a softly fading overtone on each.
+    const start=ctx.currentTime+.025;
+    for(const [delay,pitch] of [[0,659.25],[.24,987.77]]){
+      const at=start+delay;
+      for(const [mult,level] of [[1,.23],[2,.045]]){
+        const tone=ctx.createOscillator(),env=ctx.createGain();
+        tone.frequency.value=pitch*mult;
+        env.gain.setValueAtTime(0,at);
+        env.gain.linearRampToValueAtTime(level,at+.012);
+        env.gain.exponentialRampToValueAtTime(.0001,at+.95);
+        tone.connect(env);env.connect(ctx.destination);
+        tone.start(at);tone.stop(at+.97);
+      }
+    }
+    return true;
+  }catch{return false}
+}
+function testChime(){
+  enableBell();
+  setTimeout(()=>{
+    if(!ringBell())toast('Allow sound for CueClub in your browser, then try again.');
+  },100);
+}
+function currentHourMark(t,now){
+  const s=t.s;
+  if(s?.mode!=='hour'||!['busy','paused'].includes(t.status))return;
+  // Keep the original wall-clock expiry through a pause or table transfer.
+  const prior=hourMarks.get(s);
+  if(prior&&now>=prior.at&&now<prior.at+HIGHLIGHT_MS)return prior;
+  if(t.status!=='busy'||!s.last||!Number.isFinite(s.last)||!Number.isFinite(s.acc))return;
+  const elapsed=s.acc+now-s.last;
+  const boundary=Math.floor(elapsed/HALF_HOUR)*HALF_HOUR;
+  // Never replay earlier milestones on resume, reload or wake from sleep.
+  if(boundary<=s.acc||elapsed-boundary>=HIGHLIGHT_MS)return;
+  const at=s.last+boundary-s.acc;
+  const mark={at,minutes:boundary/60000,sounded:false};
+  hourMarks.set(s,mark);
+  return mark;
+}
+function updateHourAlerts(){
+  const notice=$('#hour-notice');
+  if(!S||document.body.classList.contains('auth')){
+    if(notice.textContent)notice.textContent='';
+    return;
+  }
+  const now=Date.now(),active=new Map(),pending=[],lines=[];
+  for(const t of S.tables){
+    const mark=currentHourMark(t,now);
+    if(!mark)continue;
+    const label=mark.minutes+' min';
+    active.set(t.id,label);
+    if(now-mark.at<6500)lines.push(t.name+' · '+label);
+    if(t.status!=='busy')continue;
+    // Remember only the last sounded boundary per table on this device.
+    const key='cueclub-bell:'+CLUB.id+':'+t.dbid;
+    // A transfer keeps the same session and must not restart its alert.
+    if(mark.key!==key){
+      mark.key=key;
+      try{
+        if(mark.sounded)localStorage.setItem(key,String(mark.at));
+      }catch{}
+    }
+    if(mark.sounded)continue;
+    try{mark.sounded=localStorage.getItem(key)===String(mark.at)}catch{}
+    if(!mark.sounded)pending.push({key,mark});
+  }
+  // Simultaneous reminders share one chime. All affected tables light up.
+  if(pending.length&&ringBell()){
+    for(const {key,mark} of pending){
+      mark.sounded=true;
+      try{localStorage.setItem(key,String(mark.at))}catch{}
+    }
+  }
+  const text=lines.join('   •   ');
+  if(notice.textContent!==text)notice.textContent=text;
+  for(const badge of document.querySelectorAll('[data-minute]')){
+    const label=active.get(+badge.dataset.minute)||'';
+    if(badge.textContent===label)continue;
+    badge.textContent=label;badge.hidden=!label;
+    badge.closest('.card,.modal').classList.toggle('hour-alert',!!label);
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateHourAlerts()});
+
 /* ---------- live tick ---------- */
 function tick(){
+  updateHourAlerts();
   const total=$('#tot');
   if(total&&tbl(+total.dataset.table)?.s)billTot(+total.dataset.table);
   $('#clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
