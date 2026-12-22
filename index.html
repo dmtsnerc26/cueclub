@@ -295,7 +295,19 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 @media(max-height:760px){.modal{padding:14px 16px}.modal h3{font-size:22px}.mst .big{font-size:38px}.mf{margin-top:10px}}
 @media(max-width:700px){.mg{grid-template-columns:1fr;gap:10px}.mf{flex-direction:column;gap:8px}.mf .btn.pri,.mf .mv{flex:none}.mst .big{font-size:40px}}
 .pg{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}.pg span{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}.pg .btn{min-height:42px;min-width:84px}
-.grid.cmp{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.grid.cmp .tart{display:none}.grid.cmp .card{min-height:0}
+.grid.cmp{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.grid.cmp .tart{max-width:clamp(104px,20vh,180px);margin:0 auto 4px}
+@media(min-width:1000px){
+  #fgrid:has(>.card:nth-child(6):last-child){
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    & .card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:14px}
+    &.cmp .card{padding:8px 12px}
+    &.cmp .fb{margin-top:4px}
+    & .tart{grid-area:1/2;width:clamp(110px,12vw,175px);margin:0}
+    & .top{display:block}
+    & .pill{margin-top:8px}
+    & .card>:not(.tart,.top){grid-column:1/-1}
+  }
+}.grid.cmp .card{min-height:0}
 .mstart{max-width:640px}.mwide{max-width:640px}.sides{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.mstart .seg.mt{margin-top:8px}
 @media(max-width:560px){.sides{grid-template-columns:1fr}}
 /* Show scroll affordances for longer documents and dialogs. */
