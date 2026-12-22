@@ -503,21 +503,69 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .mini-panel{padding:3px 5px}.mini-action{height:6px}
 }
 
-/* Reports use the device palette, with a softer paper tone behind the figures. */
-body:has(#main>.reports){background:color-mix(in srgb,var(--bg) 45%,#f5f4ef)}
-:root[data-theme=dark] body:has(#main>.reports){background:color-mix(in srgb,var(--bg) 45%,#1a1a18)}
+/* Reports inherit the selected application theme */
 .reports{
-  --panel:color-mix(in srgb,var(--chalk) 1%,#fcfbf8);
-  --panel2:color-mix(in srgb,var(--chalk) 4%,#f3f1eb);
-  --line:color-mix(in srgb,var(--chalk) 6%,#e8e6de);
-  --text:#292a27;--mute:#605f59;--rgap:clamp(16px,1.7vw,24px);
-  color:var(--text);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rgap);
-  padding:8px 0 14px;font-variant-numeric:tabular-nums}
-:root[data-theme=dark] .reports{
-  --panel:color-mix(in srgb,var(--chalk) 3%,#222220);
-  --panel2:color-mix(in srgb,var(--chalk) 6%,#2b2b28);
-  --line:color-mix(in srgb,var(--chalk) 8%,#383834);
-  --text:#f0efe9;--mute:#b9b9ae}
+  --rgap:clamp(16px,1.7vw,24px);
+  color:var(--text);
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--rgap);
+  padding:8px 0 14px;
+  font-variant-numeric:tabular-nums;
+}
+
+.reports h3{
+  color:var(--accent);
+}
+
+.reports .r-table-head{
+  background:var(--panel2);
+}
+
+.reports .r-box{
+  background:var(--panel);
+  border-color:var(--line);
+  box-shadow:var(--shadow);
+}
+
+.reports .r-summary .r-box:first-child{
+  background:color-mix(in srgb,var(--chalk) 7%,var(--panel));
+  border-color:color-mix(in srgb,var(--chalk) 35%,var(--line));
+}
+
+.reports .r-summary .r-box:first-child dd{
+  color:var(--accent);
+}
+
+.reports .periods{
+  background:var(--panel2);
+  border:1px solid var(--line);
+}
+
+.reports .periods button[aria-pressed=true]{
+  background:var(--chalk);
+  color:var(--chalk-t);
+  border-color:var(--chalk);
+}
+
+.reports .periods button:not([aria-pressed=true]):hover{
+  background:color-mix(in srgb,var(--chalk) 10%,var(--panel));
+  color:var(--accent);
+}
+
+.reports .r-adjust{
+  background:var(--panel2);
+}
+
+.reports .r-table tbody tr:hover td{
+  background:color-mix(in srgb,var(--chalk) 6%,var(--panel));
+}
+
+.reports .pg .btn:enabled{
+  color:var(--accent);
+  background:var(--panel2);
+}
+
 .reports h2,.reports h3,.reports dl,.reports dd{margin:0}
 .rtop{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .rtop h2{font-size:32px;line-height:1.1}
@@ -1556,7 +1604,7 @@ function rDraw(status=''){
   $('#main').innerHTML=`<div class="reports">
     <div class="rtop">
       <div class="r-title"><h2>Reports</h2><div class="r-range" aria-live="polite">${range}</div></div>
-      <button class="btn r-export" id="report-export" onclick="rCSV()" ${status==='loading'?'disabled':''} aria-label="Export to Excel (CSV)">
+      <button class="btn pri r-export" id="report-export" onclick="rCSV()" ${status==='loading'?'disabled':''} aria-label="Export to Excel (CSV)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
         <span class="r-long">Export to Excel (CSV)</span><span class="r-compact">Export CSV</span>
       </button>
