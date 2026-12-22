@@ -285,12 +285,8 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .ptool{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap}.ptool .ptl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ptool h2{margin:0}.ptool .sbar{flex:1 1 240px}.ptool .sbar input{padding:10px 14px 10px 44px;font-size:16px}
 .tgrid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}.tcol{display:flex;flex-direction:column;gap:12px}.tcol .panel{margin:0}.tcol td{white-space:nowrap}.ma{grid-template-columns:300px 1fr}.mwide{max-width:920px}
-.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}.rgrid .panel{margin:0}
-.rtop{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}.rtop h2{margin:0}
-.s8{grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:10px}.pstrip{grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
-.s8 .stat,.pstrip .stat{padding:8px 12px}.s8 .stat div,.pstrip .stat div{font-size:20px}.s8 .stat span,.pstrip .stat span{font-size:11px}
 @media(min-width:901px){main{padding:14px 20px;max-width:1280px}h2{font-size:24px;margin-bottom:10px}.panel{margin-bottom:12px}td,th{padding:8px 10px}.kpis,.stats{margin-bottom:12px}}
-@media(max-width:900px){.ma{grid-template-columns:1fr}.tgrid,.rgrid{grid-template-columns:1fr}.s8{grid-template-columns:1fr 1fr}.pstrip{grid-template-columns:1fr 1fr}.mg{grid-template-columns:1fr}.tcol .panel,.rgrid .panel{margin-bottom:12px}}
+@media(max-width:900px){.ma,.tgrid,.mg{grid-template-columns:1fr}.tcol .panel{margin-bottom:12px}}
 
 /* Device appearance */
 .appearance h3{margin:0 0 10px;font-size:13px;line-height:1.3;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
@@ -318,8 +314,8 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .mini-body i:before{height:3px;width:68%;opacity:.3}.mini-body i:after{width:44%;height:4px;margin-top:4px;opacity:.8}
 .mini-action{align-self:flex-end;height:7px;width:31%;background:var(--sample);border-radius:6px}
 .sx{grid-template-columns:300px minmax(0,1fr)}
-.scontent,.snav,.sitem,.sitem .tx,.panel,.tcol,.rgrid>*,.card,.stat,.kpi,.row>*,.mg>*,.row2>*,.mh>*,.mf>*{min-width:0}
-.scontent,.modal,.card,.hb,.stat,.kpi,.insg,.tgrid td,.rgrid td,.pmain,.pm,.stats3>div{overflow-wrap:anywhere}
+.scontent,.snav,.sitem,.sitem .tx,.panel,.tcol,.card,.stat,.kpi,.row>*,.mg>*,.row2>*,.mh>*,.mf>*{min-width:0}
+.scontent,.modal,.card,.hb,.stat,.kpi,.insg,.tgrid td,.pmain,.pm,.stats3>div{overflow-wrap:anywhere}
 .sitem .tx span{line-height:1.5}.club-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rate-table input[type=number]{min-width:0!important}
 .rate-table th,.rate-table td{width:31%}.rate-table th:first-child,.rate-table td:first-child{width:38%}
@@ -358,7 +354,7 @@ html:has(.ov,.drw){overflow:hidden}
 .grid.cmp .card{min-height:134px}
 .grid.cmp .card.free{background:linear-gradient(165deg,var(--panel) 54%,color-mix(in srgb,var(--free) 5%,var(--panel)))}
 .grid.cmp .cta{padding-top:12px}
-.kpis,.stats:not(.s8,.pstrip,.astats,.club-stats){grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis,.stats:not(.astats,.club-stats){grid-template-columns:repeat(4,minmax(0,1fr))}
 .asec>.w,.asec>div{min-width:0}
 .insg{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .asec .asvg{max-height:max(180px,calc(100dvh - var(--hh,64px) - var(--tb,60px) - var(--nb) - 170px))}
@@ -373,31 +369,19 @@ html:has(.ov,.drw){overflow:hidden}
 .drw .db{min-height:0}.df,.drw .dh{flex:none}
 html.snapY{scroll-snap-type:y proximity}
 html.snapY:has(.drw){scroll-snap-type:none}
-.dates{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.date-field{display:flex;align-items:center;gap:8px;font-size:15px;margin:0;color:var(--text)}
-.date-field input{width:166px;height:44px;min-width:0}
-.periods{flex-wrap:wrap;gap:6px}.periods button{flex:1 0 auto;min-height:44px;padding:8px 14px}
-.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.rgrid .panel{padding:12px}.rgrid th,.rgrid td{padding:9px 6px}.rgrid th{letter-spacing:.035em}
 .tgrid{grid-template-columns:minmax(300px,33%) minmax(0,1fr)}.tcol td{white-space:normal}
 .tgrid .panel{min-width:0}.tgrid .n{white-space:nowrap}
 .tgrid .btab .btn{min-height:32px}
-.s8{grid-template-columns:repeat(8,minmax(0,1fr))}
-.pstrip{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(min-width:701px) and (max-width:1180px){
   header{padding:10px 14px;gap:10px}.brand{min-width:0}
   .sync span{display:none}
 }
 @media(min-width:901px) and (max-width:1180px){
-  .s8{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .rgrid th,.rgrid td{padding:8px 4px}.rgrid th{font-size:11px;letter-spacing:0}
-  .rgrid .panel{padding:9px}.rgrid td{font-size:14px}
   .sx{grid-template-columns:250px minmax(0,1fr);gap:16px}
 }
 @media(max-width:900px){
-  .sx,.mg,.mg.ma,.tgrid,.rgrid{grid-template-columns:minmax(0,1fr)}
-  .tgrid,.rgrid{gap:12px}.rgrid .panel,.tcol .panel{margin:0}
-  .s8,.pstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sx,.mg,.mg.ma,.tgrid{grid-template-columns:minmax(0,1fr)}
+  .tgrid{gap:12px}.tcol .panel{margin:0}
   .snav{max-width:100%}
   .scontent>.ph{margin-bottom:12px}
   .scontent .back{margin-bottom:2px;min-height:38px}
@@ -411,13 +395,11 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .sync{padding:4px 7px;font-size:12px;gap:4px}.sync span{display:none}
   .sync.ok{font-size:0;gap:0;padding:6px}.brand{gap:7px}.brand .cn{font-size:20px}
   .clock{font-size:14px}.iconbtn[aria-label=Settings]{flex:none}
-  nav button{line-height:1.3}.kpis,.stats:not(.s8,.pstrip,.astats,.club-stats){grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav button{line-height:1.3}.kpis,.stats:not(.astats,.club-stats){grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpis,.stats{margin-bottom:12px;gap:8px}
   .kpi,.stat{padding:9px 10px}
-  .s8 .stat,.pstrip .stat{padding:8px 10px}
-  .s8 .stat div,.pstrip .stat div{font-size:21px}
   .club-stats .stat{padding:8px}
-  .pstrip .stat:last-child,.astats .stat:last-child{grid-column:1/-1}
+  .astats .stat:last-child{grid-column:1/-1}
   .grid.cmp{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .grid.cmp .card{padding:10px;min-height:132px}
   .grid .card .top{flex-direction:column-reverse;gap:5px}
@@ -452,16 +434,6 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .btab td[colspan],.vtab td[colspan]{grid-column:1/-1}
   .btab .meta{font-size:13px}.btab td:nth-child(5)>div{text-align:left}
   .btab td:nth-child(5)>span{color:var(--text)}.btab .btn{min-height:38px}
-  .dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .date-field{flex-direction:column;align-items:stretch;gap:3px;font-size:13px;min-width:0}
-  .date-field input{width:100%;padding:8px 6px;font-size:15px}
-  .rtop{gap:10px}.rtop>.row{width:100%;justify-content:space-between;gap:8px}
-  .rtop .row button{font-size:14px;padding:8px 10px}
-  .rtop .mute{font-size:14px}
-  .periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-  .periods button{padding:8px 2px;min-width:0;font-size:14px}
-  .rgrid th,.rgrid td{padding:8px 4px}
-  .rgrid th{font-size:11px;letter-spacing:.02em}
   .atool .ph{display:block}
   .atool .ph>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .atool .row{overflow:visible;flex-wrap:wrap;gap:4px!important;padding-top:2px}
@@ -497,8 +469,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .grid .card .cta{font-size:13px}.grid .card .cta i{display:none}
   .grid .card .time{font-size:25px}.grid .card .fb button b{font-size:14px}
   .ptool .btn{font-size:14px}.ptool .ptl{flex-wrap:wrap}.ptool select{max-width:53%!important}
-  .methods{grid-template-columns:1fr 1fr}.dates{grid-template-columns:1fr}
-  .rgrid .panel{padding:8px}.rgrid th,.rgrid td{padding:7px 3px}.rgrid th{font-size:10px}
+  .methods{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){.drw.slide{animation:none}}
 /* Keep the player sort value visible when search and filters wrap. */
@@ -532,6 +503,127 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .mini-panel{padding:3px 5px}.mini-action{height:6px}
 }
 
+/* Reports use the device palette, with a softer paper tone behind the figures. */
+body:has(#main>.reports){background:color-mix(in srgb,var(--bg) 45%,#f5f4ef)}
+:root[data-theme=dark] body:has(#main>.reports){background:color-mix(in srgb,var(--bg) 45%,#1a1a18)}
+.reports{
+  --panel:color-mix(in srgb,var(--chalk) 1%,#fcfbf8);
+  --panel2:color-mix(in srgb,var(--chalk) 4%,#f3f1eb);
+  --line:color-mix(in srgb,var(--chalk) 6%,#e8e6de);
+  --text:#292a27;--mute:#605f59;--rgap:clamp(16px,1.7vw,24px);
+  color:var(--text);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rgap);
+  padding:8px 0 14px;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .reports{
+  --panel:color-mix(in srgb,var(--chalk) 3%,#222220);
+  --panel2:color-mix(in srgb,var(--chalk) 6%,#2b2b28);
+  --line:color-mix(in srgb,var(--chalk) 8%,#383834);
+  --text:#f0efe9;--mute:#b9b9ae}
+.reports h2,.reports h3,.reports dl,.reports dd{margin:0}
+.rtop{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rtop h2{font-size:32px;line-height:1.1}
+.rtop .r-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 16px}
+.r-range{font-size:16px;font-weight:500;color:var(--mute)}
+.r-export{display:inline-flex;gap:9px;align-items:center;min-height:44px;font-size:15px}
+.r-export svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.r-compact{display:none}
+.reports .periods{display:flex;flex-wrap:wrap;gap:4px;padding:5px;width:fit-content;max-width:100%;border-radius:var(--r2);background:var(--panel2)}
+.periods button{background:none;border:1px solid transparent;border-radius:var(--r1);font-size:15px;font-weight:600;min-height:42px;padding:8px 16px}
+.periods button:hover{background:var(--panel)}
+.periods button[aria-pressed=true]{background:var(--panel);color:var(--accent);border-color:color-mix(in srgb,var(--chalk) 42%,var(--line));box-shadow:var(--shadow)}
+.reports .dates{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px}
+.reports .dates label{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600}
+.reports .dates input{min-height:44px;background:var(--panel);font-size:16px}
+#rnote{margin:12px 0 0;font-size:15px;color:var(--mute)}
+#rnote:empty{display:none}
+.r-summary,.r-middle,.r-bottom,.r-aside{display:grid;gap:var(--rgap);align-items:start}
+.r-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.r-middle{grid-template-columns:minmax(0,2fr) minmax(306px,1fr)}
+.r-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r-aside{grid-template-columns:minmax(0,1fr);gap:16px}
+.r-box{min-width:0;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r3);overflow-wrap:anywhere}
+.r-summary .r-box,.r-aside .r-box{padding:18px 20px}
+.r-summary dt,.r-adjust dt{color:var(--mute);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.r-summary dd{font:700 clamp(28px,2.8vw,36px)/1.14 var(--f-head);font-variant-numeric:tabular-nums;margin-top:5px}
+.r-summary .r-box:first-child dd,.reports .r-accent{color:var(--accent)}
+.reports h3{font:700 15px/1.35 Barlow,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.045em}
+.r-payments dl{margin-top:15px;display:grid;gap:12px}
+.r-payments dl>div{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline}
+.r-payments dt{font-size:16px;font-weight:500}
+.r-payments dd{font-weight:700;font-size:17px;margin-left:auto}
+.r-payments .r-credit{border-top:1px solid var(--line);padding-top:12px}
+.reports .r-credit{color:var(--pause)}
+.r-adjust{background:color-mix(in srgb,var(--panel2) 55%,var(--panel));box-shadow:none}
+.r-adjust dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.r-adjust dd{margin-top:3px;font-size:18px;font-weight:700}
+.r-adjust .r-void{color:var(--busy)}
+
+/* Each table has its own heading and page controls. */
+.r-table{container-type:inline-size;scroll-margin-top:calc(var(--hh,65px) + 12px)}
+.r-table-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:16px 20px;
+  border-bottom:1px solid var(--line);border-radius:var(--r3) var(--r3) 0 0;background:color-mix(in srgb,var(--panel2) 46%,var(--panel))}
+.r-table-head span{font-size:14px;color:var(--mute);font-weight:500}
+.r-table th,.r-table td{padding:13px 14px}
+.r-table th{font-size:13px;letter-spacing:.035em}
+.r-table td{font-size:16px}
+.r-table :is(th,td):first-child{padding-left:20px}
+.r-table :is(th,td):last-child{padding-right:20px}
+.r-table td:first-child{font-weight:500}
+.r-table .n{white-space:nowrap}
+.r-table .r-value{font-weight:600}
+.r-table .r-none{text-align:center;color:var(--mute);padding:32px 14px}
+.r-table .pg{justify-content:space-between;padding:12px 18px;margin:0;border-top:1px solid var(--line)}
+.r-table .pg .btn{background:var(--panel2);padding:7px 14px}
+.r-table .pg button:hover:enabled{border-color:var(--chalk)}
+.r-cell-label{display:none}
+@container (max-width:520px){
+  .r-table-head{padding:14px}
+  .r-table table,.r-table tbody{display:block}
+  .r-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .r-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:baseline;gap:4px 8px;padding:13px 14px}
+  .r-table tbody tr+tr{border-top:1px solid var(--line)}
+  .r-table tbody tr td:is(:first-child,.n){border:none;padding:0;white-space:normal}
+  .r-table td:first-child{font-weight:600}
+  .r-table td:nth-child(2){text-align:left}
+  .r-table td.r-value{grid-area:1/2;font-size:17px}
+  .r-table td.n:not(.r-value){font-size:15px}
+  .r-cell-label{display:inline;color:var(--mute);font:500 14px Barlow,system-ui,sans-serif}
+  .r-table tbody tr td.r-none{grid-column:1/-1;padding-block:12px}
+  .r-table .pg{padding:10px 12px;gap:6px}
+  .r-table .pg .btn{padding:6px 9px;min-width:60px}
+}
+@media(max-width:960px){
+  .r-middle{grid-template-columns:minmax(0,1fr)}
+  .r-aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-adjust dl{grid-template-columns:1fr;gap:18px}
+  .r-summary{gap:10px}.r-summary .r-box{padding:14px}
+}
+@media(max-width:760px){
+  .reports{padding:0;--rgap:14px}
+  .rtop h2{font-size:28px}.rtop .r-title{flex-direction:column;gap:3px}
+  .r-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-summary dd{font-size:clamp(24px,6.9vw,32px)}
+  .reports .periods{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .periods button{min-height:44px;padding:7px 2px}
+  .r-bottom,.r-aside{grid-template-columns:minmax(0,1fr);gap:var(--rgap)}
+  .r-adjust dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-aside .r-box{padding:16px}
+}
+@media(max-width:540px){
+  .r-range{font-size:14px}
+  .r-export{font-size:14px;padding:8px 10px;gap:6px}
+  .r-compact{display:inline}.r-long{display:none}
+  .reports .dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .reports .dates label{display:grid;gap:4px;min-width:0;grid-template-columns:minmax(0,1fr)}
+  .reports .dates input{width:100%;padding:7px 5px}
+  .periods button{font-size:14px}
+  .r-summary .r-box{padding:13px 12px}
+  .r-summary dt,.r-adjust dt{font-size:12px;letter-spacing:.025em}
+}
+@media(max-width:360px){
+  .reports .dates{grid-template-columns:minmax(0,1fr)}
+  .rtop .r-title{display:contents}.r-range{order:1;flex-basis:100%}
+  .r-summary .r-box{padding-inline:9px}
+}
 </style>
 </head>
 <body>
@@ -1104,7 +1196,10 @@ function pgGo(k,d,fn){
   if(bar){
     const btn=bar.querySelector(d>0?'button:last-child:enabled':'button:first-child:enabled')||bar.querySelector('button:enabled');
     if(btn)btn.focus({preventScroll:true});
-    if(innerWidth<=900&&!bar.closest('.modal')){
+    const report=bar.closest('.r-table');
+    if(report){
+      if(report.getBoundingClientRect().top<$('header').offsetHeight)report.scrollIntoView({block:'start'});
+    }else if(innerWidth<=900&&!bar.closest('.modal')){
       const first={pl:'#plb',td:'#tdb',tv:'#tvb',fl:'#fgrid'}[k]||'#'+k+'b';
       const list=$(first);
       if(list&&list.getBoundingClientRect().top<$('header').offsetHeight)list.scrollIntoView({block:'start'});
@@ -1121,7 +1216,7 @@ function fitFloor(){
   const draw=r=>{const n=r*cols,st=pgStart('fl',cards.length,n);cards.forEach((c,i)=>c.style.display=(i>=st&&i<st+n)?'':'none');pg.innerHTML=pgBar('fl',cards.length,n,st,'fitFloor')};
   draw(rows);while(rows>1&&docOver()){rows--;draw(rows)}
 }
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!S)return;if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();if($('#ldgB'))ldgRows();if(tab==='players'&&$('#plb'))plRows();if(tab==='floor')fitFloor();if(tab==='summary'&&($('#tdb')||$('#tvb')))todayRows();if(tab==='reports'&&$('#rdb'))reportRows();if(tab==='analytics')measureBars();placeChoices()},150)});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!S)return;if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();if($('#ldgB'))ldgRows();if(tab==='players'&&$('#plb'))plRows();if(tab==='floor')fitFloor();if(tab==='summary'&&($('#tdb')||$('#tvb')))todayRows();if(tab==='analytics')measureBars();placeChoices()},150)});
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
@@ -1342,25 +1437,50 @@ function editB(k){
 }
 
 /* ---------- reports ---------- */
-let R={p:'month',from:'',to:''},RX=null,RXk='',RC=null;
+let R={p:'month',from:'',to:''},RC=null,rHistory=null,rPending=null;
+const rPeriods=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['lmonth','Last month'],['custom','Custom range']];
 const DAY=864e5,d0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dlab=ts=>new Date(ts).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'});
 function rRange(){
-  const t=d0(Date.now());let a,b=new Date(+t+DAY);
-  if(R.p==='today')a=t;else if(R.p==='yday'){a=new Date(+t-DAY);b=t}
-  else if(R.p==='week')a=new Date(+t-6*DAY);
+  const shift=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const t=d0(Date.now());let a,b=shift(t,1);
+  if(R.p==='today')a=t;else if(R.p==='yday'){a=shift(t,-1);b=t}
+  else if(R.p==='week')a=shift(t,-6);
   else if(R.p==='month')a=new Date(t.getFullYear(),t.getMonth(),1);
   else if(R.p==='lmonth'){a=new Date(t.getFullYear(),t.getMonth()-1,1);b=new Date(t.getFullYear(),t.getMonth(),1)}
-  else{a=d0(R.from?R.from+'T00:00':Date.now());b=new Date(+d0(R.to?R.to+'T00:00':Date.now())+DAY);if(b<=a)b=new Date(+a+DAY)}
+  else{a=R.from?d0(R.from+'T00:00'):t;b=shift(R.to?d0(R.to+'T00:00'):a,1)}
   return[+a,+b];
 }
+function rPeriod(key){
+  if(key==='custom'&&!R.from){
+    const [a,b]=rRange();
+    R.from=ymd(a);R.to=ymd(b-1);
+  }
+  R.p=key;
+  reports();
+}
+function rDate(key,input){
+  if(!input.value||!input.validity.valid){input.value=R[key];return}
+  R[key]=input.value;
+  if(R.from>R.to)R[key==='from'?'to':'from']=input.value;
+  reports();
+}
+function reportLog(){
+  // Online history can overlap the recent bills stored on this device.
+  const older=rHistory&&rHistory.club===CLUB.id?rHistory.rows:[];
+  const entries=new Map();
+  for(const bill of S.log.concat(older)){
+    const key=lkey(bill)||bill;
+    if(!entries.has(key))entries.set(key,bill);
+  }
+  return [...entries.values()];
+}
 function rCalc(){
-  const[a,b]=rRange(),m=new Map();S.log.concat(RX||[]).forEach(l=>{const k=lkey(l)||Math.random();if(!m.has(k))m.set(k,l)});
-  const all=[...m.values()],V={},E={},inR=l=>l.ts>=a&&l.ts<b;
+  const [a,b]=rRange(),all=reportLog(),V={},E={},inR=l=>l.ts>=a&&l.ts<b;
   all.forEach(l=>{if(l.kind==='void')V[l.ref]=l;if(l.kind==='edit'&&(!E[l.ref]||E[l.ref].ts<l.ts))E[l.ref]=l});
   const bills=all.filter(l=>l.kind==='session'&&inR(l)).map(l=>eff(l,E)).sort((x,y)=>x.ts-y.ts),ok=bills.filter(l=>!V[lkey(l)]);
-  const by={cash:0,card:0,online:0,credit:0},days={},tabs={},pl={};
+  const by={cash:0,card:0,online:0,credit:0},days={},tabs=Object.create(null),pl=Object.create(null);
   ok.forEach(l=>{partsOf(l).forEach(q=>by[q.method]+=q.amount);
     const d=ymd(l.ts),D=days[d]=days[d]||{ts:l.ts,n:0,rev:0,cr:0};D.n++;D.rev+=l.amount;D.cr+=partsOf(l).filter(q=>q.method==='credit').reduce((x,q)=>x+q.amount,0);
     const T=tabs[l.table]=tabs[l.table]||{n:0,mins:0,rev:0};T.n++;T.mins+=l.mins||0;T.rev+=l.amount;
@@ -1369,39 +1489,128 @@ function rCalc(){
   return RC={a,b,bills,V,ok,by,days,tabs,pl,coll,rev,mins:ok.reduce((x,l)=>x+(l.mins||0),0),dc:ok.reduce((x,l)=>x+(l.dc||0),0),
     vd:bills.filter(l=>V[lkey(l)]),recv:by.cash+by.card+by.online+coll};
 }
+// A later date selection may finish loading before the previous one.
 function reports(){
-  rDraw();const[a]=rRange(),k=R.p+R.from+R.to;
-  if(RXk!==k&&S.log.length>=1900&&navigator.onLine&&a<S.log[0].ts){RXk=k;$('#rnote').textContent='Loading older bills…';
-    const[x,y]=rRange().map(t=>new Date(t).toISOString());
-    Promise.all([sb.from('bills').select('id,data').gte('closed_at',x).lt('closed_at',y).limit(20000),
-      sb.from('bills').select('id,data').filter('data->>kind','in','(void,edit)').limit(20000)])
-    .then(([p,q])=>{if(p.error||q.error)throw p.error||q.error;RX=p.data.concat(q.data).map(r=>({...r.data,bid:r.id}));if(tab==='reports')rDraw()})
-    .catch(e=>{RXk='';const n=$('#rnote');if(n)n.textContent='Could not load older bills: '+(e.message||e)});}
+  const [a,b]=rRange(),club=CLUB.id,key=[club,a,b].join('|');
+  if(rPending?.key!==key)rPending=null;
+  if(rHistory?.key===key||S.log.length<1900||a>=S.log[0].ts){rDraw();return}
+  if(!navigator.onLine){rDraw('offline');return}
+  rDraw('loading');
+  if(rPending)return;
+  const request={key};
+  rPending=request;
+  const [x,y]=[a,b].map(t=>new Date(t).toISOString());
+  Promise.all([sb.from('bills').select('id,data').eq('club_id',club).gte('closed_at',x).lt('closed_at',y).limit(20000),
+    sb.from('bills').select('id,data').eq('club_id',club).filter('data->>kind','in','(void,edit)').limit(20000)])
+  .then(([p,q])=>{
+    if(rPending!==request)return;
+    if(p.error||q.error)throw p.error||q.error;
+    rHistory={club,key,rows:p.data.concat(q.data).map(r=>({...r.data,bid:r.id}))};
+    rPending=null;
+    if(tab==='reports'&&S&&CLUB?.id===club)rDraw();
+  }).catch(()=>{
+    if(rPending!==request)return;
+    rPending=null;
+    if(tab==='reports'&&S&&CLUB?.id===club)rDraw('error');
+  });
 }
-function rDraw(){
-  ['rd','rt','rp'].forEach(k=>pgSig(k,[R.p,R.from,R.to].join('|')));
-  const c=rCalc(),P=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['lmonth','Last month'],['custom','Custom']];
-  const st=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`,tb=(h,rows,e)=>`<div class="panel wrap"><table><thead><tr>${h}</tr></thead><tbody>${rows||`<tr><td colspan="9" class="mute">${e}</td></tr>`}</tbody></table></div>`;
-  const top=Object.entries(c.pl).filter(([id])=>player(id)).sort((x,y)=>y[1].sp-x[1].sp).slice(0,10);
-  const sd=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`;
-  RD={day:Object.values(c.days).reverse().map(d=>`<tr><td>${new Date(d.ts).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}</td><td class="n">${d.n}</td><td class="n">${money(d.rev)}</td><td class="n">${money(d.cr)}</td></tr>`),
-    tab:Object.entries(c.tabs).sort((x,y)=>y[1].rev-x[1].rev).map(([n,t])=>`<tr><td>${esc(n)}</td><td class="n">${t.n}</td><td class="n">${(t.mins/60).toFixed(1)}</td><td class="n">${money(t.rev)}</td></tr>`),
-    top:Object.entries(c.pl).filter(([id])=>player(id)).sort((x,y)=>y[1].sp-x[1].sp).map(([id,p])=>`<tr><td>${esc(nm(id))}</td><td class="n">${p.v}</td><td class="n">${money(p.sp)}</td></tr>`)};
-  $('#main').innerHTML=`<div class="rtop"><h2>Reports</h2><div class="seg periods">${P.map(([k,l])=>`<button class="${R.p===k?'on':''}" onclick="R.p='${k}';reports()">${l}</button>`).join('')}</div>
-  <div class="row"><span class="mute">${dlab(c.a)} to ${dlab(c.b-1)}</span><button class="btn" onclick="rCSV()">Export to Excel (CSV)</button></div></div>
-  ${R.p==='custom'?`<div class="dates"><label class="date-field">From <input type="date" value="${R.from}" onchange="R.from=this.value;reports()"></label><label class="date-field">To <input type="date" value="${R.to}" onchange="R.to=this.value;reports()"></label></div>`:''}
-  <div class="tip" id="rnote" style="margin:0 0 6px">${S.log.length>=1900&&!navigator.onLine?'Offline: only recent bills are included.':''}</div>
-  <div class="stats s8">${sd('Table revenue',money(c.rev))}${sd('Money received',money(c.recv))}${sd('Sessions',c.ok.length)}${sd('Hours played',(c.mins/60).toFixed(1))}${sd('Udhaar given',money(c.by.credit))}${sd('Udhaar collected',money(c.coll))}${sd('Discounts',money(c.dc))}${sd('Voided',c.vd.length+' · '+money(c.vd.reduce((x,l)=>x+l.amount,0)))}</div>
-  <div class="stats pstrip">${sd('Cash',money(c.by.cash))}${sd('Card',money(c.by.card))}${sd('Online',money(c.by.online))}${sd('Credit (udhaar)',money(c.by.credit))}${sd('Old udhaar collected',money(c.coll))}</div>
-  <div class="rgrid">${[['rd','Day','Sessions','Revenue','On credit'],['rt','Table','Sessions','Hours','Revenue'],['rp','Top players','Visits','Paid','']].map(([k,a,b2,c2,d2])=>`<div class="panel wrap"><table><thead><tr><th>${a}</th><th class="n">${b2}</th><th class="n">${c2}</th>${d2?`<th class="n">${d2}</th>`:''}</tr></thead><tbody id="${k}b"></tbody></table><div id="${k}pg"></div></div>`).join('')}</div>`;
+
+let RD={};
+function rDraw(status=''){
+  const focusId=document.activeElement?.closest('.reports')?document.activeElement.id:'';
+  const c=rCalc(),range=dlab(c.a)+(ymd(c.a)===ymd(c.b-1)?'':' – '+dlab(c.b-1));
+  const crossYear=new Date(c.a).getFullYear()!==new Date(c.b-1).getFullYear();
+  const dayLabel=new Intl.DateTimeFormat([], {weekday:'short',day:'numeric',month:'short',year:crossYear?'numeric':undefined});
+  const days=Object.values(c.days).reverse();
+  const voided=c.vd.reduce((sum,l)=>sum+l.amount,0);
+  const overview=[['Table revenue',money(c.rev)],['Money received',money(c.recv)],['Sessions',c.ok.length],['Hours played',(c.mins/60).toFixed(1)]];
+  const payments=[['Cash',c.by.cash],['Card',c.by.card],['Online',c.by.online],['Udhaar given',c.by.credit,'r-credit'],['Udhaar collected',c.coll,'r-accent']];
+  const note={
+    loading:'Loading older bills…',
+    offline:'Offline. Only recent bills are included in this report and export.',
+    error:'Older bills could not be loaded. The totals may be incomplete. <button class="btn sm" onclick="reports()">Retry</button>'
+  };
+  RD={
+    rd:{title:'Daily activity',cols:['Day','Sessions','Revenue','Udhaar given'],value:2,
+      info:days.length?days.length+(days.length===1?' active day':' active days'):'',
+      empty:'No sessions in this period.',rows:days.map(d=>[dayLabel.format(d.ts),d.n,d.rev,d.cr])},
+    rt:{title:'Table performance',cols:['Table','Sessions','Hours','Revenue'],value:3,
+      empty:'No tables used in this period.',rows:Object.entries(c.tabs).sort((x,y)=>y[1].rev-x[1].rev)
+        .map(([name,t])=>[name,t.n,(t.mins/60).toFixed(1),t.rev])},
+    rp:{title:'Top players',cols:['Player','Visits','Spent'],value:2,
+      empty:'No regular players billed in this period.',rows:Object.entries(c.pl).filter(([id])=>player(id))
+        .sort((x,y)=>y[1].sp-x[1].sp).map(([id,p])=>[nm(id),p.v,p.sp])}
+  };
+  function table(key){
+    const {title,info,cols}=RD[key];
+    pgSig(key,[CLUB.id,c.a,c.b].join('|'));
+    return `<section class="r-box r-table" aria-labelledby="${key}-heading">
+      <div class="r-table-head"><h3 id="${key}-heading">${title}</h3>${info?`<span>${info}</span>`:''}</div>
+      <div class="wrap"><table aria-labelledby="${key}-heading">
+        <thead><tr>${cols.map((name,i)=>`<th scope="col" class="${i?'n':''}">${name}</th>`).join('')}</tr></thead>
+        <tbody id="${key}b"></tbody>
+      </table></div>
+      <div id="${key}pg"></div>
+    </section>`;
+  }
+  $('#main').innerHTML=`<div class="reports">
+    <div class="rtop">
+      <div class="r-title"><h2>Reports</h2><div class="r-range" aria-live="polite">${range}</div></div>
+      <button class="btn r-export" id="report-export" onclick="rCSV()" ${status==='loading'?'disabled':''} aria-label="Export to Excel (CSV)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span class="r-long">Export to Excel (CSV)</span><span class="r-compact">Export CSV</span>
+      </button>
+    </div>
+    <div>
+      <div class="periods" role="group" aria-label="Report period">
+        ${rPeriods.map(([key,label])=>`<button id="period-${key}" aria-pressed="${R.p===key}" onclick="rPeriod('${key}')">${label}</button>`).join('')}
+      </div>
+      ${R.p==='custom'?`<div class="dates">
+        <label>From <input id="r-from" type="date" value="${R.from}" onchange="rDate('from',this)"></label>
+        <label>To <input id="r-to" type="date" value="${R.to}" onchange="rDate('to',this)"></label>
+      </div>`:''}
+      <div id="rnote" role="status">${note[status]||''}</div>
+    </div>
+    <dl class="r-summary" aria-label="Overview">
+      ${overview.map(([k,v])=>`<div class="r-box"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+    </dl>
+    <div class="r-middle">
+      ${table('rd')}
+      <div class="r-aside">
+        <section class="r-box r-payments">
+          <h3>Payment breakdown</h3>
+          <dl>${payments.map(([label,amount,cls])=>`<div class="${cls||''}"><dt>${label}</dt><dd>${money(amount)}</dd></div>`).join('')}</dl>
+        </section>
+        <section class="r-box r-adjust">
+          <h3>Adjustments</h3>
+          <dl>
+            <div><dt>Discounts</dt><dd>${money(c.dc)}</dd></div>
+            <div><dt>${c.vd.length} voided bill${c.vd.length===1?'':'s'}</dt><dd class="${c.vd.length?'r-void':''}">${money(voided)}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+    <div class="r-bottom">${table('rt')}${table('rp')}</div>
+  </div>`;
   reportRows();
+  if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
 }
-let RD={day:[],tab:[],top:[]};
 function reportRows(){
-  const L=[['rd',RD.day,4,'No bills in this period.'],['rt',RD.tab,4,'No tables used in this period.'],['rp',RD.top,3,'No regular players billed.']];
-  const draw=n=>L.forEach(([k,A,cols,e])=>{const st=pgStart(k,A.length,n);$(`#${k}b`).innerHTML=A.length?A.slice(st,st+n).join(''):`<tr><td colspan="${cols}" class="mute">${e}</td></tr>`;$(`#${k}pg`).innerHTML=pgBar(k,A.length,n,st,'reportRows')});
-  const mx=Math.max(1,...L.map(x=>x[1].length));
-  if(innerWidth>900)fitList(docOver,draw,mx,2,40);else draw(10);
+  // Keep page lengths stable as the sections stack or the viewport changes.
+  for(const [key,{rows,cols,value,empty}] of Object.entries(RD)){
+    const n=key==='rd'?5:8,start=pgStart(key,rows.length,n);
+    const row=cells=>'<tr>'+cells.map((v,i)=>{
+      if(!i)return `<td>${esc(v)}</td>`;
+      const credit=key==='rd'&&i===3;
+      let cls='n';
+      if(i===value)cls+=key==='rt'?' r-value':' r-value r-accent';
+      if(credit&&v)cls+=' r-credit';
+      const display=(i===value||credit)?money(v):esc(v);
+      return `<td class="${cls}"><span class="r-cell-label" aria-hidden="true">${cols[i]} </span>${display}</td>`;
+    }).join('')+'</tr>';
+    $('#'+key+'b').innerHTML=rows.length?rows.slice(start,start+n).map(row).join(''):`<tr><td class="r-none" colspan="${cols.length}">${empty}</td></tr>`;
+    $('#'+key+'pg').innerHTML=pgBar(key,rows.length,n,start,'reportRows');
+  }
 }
 function rCSV(){
   const c=RC||rCalc(),q=v=>{v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nmM={cash:'Cash',card:'Card',online:'Online',credit:'Credit'};
@@ -1428,8 +1637,7 @@ const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hlab=h=>(h%12||12)+(h<12?'a
 const alab=(ts,g)=>new Date(ts).toLocaleDateString([], g==='month'?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'});
 
 function aBills(){
-  const m=new Map();S.log.concat(RX||[]).forEach(l=>{const k=lkey(l)||Math.random();if(!m.has(k))m.set(k,l)});
-  const all=[...m.values()],V={},E={};
+  const all=reportLog(),V={},E={};
   all.forEach(l=>{if(l.kind==='void')V[l.ref]=l;if(l.kind==='edit'&&(!E[l.ref]||E[l.ref].ts<l.ts))E[l.ref]=l});
   return all.filter(l=>l.kind==='session').map(l=>eff(l,E)).filter(l=>!V[lkey(l)]);
 }
