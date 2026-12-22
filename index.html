@@ -153,6 +153,33 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cbl div[role=option].hi,#hpList .chk:focus-within{
   background:color-mix(in srgb,var(--chalk) 13%,var(--panel));
   box-shadow:inset 3px 0 var(--chalk)}
+/* Keyboard navigation */
+#key-help{margin-right:-12px}
+#key-help svg{width:23px;height:23px}
+#key-guide{color:var(--text);background:var(--panel);width:min(660px,94vw);max-height:90dvh;overflow:auto;
+  border:1px solid var(--line);border-radius:var(--r3);padding:20px 22px;box-shadow:0 18px 90px #0004}
+#key-guide::backdrop{background:#050912a8}
+#key-guide h2{margin:0;font-size:26px}
+#key-guide h3{margin:16px 0 6px;font-size:13px;letter-spacing:.07em;color:var(--accent);text-transform:uppercase}
+#key-guide dl{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:9px 16px;margin:0}
+#key-guide dd{margin:0;font-size:15px}
+#key-guide dt{display:flex;align-items:center;gap:4px;color:var(--mute)}
+#key-guide kbd,#nav button[data-key]::after{font:600 14px/1.5 Barlow,system-ui,sans-serif;background:var(--panel2);
+  color:var(--text);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;min-width:24px;text-align:center;padding:0 5px}
+.key-tabs{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px}
+.key-tabs span{display:flex;align-items:center;gap:6px}
+#key-guide .chk{border-top:1px solid var(--line);padding-top:14px;margin:15px 0 0}
+#key-guide .tip{margin-top:6px}
+#main :is(.card,.prow,.sitem,.r-summary,section,tr):focus-visible{outline:3px solid var(--chalk);outline-offset:-3px}
+#main :is(.card,.prow,.sitem,tr,.r-summary,.r-box,button){scroll-margin-block:calc(var(--hh,64px) + 10px) calc(var(--nb,0px) + 10px)}
+@media(min-width:1320px) and (any-pointer:fine){
+  body:not(.no-letter-keys) #nav button[data-key]::after{content:attr(data-key);font-size:11px;
+    min-width:17px;padding:0 3px;line-height:1.4;color:var(--mute);border-bottom-width:1px}
+}
+.no-letter-keys .session-keys,.no-letter-keys .session-head kbd{display:none}
+@media(max-width:1180px){#key-help{margin-right:-6px}}
+@media(max-width:970px){#key-help{display:none}}
+@media(max-width:530px){#key-guide{padding:14px}#key-guide dl{gap:8px}#key-guide dd{font-size:14px}}
 .session-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .session-head h2{margin:0}
 .session-keys{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
@@ -710,10 +737,40 @@ html.snapY:has(.drw){scroll-snap-type:none}
   <div class="sp"></div>
   <div class="sync" id="sync"></div>
   <div class="clock" id="clock"></div>
+  <button class="iconbtn" id="key-help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" aria-haspopup="dialog" onclick="keyGuide()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.5M9.5 9h.5M14 9h.5M18.5 9h.5M5 12h.5M9.5 12h.5M14 12h.5M18.5 12h.5M8 15h8"/></svg>
+  </button>
   <button class="iconbtn" onclick="openSettings()" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
 <main id="main"></main>
 <div id="modal"></div>
+<dialog id="key-guide" aria-labelledby="key-title">
+  <div class="mh"><h2 id="key-title">Keyboard shortcuts</h2>
+    <button autofocus class="iconbtn" aria-label="Close shortcuts" onclick="this.closest('dialog').close()">✕</button></div>
+  <h3>Switch screens</h3>
+  <div class="key-tabs"></div>
+  <h3>Move and select</h3>
+  <dl>
+    <dt><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dt><dd>Left, down, up, right. Arrow keys work too.</dd>
+    <dt><kbd>Space</kbd> or <kbd>Enter</kbd></dt><dd>Activate the focused card or button</dd>
+    <dt><kbd>U</kbd><kbd>I</kbd></dt><dd>Previous or next page of results</dd>
+    <dt><kbd>/</kbd> or <kbd>W</kbd></dt><dd>Search players from any main screen</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Leave search, dismiss a list or close a dialog</dd>
+    <dt><kbd>Tab</kbd></dt><dd>Next control. Hold Shift to go back.</dd>
+  </dl>
+  <h3>Quick actions</h3>
+  <dl>
+    <dt><kbd>E</kbd></dt><dd id="key-action"></dd>
+    <dt><kbd>N</kbd> or <kbd>0</kbd>–<kbd>9</kbd></dt><dd>On Tables, find a free table by name or number</dd>
+    <dt><kbd>H</kbd><kbd>W</kbd><kbd>1</kbd><kbd>2</kbd></dt><dd>In a new session, choose hourly, walk-ins, 1v1 or 2v2</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Start the new session</dd>
+    <dt><kbd>1</kbd><kbd>2</kbd> or <kbd>P</kbd></dt><dd>In a live session, focus a losing side or Pause / Resume. Press Space to confirm.</dd>
+    <dt><kbd>B</kbd></dt><dd>In a live session, review the bill before payment</dd>
+    <dt><kbd>?</kbd></dt><dd>Show or hide this guide</dd>
+  </dl>
+  <label class="chk"><input type="checkbox" id="key-enabled"> Enable single-key shortcuts on this device</label>
+  <div class="tip">Letters and numbers type normally inside fields. Arrow keys and Tab still work with shortcuts off.</div>
+</dialog>
 <script src="assets/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -919,7 +976,11 @@ addEventListener('storage',e=>{
 });
 function openSettings(){setSec=null;go('settings')}
 function settingsM(){closeM();tab='settings';render()}
-function setOpen(k){setSec=k;render();scrollTo(0,0)}
+function setOpen(k){
+  const keyboard=document.activeElement.matches('.sitem:focus-visible,.back:focus-visible');
+  setSec=k;render();scrollTo(0,0);
+  if(keyboard)keyFocus(visibleKeys('.sitem.on')[0]||$('.scontent .back'));
+}
 const SET_SECS=[['club','Club'],['tables','Tables and rooms'],['rates','Rates and billing'],['device','This device'],['data','Data'],['account','Account']];
 function settings(){
   measureBars();
@@ -949,6 +1010,8 @@ function secTables(){
 function secDevice(){
   const on=navigator.onLine;
   return `${appearancePanel()}
+  <div class="panel"><b>Keyboard navigation</b><div class="tip">Use the home row to switch screens, browse tables and find players.</div>
+    <button class="btn mt" aria-haspopup="dialog" onclick="keyGuide()">Keyboard shortcuts</button></div>
   <div class="panel"><b>Install the app</b>${deferredInstall?'<div class="tip">Add CueClub to this device so it opens like a normal app.</div><button class="btn pri mt" onclick="installApp()">Install CueClub</button>':'<div class="tip">On Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}</div>
   <div class="panel"><b>Connection and updates</b><div class="tip" id="device-connection"><span style="color:${on?'var(--free)':'var(--pause)'}">●</span> ${on?'Online. Changes upload automatically.':'Offline. Changes are kept on this device and upload when you reconnect.'}${lastLoad?'<br>Last loaded from the cloud at '+new Date(lastLoad).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.':''}</div>
   <button class="btn mt" onclick="location.reload()">Reload the app</button><div class="tip">Reloading fetches the newest version of CueClub when you are online. Rate and table changes made on another device also appear after a reload.</div></div>`;
@@ -1184,10 +1247,11 @@ function closeM(){
   $('#modal').innerHTML='';openId=null;
   $('header').inert=$('#main').inert=false;
   if(dialogTrigger?.isConnected)dialogTrigger.focus({preventScroll:true});
+  else if(dialogTrigger?.closest('[data-nav-id]')&&S&&keyRows[tab])keyHome();
   dialogTrigger=null;
 }
 document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented)return;
+  if(e.defaultPrevented||e.isComposing||guide.open)return;
   const box=$('#modal .modal')||$('.drw');
   if(!box)return;
   if(e.key==='Escape'){e.preventDefault();if(box.classList.contains('drw'))aDrw(0);else closeM()}
@@ -1207,14 +1271,22 @@ function drawNav(){
   document.body.classList.remove('auth');
   if(CLUB)$('.brand').title=CLUB.name;
   if(CLUB)$('.brand').innerHTML=`${LOGO}<span class="bt"><span class="cn">${esc(CLUB.name)}</span><small>CueClub</small></span>`;
-  const tabs=[['floor','Tables'],['players','Players'],['summary','Today'],['reports','Reports'],['analytics','Analytics']];
-  $('#nav').innerHTML=tabs.map(([k,l])=>`<button title="${l}" aria-label="${l}" aria-current="${tab===k?'page':'false'}" class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
+  const tabs=keyScreens.filter(([,k])=>k!=='settings');
+  $('#nav').innerHTML=tabs.map(([key,k,l])=>`<button data-key="${key.toUpperCase()}" title="${l}" aria-label="${l}" aria-current="${tab===k?'page':'false'}" class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
   const g=document.querySelector('.iconbtn[aria-label="Settings"]');if(g)g.setAttribute('aria-pressed',tab==='settings');
+  showKeyHints();
 }
 function go(k){
   aDrawer=0;tab=k;render();window.scrollTo(0,0);
 }
-function render(){if(!S)return;document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();({floor,players,summary,reports,analytics:analyticsView,settings}[tab])();save()}
+function render(){
+  if(!S)return;
+  const row=document.activeElement.closest('[data-nav-id]');
+  document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();
+  ({floor,players,summary,reports,analytics:analyticsView,settings}[tab])();
+  if(row&&((tab==='floor'&&row.matches('.card'))||(tab==='players'&&row.matches('.prow'))))keyHome();
+  save();
+}
 
 const isRoom=t=>!!((S.rates.rooms||{})[t.dbid]);
 function tableArt(t){
@@ -1293,7 +1365,25 @@ function fitFloor(){
   const draw=r=>{const n=r*cols,st=pgStart('fl',cards.length,n);cards.forEach((c,i)=>c.style.display=(i>=st&&i<st+n)?'':'none');pg.innerHTML=pgBar('fl',cards.length,n,st,'fitFloor')};
   draw(rows);while(rows>1&&docOver()){rows--;draw(rows)}
 }
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!S)return;if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();if($('#ldgB'))ldgRows();if(tab==='players'&&$('#plb'))plRows();if(tab==='floor')fitFloor();if(tab==='summary'&&($('#tdb')||$('#tvb')))todayRows();if(tab==='analytics')measureBars();placeChoices()},150)});
+let rzT;addEventListener('resize',()=>{
+  clearTimeout(rzT);rzT=setTimeout(()=>{
+    if(!S||document.body.classList.contains('auth'))return;
+    const active=document.activeElement;
+    const row=active.closest('#tdb tr,#tvb tr');
+    const index=row?.sectionRowIndex;
+    if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();
+    if($('#ldgB'))ldgRows();
+    if(tab==='players'&&$('#plb'))plRows();
+    if(tab==='floor')fitFloor();
+    if(tab==='summary'&&($('#tdb')||$('#tvb')))todayRows();
+    if(tab==='analytics')measureBars();
+    placeChoices();
+    if(!guide.open&&!$('#modal .modal')){
+      if(row)keyFocus(keyItems()[index]||keyItems()[0]);
+      else if(active.closest('[data-nav-id]')&&(!active.isConnected||!active.getClientRects().length))keyHome();
+    }
+  },150);
+});
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
@@ -1305,7 +1395,7 @@ function floor(){
   ${!S.tables.length?'<div class="panel empty"><b>No tables yet</b><button class="btn pri mt" onclick="tab=\'settings\';setOpen(\'tables\')">Add a table</button></div>':''}
   <div class="grid" id="fgrid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
-    return `<div class="card ${t.status}" role="button" tabindex="0" onclick="tapTable(${t.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapTable(${t.id})}">
+    return `<div class="card ${t.status}" data-nav-id="${esc(t.dbid)}" role="button" tabindex="0" onclick="tapTable(${t.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapTable(${t.id})}">
       ${tableArt(t)}
       <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Room · ':''}${t.type==='snooker'?'Snooker':'Pool'}${live&&s.mode==='frame'?' · '+s.fmt:''}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
       ${live?(s.mode==='frame'?`<div class="frow"><div class="time" data-tm="${t.id}">${s.fl.length+' frame'+(s.fl.length===1?'':'s')}</div><div class="amt" data-amt="${t.id}">${money(cost(t))}</div></div>${frameBar(t)}`
@@ -1327,13 +1417,16 @@ function players(){
   if(!$('#modal').firstChild&&matchMedia('(pointer:fine)').matches){const i=$('#psq');i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}
 }
 function plKey(e){
-  if(e.key==='Enter'){const p=plist(F.pl)[0];if(p)profileM(p.id)}
-  else if(e.key==='Escape'){F.pl.q='';e.target.value='';plRows()}
+  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Enter'){e.preventDefault();if(!e.repeat)$('#plb .prow')?.click()}
+  else if(e.key==='Escape'){
+    e.preventDefault();F.pl.q='';e.target.value='';plRows();keyHome();
+  }
 }
 function plRows(){
   const L=plist(F.pl),seen=seenMap();pgSig('pl',F.pl.q+'|'+F.pl.sort+'|'+F.pl.owe);
   $('#pcount').textContent=(F.pl.q||F.pl.owe)?L.length+' of '+S.players.length+' players':S.players.length+' players. Tap one to open.';
-  const row=p=>`<div class="prow" role="button" tabindex="0" onclick="profileM('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();profileM('${p.id}')}">${avatar(p,44)}<div class="pmain"><b>${esc(p.name)}</b><span>${esc(p.phone||'No phone')}</span></div><div class="pm"><div class="pc">${seen[p.id]?'<i class="lb">Played </i>'+ago(seen[p.id]):'<span class="zero">Never played</span>'}</div><div class="pc n">${p.visits}<i class="lb"> visits</i></div><div class="pc n">${money(p.spent)}</div></div><div class="pc n ${p.bal?'neg':'zero'}">${money(p.bal)}</div></div>`,empty=`<div class="empty"><b>${S.players.length?'No players match':'No players yet'}</b>${S.players.length?'Check the spelling, or clear the filters.':'Tap “+ Add player” to add your first regular.'}</div>`;
+  const row=p=>`<div class="prow" data-nav-id="${esc(p.id)}" role="button" tabindex="0" onclick="profileM('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();profileM('${p.id}')}">${avatar(p,44)}<div class="pmain"><b>${esc(p.name)}</b><span>${esc(p.phone||'No phone')}</span></div><div class="pm"><div class="pc">${seen[p.id]?'<i class="lb">Played </i>'+ago(seen[p.id]):'<span class="zero">Never played</span>'}</div><div class="pc n">${p.visits}<i class="lb"> visits</i></div><div class="pc n">${money(p.spent)}</div></div><div class="pc n ${p.bal?'neg':'zero'}">${money(p.bal)}</div></div>`,empty=`<div class="empty"><b>${S.players.length?'No players match':'No players yet'}</b>${S.players.length?'Check the spelling, or clear the filters.':'Tap “+ Add player” to add your first regular.'}</div>`;
   const draw=n=>{const st=pgStart('pl',L.length,n);$('#plb').innerHTML=L.length?L.slice(st,st+n).map(row).join(''):empty;$('#plpg').innerHTML=pgBar('pl',L.length,n,st,'plRows')};
   if(innerWidth<=700)draw(8);else fitList(docOver,draw,L.length,2,80);
 }
@@ -1945,35 +2038,257 @@ function chooseFreeTable(initial=''){
   filter();query.focus();
 }
 
+/* ---------- keyboard navigation ---------- */
+const keyScreens=[
+  ['a','floor','Tables'],['s','players','Players'],['d','summary','Today'],
+  ['f','reports','Reports'],['g','analytics','Analytics'],['q','settings','Settings']
+];
+let letterKeys=true;
+try{letterKeys=localStorage.getItem('cueclub-letter-keys')!=='off'}catch{}
+const guide=$('#key-guide'),enableKeys=$('#key-enabled');
+const keyRows={floor:'#fgrid .card',players:'#plb .prow',summary:'#tdb tr,#tvb tr',
+  reports:'.r-summary,.r-table,.r-payments,.r-adjust',analytics:'.asec',settings:'.snav .sitem'};
+const keyControls='button:enabled,a[href],summary,input:enabled,textarea:enabled,select:enabled';
+const keyLast={};
+const visibleKeys=(selector,root=document)=>[...root.querySelectorAll(selector)].filter(el=>el.getClientRects().length&&!el.closest('[inert]'));
+const keyItems=()=>visibleKeys(keyRows[tab]||'#main h2');
+function keyGuide(){
+  if(guide.open){guide.close();return}
+  enableKeys.checked=letterKeys;
+  $('#key-action').textContent={
+    floor:'Tables · Start a new session',players:'Players · Add a player',
+    summary:'Today · Switch between bills and edit history',reports:'Reports · Focus the current period',
+    analytics:'Analytics · Open the filters',settings:'Settings · Enter the highlighted section'
+  }[tab];
+  guide.showModal();guide.scrollTop=0;
+}
+guide.querySelector('.key-tabs').innerHTML=keyScreens.map(([key,,title])=>
+  '<span><kbd>'+key.toUpperCase()+'</kbd>'+title+'</span>').join('');
+guide.addEventListener('click',e=>{
+  const b=guide.getBoundingClientRect();
+  if(e.target===guide&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))guide.close();
+});
+function showKeyHints(){
+  document.body.classList.toggle('no-letter-keys',!letterKeys);
+  for(const [i,[key,screen,name]] of keyScreens.entries()){
+    const el=screen==='settings'?$('header [aria-label="Settings"]'):$('#nav').children[i];
+    if(!el)continue;
+    el.title=letterKeys?name+' ('+key.toUpperCase()+')':name;
+    if(letterKeys)el.setAttribute('aria-keyshortcuts',key);else el.removeAttribute('aria-keyshortcuts');
+  }
+  $('#key-help').title=letterKeys?'Keyboard shortcuts (?)':'Keyboard shortcuts';
+  if(letterKeys)$('#key-help').setAttribute('aria-keyshortcuts','Shift+/');
+  else $('#key-help').removeAttribute('aria-keyshortcuts');
+}
+enableKeys.onchange=()=>{
+  letterKeys=enableKeys.checked;
+  try{localStorage.setItem('cueclub-letter-keys',letterKeys?'on':'off')}catch{toast('Shortcut preference saved for this session only')}
+  showKeyHints();
+};
+document.addEventListener('focusin',e=>{
+  const row=e.target.closest('[data-nav-id]');
+  if(row)keyLast[tab]=row.dataset.navId;
+});
+function keyFocus(el,block='nearest'){
+  if(!el||!el.getClientRects().length||el.closest('[inert]'))return;
+  if(el.tabIndex<0&&!el.hasAttribute('tabindex'))el.tabIndex=-1;
+  el.focus({preventScroll:true});
+  if(el.closest('header'))return;
+  el.scrollIntoView({block,inline:'nearest',behavior:'instant'});
+}
+function keyHome(){
+  const rows=keyItems();
+  const start={reports:'.periods [aria-pressed=true]',settings:'.sitem.on',analytics:'.atool .fchip.on'};
+  const preferred=start[tab]&&visibleKeys(start[tab])[0];
+  keyFocus(preferred||rows.find(el=>el.dataset.navId&&el.dataset.navId===keyLast[tab])||rows[0]||$('#main .btn.pri')||$('#main button'));
+}
+function keySwitch(screen){
+  if(screen==='settings'&&(tab!==screen||!$('.snav')?.getClientRects().length))openSettings();
+  else if(tab!==screen)go(screen);
+  keyHome();
+}
+function keyBackToSettings(){
+  const section=$('.sitem.on')?.dataset.section;
+  if(!$('.snav').getClientRects().length)setOpen(null);
+  keyFocus(visibleKeys('.sitem').find(b=>b.dataset.section===section)||$('.sitem.on'));
+}
+function keySearch(){
+  if(tab!=='players')go('players');
+  const field=$('#psq');keyFocus(field);field.select();
+}
+function keySetting(item){
+  const chosen=item?.closest('.sitem')||$('.sitem.on');
+  if(chosen&&(!chosen.classList.contains('on')||!$('.scontent').getClientRects().length))chosen.click();
+  const controls=visibleKeys(keyControls,$('.scontent')).filter(el=>!el.classList.contains('back'));
+  keyFocus(controls.find(el=>el.matches('.mode-btn[aria-pressed=true]'))||controls[0]||$('.scontent'));
+}
+function keyPage(step,box){
+  const focus=document.activeElement;
+  const host=box||focus.closest('.r-table')||({floor:$('#fpg'),players:$('#plpg'),summary:$('#tdpg')})[tab];
+  if(!host)return false;
+  const button=visibleKeys(step>0?'.pg button:last-child:enabled':'.pg button:first-child:enabled',host)[0];
+  if(!button)return false;
+  button.click();
+  if(!box){
+    const rows=keyItems();
+    keyFocus(tab==='reports'?host:rows[step>0?0:rows.length-1]);
+  }
+  return true;
+}
+function keyStep(items,el,d){
+  const i=items.indexOf(el);
+  const n=i<0?(d>0?0:items.length-1):Math.max(0,Math.min(items.length-1,i+d));
+  keyFocus(items[n]);
+}
+// Prefer the next control in the same row or column, even in a wrapped grid.
+function keyNearby(items,el,dir){
+  if(!items.includes(el)){keyFocus(items[0]);return}
+  const side=dir==='h'||dir==='l',sign=dir==='l'||dir==='j'?1:-1;
+  const pos=node=>{
+    const r=node.getBoundingClientRect();
+    return side?[r.left+r.width/2,r.top+r.height/2,r.height]:[r.top+r.height/2,r.left+r.width/2,r.width];
+  };
+  const [x,y,w]=pos(el);
+  let best=null,score=Infinity;
+  for(const item of items){
+    const [a,b,v]=pos(item),along=sign*(a-x),cross=Math.abs(b-y);
+    if(along<4)continue;
+    const cost=along+cross*.5+(cross>=(v+w)/2?10000:0);
+    if(cost<score){best=item;score=cost}
+  }
+  keyFocus(best);
+}
+function keyMove(dir,el,box){
+  const side=dir==='h'||dir==='l',d=dir==='h'||dir==='k'?-1:1;
+  if(box){
+    if(el===box&&box.querySelector('.mg .row2 button:enabled')){
+      keyFocus(box.querySelector('.mg .row2 button:enabled'));return;
+    }
+    keyNearby(visibleKeys(keyControls,box),el,dir);return;
+  }
+  const rows=keyItems(),row=el.closest(keyRows[tab]),i=rows.indexOf(row);
+  if(tab==='floor'){
+    if(!row){keyHome();return}
+    const cols=getComputedStyle($('#fgrid')).gridTemplateColumns.split(' ').length;
+    let n=i+d*(side?1:cols);
+    if(n>=rows.length&&!side&&Math.floor(i/cols)<Math.floor((rows.length-1)/cols))n=rows.length-1;
+    if(rows[n])keyFocus(rows[n]);else keyPage(d);
+  }else if(tab==='settings'){
+    if(el.closest('.scontent')){
+      if(el.classList.contains('back')&&dir==='h'){el.click();keyHome();return}
+      const controls=visibleKeys(keyControls,$('.scontent'));
+      keyNearby(controls,el,dir);
+    }else if(dir==='l')keySetting(row);
+    else if(!side)keyStep(rows,row,d);
+  }else if(tab==='summary'&&side&&row){
+    const buttons=visibleKeys('button:enabled',row);
+    keyStep([row,...buttons],el,d);
+  }else if(side){
+    const selector={players:'.ptool .fchip',summary:'.tgrid .fchip',reports:'.periods button',analytics:'.atool .fchip'}[tab];
+    const buttons=visibleKeys(selector);
+    keyStep(buttons,buttons.includes(el)?el:buttons.find(b=>b.matches('.on,[aria-pressed=true]')),d);
+  }else{
+    if(i>=0&&!rows[i+d]){
+      if(keyPage(d))return;
+      if(d<0&&tab==='players')keySearch();
+      else if(d<0&&tab==='summary')keyFocus($('.tgrid .fchip.on'));
+      else if(d<0&&['reports','analytics'].includes(tab))keyHome();
+      return;
+    }
+    keyFocus(rows[i<0?0:i+d],tab==='analytics'?'start':'nearest');
+  }
+}
+function keyAction(el){
+  switch(tab){
+    case 'floor':chooseFreeTable();break;
+    case 'players':addPM();break;
+    case 'summary':$('.tgrid .fchip:not(.on)')?.click();keyHome();break;
+    case 'reports':keyHome();break;
+    case 'analytics':aDrw(1);break;
+    case 'settings':keySetting(el);break;
+  }
+}
+// Leave native controls and editor shortcuts alone. Navigation never submits a form.
 document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.isComposing||e.altKey||e.shiftKey||!S||tab!=='floor'||!$('#fgrid'))return;
-  const key=e.key.toLowerCase(),box=$('#modal .modal');
-  if(e.repeat&&key==='enter'&&box?.classList.contains('mstart')){e.preventDefault();return}
+  if(e.repeat&&e.key==='Enter'&&!e.isComposing&&S&&!document.body.classList.contains('auth')&&
+    e.target.closest('button,[role="button"]')){e.preventDefault();e.stopPropagation()}
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.altKey||!S||document.body.classList.contains('auth')||!$('#nav button'))return;
+  const key=e.key.toLowerCase(),el=e.target,box=$('#modal .modal')||$('.drw');
+  const start=box?.classList.contains('mstart');
+  if(guide.open){
+    if(key==='?'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){e.preventDefault();guide.close()}
+    return;
+  }
   if(e.ctrlKey||e.metaKey){
-    if(box?.classList.contains('mstart')&&key==='enter'){
+    if(start&&key==='enter'&&!e.shiftKey){
       e.preventDefault();
-      if(pickMode==='hour'&&e.target.matches('#hourBox input[type=search]')&&e.target.value.trim()){
+      if(e.repeat)return;
+      if(pickMode==='hour'&&el.matches('#hourBox input[type=search]')&&el.value.trim()){
         toast('Press Enter to select a player or clear the search');return;
       }
       startS(curT.id);
     }
     return;
   }
-  if(e.target.isContentEditable||e.target.closest('input,select,textarea,[contenteditable]'))return;
-  if(!box){
-    if(key==='n'||/^\d$/.test(key)){
+  if(el.isContentEditable||el.closest('input,select,textarea,[contenteditable],[role="textbox"]')){
+    if(el.id==='psq'&&!box&&!e.shiftKey&&key==='arrowdown'){e.preventDefault();keyFocus(keyItems()[0])}
+    if(!box&&key==='escape'&&el.closest('.scontent,.ptool,.reports,.asec')){
       e.preventDefault();
-      if(!e.repeat)chooseFreeTable(key==='n'?'':key);
+      if(tab==='settings')keyBackToSettings();else keyHome();
     }
     return;
   }
-  if(!box.classList.contains('mstart')||e.repeat)return;
-  if(key==='h'||key==='w'){
-    e.preventDefault();seg('hour');
-    $(key==='w'?'#ex':'#hourBox input[type=search]').focus();
-  }else if(['f','1','2'].includes(key)){
-    e.preventDefault();seg('frame');fmt(key==='2'?'2v2':'1v1');$('#a1q').focus();
+  if(letterKeys&&key==='?'){e.preventDefault();if(!e.repeat)keyGuide();return}
+  if(e.shiftKey)return;
+  if(key==='escape'&&!box){
+    if(tab==='settings'&&el.closest('.scontent')){
+      keyBackToSettings();
+    }else if(el.closest('.card button'))keyFocus(el.closest('.card'));
+    else if(el.closest('tr button'))keyFocus(el.closest('tr'));
+    return;
   }
+  if(!box&&tab==='summary'&&el.matches('#tdb tr,#tvb tr')&&(key==='enter'||key===' ')){
+    e.preventDefault();keyFocus(el.querySelector('button:last-child'));return;
+  }
+  if(!box&&el.matches('.fchip')&&(key==='enter'||key===' ')){
+    e.preventDefault();el.click();
+    if(!$('.drw'))keyFocus($('#main .fchip.on'));
+    return;
+  }
+  if(start&&letterKeys&&['h','w','1','2','f'].includes(key)){
+    e.preventDefault();
+    if(e.repeat)return;
+    if(key==='h'||key==='w'){
+      seg('hour');$(key==='w'?'#ex':'#hourBox input[type=search]').focus();
+    }else{
+      seg('frame');fmt(key==='2'?'2v2':'1v1');$('#a1q').focus();
+    }
+    return;
+  }
+  const dir=({arrowleft:'h',arrowdown:'j',arrowup:'k',arrowright:'l'})[key]||
+    (letterKeys&&['h','j','k','l'].includes(key)?key:null);
+  if(dir){e.preventDefault();keyMove(dir,el,box);return}
+  if(key==='pageup'||key==='pagedown'||(letterKeys&&(key==='u'||key==='i'))){
+    if(keyPage(key==='i'||key==='pagedown'?1:-1,box))e.preventDefault();
+    return;
+  }
+  if(!letterKeys||e.repeat)return;
+  if(box){
+    if(box.querySelector('.mf .pri')&&box.querySelector('[data-tm]')){
+      const row=box.querySelector('.mg>div:first-child .row2');
+      if(key==='b'){e.preventDefault();box.querySelector('.mf .pri').click()}
+      else if((key==='1'||key==='2')&&row?.children.length>=2){e.preventDefault();keyFocus(row.children[Number(key)-1])}
+      else if(key==='p'&&row?.children.length===1){e.preventDefault();keyFocus(row.firstElementChild)}
+    }
+    return;
+  }
+  const screen=keyScreens.find(([letter])=>letter===key);
+  if(screen){e.preventDefault();keySwitch(screen[1])}
+  else if(key==='/'||key==='w'){e.preventDefault();keySearch()}
+  else if(key==='e'||(key==='n'&&['floor','players'].includes(tab))){e.preventDefault();keyAction(el)}
+  else if(tab==='floor'&&/^\d$/.test(key)){e.preventDefault();chooseFreeTable(key)}
 });
 
 function tapTable(id){
