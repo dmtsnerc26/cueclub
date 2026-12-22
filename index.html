@@ -153,6 +153,83 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cbl div[role=option].hi,#hpList .chk:focus-within{
   background:color-mix(in srgb,var(--chalk) 13%,var(--panel));
   box-shadow:inset 3px 0 var(--chalk)}
+/* Cashier view and table actions */
+header button[hidden],body.cashier .full-only,body:not(.cashier) .counter-only{display:none!important}
+.counter-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.counter-setting>div{flex:1 1 250px}.counter-setting .tip{margin-top:4px}
+#cashier-on,#cashier-menu{color:var(--accent);background:color-mix(in srgb,var(--chalk) 9%,var(--panel));
+  border-color:color-mix(in srgb,var(--chalk) 36%,var(--line));flex:none}
+#cashier-menu{white-space:nowrap;padding:8px 12px}
+#cashier-on:hover,#cashier-menu:hover{border-color:var(--chalk)}
+body.cashier .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.cashier .card.off{cursor:default}
+body.cashier .card.off .cta{color:var(--mute)}
+body.cashier .key-tabs{justify-content:flex-start;gap:12px 28px}
+details.decider{border:1px solid var(--line);border-radius:var(--r2)}
+.decider summary{font-weight:600;color:var(--accent);padding:10px 12px;cursor:pointer}
+.decider .dbox{border:0}.decider .dh b{display:none}
+#fgrid .card{position:relative;isolation:isolate;container-type:inline-size}
+#fgrid .card .table-open{position:absolute;inset:0;grid-area:auto!important;border:none;background:none;
+  border-radius:inherit;z-index:1;padding:0;width:100%;height:100%}
+#fgrid .table-open:focus-visible,#fgrid .table-open[data-arrow-focus]:focus{outline-offset:-3px!important;outline:3px solid var(--chalk)}
+.card .walk-start,.card .undo-start,.card .scoring button{position:relative;z-index:2}
+.start-options{margin-top:auto;padding-top:8px;display:grid;gap:5px;align-self:stretch}
+.walk-start{min-height:44px;width:100%;display:flex;gap:5px 8px;align-items:center;justify-content:center;
+  border:1px solid color-mix(in srgb,var(--chalk) 40%,var(--line));border-radius:var(--r1);
+  background:color-mix(in srgb,var(--chalk) 11%,var(--panel));color:var(--accent);font-size:16px;
+  line-height:1.2;font-weight:700;padding:8px;flex-wrap:wrap}
+.walk-start small{font-size:13px;font-weight:500;color:var(--text)}
+.walk-start:hover,.walk-start:focus-visible{background:var(--chalk);color:var(--chalk-t)}
+.walk-start:hover small,.walk-start:focus-visible small{color:inherit}
+.custom-start{font-size:14px;font-weight:600;color:var(--mute);text-align:center;padding:2px 0}
+.custom-start span{margin-left:4px}.table-open:hover~.start-options .custom-start{color:var(--accent)}
+.hour-cost{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-top:auto}
+.hour-cost .amt{margin:0}
+.undo-start,.undo-loss{font:600 14px Barlow,system-ui,sans-serif;background:transparent;color:var(--accent);
+  padding:4px 6px;min-height:30px;border:1px solid var(--line);border-radius:var(--r1)}
+.undo-start:hover,.undo-loss:hover{background:var(--panel2);border-color:var(--chalk)}
+.scoring{min-width:0;margin-top:8px}.compact-score{align-self:stretch;margin-top:auto}
+.score-question{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:35px;
+  font-size:15px;line-height:1.15}
+.score-question strong{font-weight:600}
+.score-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.scoring .score-choice{background:var(--panel2);display:flex;flex-direction:column;gap:3px;
+  text-align:left;align-items:flex-start;justify-content:center;min-height:54px;padding:7px 10px;
+  font-size:16px;line-height:1.22;min-width:0}
+.score-choice b{max-width:100%;overflow-wrap:anywhere}
+.compact-score b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-choice small{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+.scoring .score-choice:is(:hover,:focus-visible){background:color-mix(in srgb,var(--chalk) 9%,var(--panel));border-color:var(--chalk)}
+.score-choice kbd{display:inline-block;min-width:20px;font:600 13px Barlow,sans-serif;color:var(--accent);
+  margin-right:6px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:2px 5px;text-align:center}
+.no-letter-keys .score-choice kbd{display:none}
+.live-score .score-question{font-size:17px;margin-bottom:5px}
+.live-score .score-choice{min-height:70px}
+.result-note{font-size:14px;font-weight:600;margin:8px 0 0;overflow-wrap:anywhere}
+.result-note span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+@container(max-width:224px){
+  .walk-start{gap:3px 6px;font-size:15px}.walk-start small{flex-basis:100%}
+  .compact-score .score-pair{gap:4px}.compact-score .score-choice{padding:6px;font-size:15px}
+  .compact-score .score-choice small{font-size:12px;white-space:normal}
+}
+@container(max-width:185px){
+  .walk-start svg{display:none}
+  .walk-start{font-size:14px;padding:7px 2px}
+  .compact-score .score-question{font-size:13px}
+  .compact-score .score-pair{grid-template-columns:minmax(0,1fr)}
+  .compact-score .score-choice{min-height:44px;padding:4px 6px;gap:1px}
+  .compact-score .undo-loss{font-size:13px;padding:4px;white-space:nowrap}
+}
+@media(max-width:700px){
+  #cashier-menu{font-size:13px;padding:7px 9px}
+  #fgrid .table-open{scroll-margin-block:calc(var(--hh,64px) + 10px) calc(var(--nb,72px) + 10px)}
+  #fgrid .card .score-question{min-height:39px}
+  #fgrid .undo-loss{min-height:34px}
+  #fgrid .hour-cost{margin-top:6px}
+  .live-score .score-choice{padding-inline:7px}
+  .score-choice small{white-space:normal}
+}
+@media(hover:none) and (pointer:coarse){.score-choice kbd{display:none}}
 /* Arrow navigation. A dashed ring marks a field before editing. */
 :where(#main,header,#modal,#key-guide) [data-arrow-focus]:focus{
   outline:3px solid var(--chalk)!important;outline-offset:2px;scroll-margin-block:8px}
@@ -183,7 +260,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(min-width:850px){
   .key-tabs{justify-content:space-between}
   .key-columns{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-  #key-guide dl{gap:8px 12px;grid-template-columns:104px minmax(0,1fr)}
+  #key-guide dl{gap:7px 12px;grid-template-columns:104px minmax(0,1fr)}
 }
 .key-tabs span{display:flex;align-items:center;gap:6px}
 #key-guide .chk{border-top:1px solid var(--line);padding-top:14px;margin:15px 0 0}
@@ -324,12 +401,7 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 :root{--t-wood:#d9c29c;--t-rail:#ecdcc0;--t-felt-s:#74cf9c;--t-felt-p:#7dbde8;--t-line:#0a4a2b;--t-pk:#3a3731;--t-bs:rgba(0,0,0,.3);--t-room:#efe6d6;--t-roomw:#c2b59e;--tf-free:opacity(.58);--tf-busy:saturate(1.12);--tf-paused:saturate(.85) opacity(.85);--tf-off:grayscale(1)}
 :root[data-theme="dark"]{--t-wood:#5c3a1d;--t-rail:#7d5330;--t-felt-s:#15794a;--t-felt-p:#1d6fa5;--t-line:#fff;--t-pk:#0a0a0a;--t-bs:transparent;--t-room:#3a3126;--t-roomw:#cfc9bd;--tf-free:saturate(.5) brightness(.75);--tf-paused:saturate(.55) brightness(.9);--tf-off:grayscale(1) brightness(.6);--tf-busy:none}
 .card{cursor:pointer}.card:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
-.fb{display:flex;gap:8px;margin-top:8px}.frow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-top:6px}.frow .time,.frow .amt{margin:0}
-.fb button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:50px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r1);background:var(--panel2);text-align:left}
-.fb button:hover{border-color:var(--chalk)}.fb button:active{background:color-mix(in srgb,var(--chalk) 14%,var(--panel2))}
-.fb button b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.fb button small{font-size:12px;color:var(--mute)}
-.fb .fu{flex:none;width:48px;align-items:center;justify-content:center;font-size:20px;color:var(--mute)}
-@media(max-width:700px){.fb{gap:6px}.fb button{padding:6px 8px;min-height:52px}.fb .lw{display:none}}
+.frow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-top:6px}.frow .time,.frow .amt{margin:0}
 .msess{max-width:780px}.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mh h3{margin:0}
 .mg{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:8px;align-items:start}.mg.one{grid-template-columns:1fr}
 .mst{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mst .big{font-size:46px;margin:2px 0}.mamt{font:700 28px var(--f-head);font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -421,10 +493,6 @@ html:has(.ov,.drw){overflow:hidden}
 .card.off{opacity:1;background:var(--panel2)}.card.off .cta{color:var(--accent)}
 .card .top>div{min-width:0}.card .top{flex-wrap:wrap}.card .top b{overflow-wrap:anywhere}
 .card .time{font-size:clamp(28px,2.55vw,36px)}
-.card .fb .lw{display:none}
-.fb button:not(.fu) small:before{content:"Lost "}
-.fb button{padding:6px;justify-content:center}.fb .fu{width:38px}
-.card .fb{gap:5px}.fb button b{font-family:var(--f-head);font-size:16px;letter-spacing:.01em}
 .grid.cmp .card{min-height:134px}
 .grid.cmp .card.free{background:linear-gradient(165deg,var(--panel) 54%,color-mix(in srgb,var(--free) 5%,var(--panel)))}
 .grid.cmp .cta{padding-top:12px}
@@ -480,10 +548,6 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .grid .card .top>div{max-width:100%}
   .card .top b{font-size:19px}.card .time{font-size:27px}
   .card .frow{gap:2px 6px}.card .amt{font-size:18px}
-  .grid .card .fb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .grid .card .fb button{padding:4px;min-height:44px}
-  .grid .card .fb .fu{width:100%;min-height:32px;grid-column:1/-1;flex-direction:row;font-size:17px;gap:4px;align-items:center}
-  .fb .fu:after{content:"Undo";font:600 12px Barlow,sans-serif}
   .grid .card .cta{font-size:14px;gap:6px}.card .cta i{flex:none;width:23px;height:23px}
   .modal{max-height:calc(100dvh - 12px - env(safe-area-inset-top,0px));padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
   .modal .mg{grid-template-columns:minmax(0,1fr)}.row2 .btn{padding:7px 6px}
@@ -541,7 +605,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .theme-card{padding:5px}.mode-btn{font-size:13px}
   .grid.cmp .card{padding:8px}.pill{padding:3px 7px;gap:4px;font-size:11px}
   .grid .card .cta{font-size:13px}.grid .card .cta i{display:none}
-  .grid .card .time{font-size:25px}.grid .card .fb button b{font-size:14px}
+  .grid .card .time{font-size:25px}
   .ptool .btn{font-size:14px}.ptool .ptl{flex-wrap:wrap}.ptool select{max-width:53%!important}
   .methods{grid-template-columns:1fr 1fr}
 }
@@ -758,6 +822,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
   <button class="iconbtn" id="key-help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" aria-haspopup="dialog" onclick="keyGuide()">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.5M9.5 9h.5M14 9h.5M18.5 9h.5M5 12h.5M9.5 12h.5M14 12h.5M18.5 12h.5M8 15h8"/></svg>
   </button>
+  <button type="button" id="cashier-menu" class="btn sm" hidden aria-haspopup="dialog" onclick="cashierMenu()">Cashier <span aria-hidden="true">⌄</span></button>
   <button class="iconbtn" onclick="openSettings()" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
 <main id="main"></main>
@@ -780,13 +845,14 @@ html.snapY:has(.drw){scroll-snap-type:none}
   <h3>Quick actions</h3>
   <dl>
     <dt><kbd>N</kbd></dt><dd>New session or new player</dd>
-    <dt><kbd>F</kbd> / <kbd>/</kbd></dt><dd>F finds a player or opens Filters in Analytics. Use / to find a player from any screen.</dd>
+    <dt><kbd>F</kbd> / <kbd>/</kbd></dt><dd>Find a player<span class="full-only">. In Analytics, F opens Filters and / finds a player.</span></dd>
     <dt><kbd>H</kbd></dt><dd>Toggle bill history on Today</dd>
     <dt><kbd>E</kbd> / <kbd>L</kbd></dt><dd>Edit or open the ledger in a player profile</dd>
   </dl>
   </div><div>
   <h3>Sessions</h3>
   <dl>
+    <dt><kbd>W</kbd></dt><dd>Start 2 walk-ins on a focused free table</dd>
     <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Choose a free table by number</dd>
     <dt><kbd>H</kbd> / <kbd>W</kbd> / <kbd>F</kbd></dt><dd>Hourly, Walk-ins or Frame</dd>
     <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Choose 1v1 or 2v2</dd>
@@ -794,8 +860,9 @@ html.snapY:has(.drw){scroll-snap-type:none}
     </dl>
   <h3>During play</h3>
   <dl>
-    <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Focus side A or B. Press Enter to record a loss.</dd>
+    <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Choose the losing side, A or B. Enter records the loss.</dd>
     <dt><kbd>P</kbd> / <kbd>R</kbd></dt><dd>Choose Pause or Resume, then press Enter.</dd>
+    <dt><kbd>U</kbd></dt><dd>Undo a quick start within 15 seconds</dd>
     <dt><kbd>B</kbd></dt><dd>Review the bill before payment</dd>
   </dl>
   </div></div>
@@ -1005,7 +1072,31 @@ addEventListener('storage',e=>{
   if(e.key!==null&&e.key!==THK&&e.key!==PALKEY)return;
   mode=pref(THK,MODES,'auto');palette=pref(PALKEY,PALETTES,'emerald');refreshAppearance();
 });
-function openSettings(){setSec=null;go('settings')}
+let cashier=false,cashierKey='';
+const counterScreens=['floor','players','summary'];
+const screenAllowed=k=>!cashier||counterScreens.includes(k);
+function loadCashier(){
+  const key='cueclub-cashier:'+(CLUB?.id||'local');
+  if(key===cashierKey)return;
+  cashierKey=key;cashier=false;
+  try{cashier=localStorage.getItem(key)==='on'}catch{}
+}
+function setCashier(on){
+  if($('#modal .modal'))closeM();
+  cashier=on;
+  let saved=true;
+  try{localStorage.setItem(cashierKey,on?'on':'off')}catch{saved=false}
+  go('floor');
+  keyHome();
+  toast((on?'Cashier mode on':'Full view restored')+(saved?'':' · For this session only'));
+}
+function cashierMenu(){
+  modal(`<div class="mh"><h3>Cashier mode</h3><button class="iconbtn" aria-label="Close" onclick="closeM()">✕</button></div>
+  <p>Use Tables, Players and Today at the counter. Switch to the full view for reports, analytics and settings.</p>
+  <button class="btn wide" onclick="keyGuide()">Keyboard shortcuts</button>
+  <button class="btn pri wide mt" id="full-view" onclick="setCashier(false)">Switch to full view</button>`);
+}
+function openSettings(){if(cashier)return;setSec=null;go('settings')}
 function settingsM(){closeM();tab='settings';render()}
 function setOpen(k){
   const keyboard=document.activeElement.matches('.sitem:focus-visible,.back:focus-visible');
@@ -1040,7 +1131,10 @@ function secTables(){
 }
 function secDevice(){
   const on=navigator.onLine;
-  return `${appearancePanel()}
+  return `<div class="panel counter-setting"><div><b>Cashier mode</b>
+    <div class="tip">Show only Tables, Players and Today on this device. Anyone can switch back using the Cashier menu.</div></div>
+    <button type="button" class="btn" id="cashier-on" onclick="setCashier(true)">Use cashier mode</button></div>
+  ${appearancePanel()}
   <div class="panel"><b>Keyboard navigation</b><div class="tip">Use initials to switch screens, or move with the arrow keys and Tab.</div>
     <button class="btn mt" aria-haspopup="dialog" onclick="keyGuide()">Keyboard shortcuts</button></div>
   <div class="panel"><b>Install the app</b>${deferredInstall?'<div class="tip">Add CueClub to this device so it opens like a normal app.</div><button class="btn pri mt" onclick="installApp()">Install CueClub</button>':'<div class="tip">On Android or PC use the browser menu and choose Install app. On iPhone tap Share, then Add to Home Screen.</div>'}</div>
@@ -1325,16 +1419,22 @@ function drawNav(){
   document.body.classList.remove('auth');
   if(CLUB)$('.brand').title=CLUB.name;
   if(CLUB)$('.brand').innerHTML=`${LOGO}<span class="bt"><span class="cn">${esc(CLUB.name)}</span><small>CueClub</small></span>`;
-  const tabs=keyScreens.filter(([,k])=>k!=='settings');
+  document.body.classList.toggle('cashier',cashier);
+  $('#cashier-menu').hidden=!cashier;
+  $('header [aria-label="Settings"]').hidden=cashier;
+  const tabs=keyScreens.filter(([,k])=>k!=='settings'&&screenAllowed(k));
   $('#nav').innerHTML=tabs.map(([key,k,l])=>`<button data-key="${key.toUpperCase()}" title="${l}" aria-label="${l}" aria-current="${tab===k?'page':'false'}" class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span></button>`).join('');
   const g=document.querySelector('.iconbtn[aria-label="Settings"]');if(g)g.setAttribute('aria-pressed',tab==='settings');
   showKeyHints();
 }
 function go(k){
+  if(!screenAllowed(k))return;
   aDrawer=0;tab=k;render();window.scrollTo(0,0);
 }
 function render(){
   if(!S)return;
+  loadCashier();
+  if(!screenAllowed(tab))tab='floor';
   const row=document.activeElement.closest('[data-nav-id]');
   document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();
   ({floor,players,summary,reports,analytics:analyticsView,settings}[tab])();
@@ -1414,7 +1514,7 @@ function fitFloor(){
   cards.forEach(c=>c.style.display='');g.className='grid';pg.innerHTML='';
   if(!docOver()){PS.fl=0;previousStarts.fl=[];return}
   g.className='grid cmp';
-  if(!docOver()){PS.fl=0;previousStarts.fl=[];return}
+  if(innerWidth<=700||!docOver()){PS.fl=0;previousStarts.fl=[];return}
   const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').length);let rows=Math.max(1,Math.ceil(cards.length/cols)-1);
   const draw=r=>{const n=r*cols,st=pgStart('fl',cards.length,n);cards.forEach((c,i)=>c.style.display=(i>=st&&i<st+n)?'':'none');pg.innerHTML=pgBar('fl',cards.length,n,st,'fitFloor')};
   draw(rows);while(rows>1&&docOver()){rows--;draw(rows)}
@@ -1438,6 +1538,50 @@ let rzT;addEventListener('resize',()=>{
     }
   },150);
 });
+const quickStarts=new Map();
+function activeQuick(t){
+  const q=t&&quickStarts.get(t.dbid);
+  return !!q&&q.session===t.s&&t.status==='busy'&&t.s.last===q.started&&Date.now()<q.until;
+}
+function startWalkIns(button){
+  const card=button.closest('.card'),t=tbl(+card.dataset.table);
+  if(!button.isConnected||!t||t.dbid!==card.dataset.navId||t.status!=='free'||t.s){
+    toast('This table is no longer free');return;
+  }
+  const now=Date.now();
+  t.s=hourSession([],2,now);t.status='busy';
+  const q={session:t.s,started:now,until:now+15000};
+  quickStarts.set(t.dbid,q);
+  setTimeout(()=>{
+    if(quickStarts.get(t.dbid)!==q)return;
+    quickStarts.delete(t.dbid);
+    const el=[...document.querySelectorAll('.undo-start')].find(b=>b.closest('.card').dataset.navId===t.dbid);
+    if(!el)return;
+    if(el===document.activeElement)keyFocus(el.closest('.card').querySelector('.table-open'));
+    el.remove();
+  },15000);
+  render();toast(t.name+' started · 2 walk-ins · '+money(rateOf(t).hr)+'/hr');
+}
+function undoWalkIns(button){
+  const card=button.closest('.card'),t=tbl(+card.dataset.table);
+  if(!button.isConnected||!activeQuick(t)||t.dbid!==card.dataset.navId){
+    toast('This start can no longer be undone');return;
+  }
+  quickStarts.delete(t.dbid);
+  t.s=null;t.status='free';render();toast(t.name+' is free · No charge');
+}
+function freeControls(t){
+  const rate=money(rateOf(t).hr)+'/hr';
+  return `<div class="start-options">
+    <button class="walk-start" type="button" onclick="startWalkIns(this)" title="Start two walk-ins by the hour${letterKeys?' (W)':''}"
+      aria-label="Start 2 walk-ins on ${esc(t.name)} at ${rate}">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z" fill="currentColor"/></svg>
+      <span>Start 2 walk-ins</span><small>${rate}</small>
+    </button>
+    <span class="custom-start">Set up session <span aria-hidden="true">›</span></span>
+  </div>`;
+}
+function hourSession(pids,extra,last=Date.now()){return{mode:'hour',pids,extra,acc:0,last}}
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
@@ -1445,18 +1589,23 @@ function floor(){
     <button class="btn sm" aria-keyshortcuts="n" onclick="chooseFreeTable()" ${c.free?'':'disabled'}>New session<kbd aria-hidden="true">N</kbd></button>
   </div>
   <div class="kpis"><div class="kpi"><span>Playing now</span><b>${c.busy+c.paused}<small> / ${S.tables.length}</small></b></div><div class="kpi"><span>Free tables</span><b>${c.free}</b></div>
-  <div class="kpi"><span>Today’s revenue</span><b>${money(rev)}</b></div><div class="kpi"><span>Udhaar owed</span><b>${money(owed)}</b></div></div>
-  ${!S.tables.length?'<div class="panel empty"><b>No tables yet</b><button class="btn pri mt" onclick="tab=\'settings\';setOpen(\'tables\')">Add a table</button></div>':''}
+  <div class="kpi full-only"><span>Today’s revenue</span><b>${money(rev)}</b></div><div class="kpi full-only"><span>Udhaar owed</span><b>${money(owed)}</b></div></div>
+  ${!S.tables.length?'<div class="panel empty"><b>No tables yet</b><button class="btn pri mt full-only" onclick="tab=\'settings\';setOpen(\'tables\')">Add a table</button><div class="tip counter-only">Switch to full view to add a table.</div></div>':''}
   <div class="grid" id="fgrid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
-    return `<div class="card ${t.status}" data-nav-id="${esc(t.dbid)}" role="button" tabindex="0" onclick="tapTable(${t.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();tapTable(${t.id})}">
+    const unavailable=cashier&&t.status==='off';
+    const action=t.status==='free'?'Set up session':live?'Open session':'Return to service';
+    return `<div class="card ${t.status}" data-nav-id="${esc(t.dbid)}" data-table="${t.id}">
+      ${unavailable?'':`<button type="button" class="table-open" onclick="tapTable(${t.id})" aria-label="${esc(t.name)} · ${stateLabel[t.status]} · ${action}"></button>`}
       ${tableArt(t)}
       <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Room · ':''}${t.type==='snooker'?'Snooker':'Pool'}${live&&s.mode==='frame'?' · '+s.fmt:''}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
-      ${live?(s.mode==='frame'?`<div class="frow"><div class="time" data-tm="${t.id}">${s.fl.length+' frame'+(s.fl.length===1?'':'s')}</div><div class="amt" data-amt="${t.id}">${money(cost(t))}</div></div>${frameBar(t)}`
+      ${live?(s.mode==='frame'?`<div class="frow"><div class="time" data-tm="${t.id}">${s.fl.length+' frame'+(s.fl.length===1?'':'s')}</div><div class="amt" data-amt="${t.id}">${money(cost(t))}</div></div>${scoreControls(t,true)}`
       :`<div class="time" data-tm="${t.id}">${hms(el(s))}</div>
-      <div class="meta">Hourly · ${esc(who(s))}</div>
-      <div class="amt" data-amt="${t.id}">${money(cost(t))}</div>`):`<div class="cta">${t.status==='free'?'<i>+</i>Start session':'Return to service'}</div>`}
+      <div class="meta">Hourly · ${s.pids.length===0?s.extra+' walk-ins':esc(who(s))}</div>
+      <div class="hour-cost"><div class="amt" data-amt="${t.id}">${money(cost(t))}</div>
+      ${activeQuick(t)?'<button type="button" class="undo-start" onclick="undoWalkIns(this)" title="Undo this start within 15 seconds">↶ Undo start</button>':''}</div>`):t.status==='free'?freeControls(t):`<div class="cta">${cashier?'Unavailable':'Return to service'}</div>`}
     </div>`}).join('')}</div><div id="fpg"></div>`;
+  for(const box of document.querySelectorAll('#fgrid .scoring'))box.session=tbl(+box.closest('.card').dataset.table).s;
   fitFloor();
 }
 
@@ -1590,7 +1739,7 @@ function summary(){
   const by={cash:0,card:0,online:0,credit:0};ses.forEach(l=>(l.parts||[{amount:l.amount,method:l.method}]).forEach(q=>by[q.method]+=q.amount));
   const mins=ses.reduce((a,l)=>a+(l.mins||0),0),hm=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const cashIn=by.cash+by.card+by.online+set.reduce((a,l)=>a+l.amount,0);
-  const rowF=l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" style="padding:3px 10px;font-size:12px;margin:4px 0 0 4px" onclick="editM('${k}')">Edit</button>`:''}</div>`:''}</td></tr>`},vrowF=l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`;
+  const rowF=l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!cashier&&!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" style="padding:3px 10px;font-size:12px;margin:4px 0 0 4px" onclick="editM('${k}')">Edit</button>`:''}</div>`:''}</td></tr>`},vrowF=l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`;
   TD={b:all.slice().reverse().map(rowF),v:vd.slice().reverse().map(vrowF)};
   const k=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`;
   $('#main').innerHTML=`<h2>Today</h2>
@@ -2100,7 +2249,7 @@ const keyScreens=[
 let letterKeys=true;
 try{letterKeys=localStorage.getItem('cueclub-letter-keys')!=='off'}catch{}
 const guide=$('#key-guide'),enableKeys=$('#key-enabled');
-const keyRows={floor:'#fgrid .card',players:'#plb .prow',summary:'#tdb tr,#tvb tr',
+const keyRows={floor:'#fgrid .table-open',players:'#plb .prow',summary:'#tdb tr,#tvb tr',
   reports:'.r-summary,.r-table,.r-payments,.r-adjust',analytics:'.asec',settings:'.snav .sitem'};
 const keyControls='button:enabled,a[href],summary,input:enabled,textarea:enabled,select:enabled';
 const keyLast={};
@@ -2109,10 +2258,10 @@ const keyItems=()=>visibleKeys(keyRows[tab]||'#main h2');
 function keyGuide(){
   if(guide.open){guide.close();return}
   enableKeys.checked=letterKeys;
+  guide.querySelector('.key-tabs').innerHTML=keyScreens.filter(([,k])=>screenAllowed(k)).map(([key,,title])=>
+    '<span><kbd>'+key.toUpperCase()+'</kbd>'+(key==='d'?'Today (daily summary)':title)+'</span>').join('');
   guide.showModal();guide.scrollTop=0;
 }
-guide.querySelector('.key-tabs').innerHTML=keyScreens.map(([key,,title])=>
-  '<span><kbd>'+key.toUpperCase()+'</kbd>'+(key==='d'?'Today (daily summary)':title)+'</span>').join('');
 guide.addEventListener('click',e=>{
   const b=guide.getBoundingClientRect();
   if(e.target===guide&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))guide.close();
@@ -2123,7 +2272,7 @@ function showKeyHints(){
     const el=screen==='settings'?$('header [aria-label="Settings"]'):$('#nav').children[i];
     if(!el)continue;
     el.title=letterKeys?(screen==='summary'?'Daily summary':name)+' ('+key.toUpperCase()+')':name;
-    if(letterKeys)el.setAttribute('aria-keyshortcuts',key);else el.removeAttribute('aria-keyshortcuts');
+    if(letterKeys&&screenAllowed(screen))el.setAttribute('aria-keyshortcuts',key);else el.removeAttribute('aria-keyshortcuts');
   }
   $('#key-help').title=letterKeys?'Keyboard shortcuts (?)':'Keyboard shortcuts';
   if(letterKeys)$('#key-help').setAttribute('aria-keyshortcuts','Shift+/');
@@ -2149,7 +2298,7 @@ function keyHome(){
   const rows=keyItems();
   const start={reports:'.periods [aria-pressed=true]',settings:'.sitem.on',analytics:'.atool .fchip.on'};
   const preferred=start[tab]&&visibleKeys(start[tab])[0];
-  keyFocus(preferred||rows.find(el=>el.dataset.navId&&el.dataset.navId===keyLast[tab])||rows[0]||$('#main .btn.pri')||$('#main button'));
+  keyFocus(preferred||rows.find(el=>keyLast[tab]&&el.closest('[data-nav-id]')?.dataset.navId===keyLast[tab])||rows[0]||$('#main .btn.pri')||$('#main button'));
 }
 function keySwitch(screen){
   if(screen==='settings'&&(tab!==screen||!$('.snav')?.getClientRects().length))openSettings();
@@ -2248,9 +2397,9 @@ function finishArrowEdit(el){
   else arrowTip();
 }
 function arrowRows(root){
-  const extras='.card,.prow,#tdb tr,#tvb tr,.r-summary,.r-table,.r-payments,.r-adjust,.asec,label:has(>input[type=file])';
+  const extras='.prow,#tdb tr,#tvb tr,.r-summary,.r-table,.r-payments,.r-adjust,.asec,label:has(>input[type=file])';
   const list=visibleKeys(keyControls+','+extras,root).filter(el=>
-    !el.closest('.adots')&&!el.matches('.card .fb button')&&
+    !el.closest('.adots')&&!el.matches('.card button:not(.table-open)')&&
     !el.closest('details:not([open]) > :not(summary)'));
   // Doubles and rate fields are written column by column. Follow the visible rows.
   for(const group of root.querySelectorAll('.sides,.scontent>.row')){
@@ -2286,7 +2435,20 @@ function moveArrow(dir,el){
   }
   const rows=arrowRows(root);
   if(!rows.length){if(nav.length)arrowFocus(active);return}
-  if(el.closest('.card .fb'))el=el.closest('.card');
+  const card=el.closest('.card');
+  if(body&&card){
+    const open=card.querySelector('.table-open');
+    const actions=visibleKeys('button:enabled:not(.table-open)',card);
+    // Put scoring ahead of undo when moving down from the table.
+    if(actions[0]?.matches('.undo-loss'))actions.push(actions.shift());
+    if(el===open&&dir==='down'&&actions.length){arrowFocus(actions[0]);return}
+    if(el!==open){
+      if(dir==='up'){arrowFocus(open);return}
+      const nextAction=actions[actions.indexOf(el)+d];
+      if(horizontal&&nextAction){arrowFocus(nextAction);return}
+      el=open;
+    }
+  }
   const i=rows.findIndex(r=>r.includes(el));
   if(i<0){
     if(nav.length&&head<0&&dir!=='down'){
@@ -2294,7 +2456,7 @@ function moveArrow(dir,el){
       arrowFocus(horizontal?nav[(j+d+nav.length)%nav.length]:active);return;
     }
     if(head>=0&&tab==='settings')arrowFocus(visibleKeys('.sitem.on')[0]||rows[0][0]);
-    else if(head>=0&&tab==='floor')arrowFocus(keyItems().find(c=>c.dataset.navId===keyLast.floor)||keyItems()[0]||rows[0][0]);
+    else if(head>=0&&tab==='floor')arrowFocus(keyItems().find(c=>c.closest('.card').dataset.navId===keyLast.floor)||keyItems()[0]||rows[0][0]);
     else if(!body&&dir==='up')arrowFocus(rows[rows.length-1][0]);
     else arrowFocus(rows[0][0]);
     return;
@@ -2325,7 +2487,7 @@ function moveArrow(dir,el){
     arrowFocus(next[0]);return;
   }
   if(next[0].matches('tr,.prow,.sitem')||row[0].matches('tr')){arrowFocus(next[0]);return}
-  if(el.matches('.card')&&next[0].matches('.card')){
+  if(el.matches('.table-open')&&next[0].matches('.table-open')){
     arrowFocus(next[Math.min(j,next.length-1)]);return;
   }
   const center=n=>{const r=n.getBoundingClientRect();return r.left+r.width/2};
@@ -2451,13 +2613,15 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();if(e.repeat)return;
     if(tab==='settings'&&el.closest('.scontent')){
       keyBackToSettings();
-    }else if(el.closest('.card button'))keyFocus(el.closest('.card'));
+    }else if(el.matches('.card button:not(.table-open)'))keyFocus(el.closest('.card').querySelector('.table-open'));
     else if(el.closest('tr button'))keyFocus(el.closest('tr'));
     else keyFocus(arrowTab());
     return;
   }
   if(!box&&tab==='summary'&&el.matches('#tdb tr,#tvb tr')&&(key==='enter'||key===' ')){
-    e.preventDefault();keyFocus(el.querySelector('button:last-child'));return;
+    const action=el.querySelector('button:last-child');
+    if(action){e.preventDefault();keyFocus(action)}
+    return;
   }
   if(!box&&el.matches('.fchip')&&(key==='enter'||key===' ')){
     e.preventDefault();el.click();
@@ -2491,7 +2655,12 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
-  const screen=keyScreens.find(([letter])=>letter===key);
+  if(tab==='floor'&&el.matches('.table-open')&&(key==='w'||key==='u')){
+    const action=el.closest('.card').querySelector(key==='w'?'.walk-start':'.undo-start');
+    if(action){e.preventDefault();action.click()}
+    return;
+  }
+  const screen=keyScreens.find(([letter,k])=>letter===key&&screenAllowed(k));
   if(screen){e.preventDefault();keySwitch(screen[1])}
   else if(key==='f'&&tab==='analytics'){e.preventDefault();aDrw(1)}
   else if(key==='/'||key==='f'){e.preventDefault();keySearch()}
@@ -2504,7 +2673,10 @@ document.addEventListener('keydown',e=>{
 });
 
 function tapTable(id){
-  const t=tbl(id);openId=id;
+  const t=tbl(id);
+  if(!t)return;
+  if(cashier&&t.status==='off')return;
+  openId=id;
   if(t.status==='free')startM(t);
   else if(t.status==='off'){t.status='free';toast(t.name+' is back in service');render()}
   else sessM(t);
@@ -2636,7 +2808,7 @@ function startM(t){
   <div class="tip"><span id="ftip"></span> <span class="key-tip">Enter picks the highlighted player and moves on. Leave blank for a walk-in.</span></div>
   <div class="sides"><div>${slot('a1','Side A, player 1')}<div id="a2w" style="display:none">${slot('a2','Side A, player 2')}</div></div>
   <div>${slot('b1','Side B, player 1')}<div id="b2w" style="display:none">${slot('b2','Side B, player 2')}</div></div></div></div>
-  <div class="row mt start-actions"><button class="btn" onclick="closeM()">Cancel</button><button class="btn bad" onclick="tbl(${t.id}).status='off';closeM();render()">Out of service</button><button class="btn pri" id="start-session" aria-keyshortcuts="Control+Enter Meta+Enter" style="flex:1" onclick="startS(${t.id})">Start session</button></div>`,'mstart');stRows();
+  <div class="row mt start-actions"><button class="btn" onclick="closeM()">Cancel</button><button class="btn bad full-only" onclick="tbl(${t.id}).status='off';closeM();render()">Out of service</button><button class="btn pri" id="start-session" aria-keyshortcuts="Control+Enter Meta+Enter" style="flex:1" onclick="startS(${t.id})">Start session</button></div>`,'mstart');stRows();
 }
 function seg(m){
   pickMode=m;[...$('#seg').children].forEach((b,i)=>b.classList.toggle('on',(i===0)===(m==='hour')));
@@ -2651,11 +2823,11 @@ function fmt(f){
 }
 function startS(id){
   const t=tbl(id),base={acc:0,last:Date.now()};let s;
-  if(!t||t.dbid!==curT.dbid||t.status!=='free'){closeM();render();toast('That table is no longer free');return}
+  if(!t||t.dbid!==curT.dbid||t.status!=='free'||t.s){closeM();render();toast('That table is no longer free');return}
   if(pickMode==='hour'){
     const pids=[...HPS],extra=Number($('#ex').value),n=pids.length+extra;
     if(!$('#ex').validity.valid||!Number.isInteger(extra)||extra<0||n<2||n>10){toast('Hourly games need 2 to 10 players');return}
-    s={mode:'hour',pids,extra,...base};
+    s=hourSession(pids,extra,base.last);
   }else{
     for(const slotId of frameSlots()){
       const field=$('#'+slotId+'q'),pid=$('#'+slotId).value;
@@ -2675,18 +2847,21 @@ function startS(id){
 const sn=(s,x)=>s[x].some(Boolean)?s[x].map(nm).join(' & '):'Side '+x;
 function sessM(t){
   if(t.s)delete t.s.ser;
-  const s=t.s,fr=s.mode==='frame',id=t.id,free=S.tables.filter(x=>x.status==='free'),n=(s.fl||[]).length,c=fr?frameCnt(s):null,o=fr&&n?sideFr(s):null;
+  const s=t.s,fr=s.mode==='frame',id=t.id,free=S.tables.filter(x=>x.status==='free'),n=(s.fl||[]).length,o=fr&&n?sideFr(s):null;
   const head=`<div class="mh"><div><h3>${esc(t.name)}</h3><div class="mute">${fr?s.fmt+' · per frame':'Hourly'} · ${stateLabel[t.status]}</div></div><button class="iconbtn" aria-label="Close" onclick="closeM()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   const stat=`<div class="mst"><div class="big" data-tm="${id}">${fr?n+' frame'+(n===1?'':'s'):hms(el(s))}</div><div class="mamt" data-amt="${id}">${money(cost(t))}</div></div>`;
-  const who_=fr?`<div class="meta"><b>A</b> ${esc(s.A.map(nm).join(' & '))} · lost ${c.A}<br><b>B</b> ${esc(s.B.map(nm).join(' & '))} · lost ${c.B}</div>`
-    :`<div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`;
-  const acts=fr?`<label>Who lost the frame?</label><div class="row2"><button class="btn" data-focus-only data-shortcut="1" aria-keyshortcuts="1" onclick="frameLost(${id},'A')">${esc(sn(s,'A'))} lost</button><button class="btn" data-focus-only data-shortcut="2" aria-keyshortcuts="2" onclick="frameLost(${id},'B')">${esc(sn(s,'B'))} lost</button><button class="btn ic" title="Undo last frame" aria-label="Undo last frame" ${pend(s)>0?'':'disabled'} onclick="undoFrame(${id})">↶</button></div>
-    ${o?`<div class="tip">${esc(sn(s,'A'))} owes ${o.A} frame${o.A===1?'':'s'}, ${esc(sn(s,'B'))} owes ${o.B}.${(s.decs||[]).length?' Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', ')+'.':''}</div>`:''}
+  const who_=fr?'':`<div class="meta">${esc(who(s))}${s.pids.length?': '+esc(s.pids.map(nm).join(', ')):''}</div>`;
+  const acts=fr?`${scoreControls(t,false)}
+    <div class="result-note">${n?lastResult(s):'Select the side that lost.'} <span>${money(unitOf(t))} per frame</span></div>
+    ${o?`<div class="tip">Frames owed · ${esc(scoreName(s,'A'))} ${o.A} · ${esc(scoreName(s,'B'))} ${o.B}${(s.decs||[]).length?' Deciders: '+s.decs.map(d=>'best of '+d.best+' ('+esc(sn(s,d.L))+' lost)').join(', ')+'.':''}</div>`:''}
     ${s.A.concat(s.B).filter(pid=>pid&&player(pid)&&(player(pid).bal>0||udOf(s,pid)>0)).map(pid=>`<div class="tip">${esc(nm(pid))}: udhaar ${money(player(pid).bal)}${udOf(s,pid)?` · ${money(udOf(s,pid))} used by deciders`:''} · <b>${money(avail(s,pid))} left</b></div>`).join('')}`
     :`<div class="row2 mt"><button class="btn" data-focus-only data-shortcut="${t.status==='paused'?'r':'p'}" aria-keyshortcuts="${t.status==='paused'?'r':'p'}" onclick="togglePause(${id})">${t.status==='paused'?'Resume':'Pause'}</button></div>`;
   const move=free.length?`<div class="row2 mv"><select id="tt" aria-label="Move players to another table">${free.map(x=>`<option value="${x.id}">Move to ${esc(x.name)}</option>`).join('')}</select><button class="btn" onclick="transfer(${id})">Move</button></div>`:'';
-  modal(`${head}<div class="mg ${fr?'':'one'}"><div>${stat}${who_}${acts}</div>${fr?`<div>${serUI(t)}</div>`:''}</div>
+  const expand=!!$('.msess details.decider[open]')||!!(s.snap&&s.fl.length===s.snap.flLen+1);
+  const extra=fr?(cashier?`<details class="decider" ${expand?'open':''}><summary>Decider</summary>${serUI(t)}</details>`:`<div>${serUI(t)}</div>`):'';
+  modal(`${head}<div class="mg ${fr&&!cashier?'':'one'}"><div>${stat}${who_}${acts}</div>${extra}</div>
   <div class="mf"><button class="btn pri" data-shortcut="b" aria-keyshortcuts="b" onclick="${s.ser?"toast('Finish or cancel the decider first')":`billM(${id})`}">Stop and bill</button>${move}</div>`,'msess');
+  if(fr)$('#modal .scoring').session=s;
 }
 let pickBest=3;
 function serUI(t){
@@ -2694,7 +2869,7 @@ function serUI(t){
   const m=(pickBest-1)/2,long=`The loser gets one extra frame, and ${m} frame${m===1?'':'s'} move${m===1?'s':''} from the winner to the loser. If the winner owes no frames, that frame price comes off their old udhaar instead, and the loser pays it.${can&&[5,7,9,11].some(b=>!fmtOk(t,b))?' A longer format needs both players to have enough frames (or udhaar worth that many frames) to give.':''}`;
   return `<div class="dbox"><div class="dh"><b>Decider</b><span class="mute">best of</span><div class="seg five">${[3,5,7,9,11].map(b=>`<button class="${pickBest===b?'on':''}" ${fmtOk(t,b)?'':'disabled style="opacity:.35;cursor:not-allowed"'} onclick="pickBest=${b};sessM(tbl(${id}))">${b}</button>`).join('')}</div></div>
   <label>Who lost the best of ${pickBest}?</label>
-  <div class="row2"><button class="btn" ${btnOk(t,'A',pickBest)?'':'disabled'} onclick="decider(${id},'A')">${esc(sn(s,'A'))} lost</button><button class="btn" ${btnOk(t,'B',pickBest)?'':'disabled'} onclick="decider(${id},'B')">${esc(sn(s,'B'))} lost</button>${canSnap?`<button class="btn ic" title="Undo decider" aria-label="Undo decider" onclick="undoSettle(${id})">↶</button>`:''}</div>
+  <div class="row2"><button class="btn" ${btnOk(t,'A',pickBest)?'':'disabled'} onclick="decider(${id},'A')">${esc(scoreName(s,'A'))} lost</button><button class="btn" ${btnOk(t,'B',pickBest)?'':'disabled'} onclick="decider(${id},'B')">${esc(scoreName(s,'B'))} lost</button>${canSnap?`<button class="btn ic" title="Undo decider" aria-label="Undo decider" onclick="undoSettle(${id})">↶</button>`:''}</div>
   <div class="tip" title="${esc(long)}">${can?`Loser gets +1 frame, and ${m} frame${m===1?'':'s'} move${m===1?'s':''} from the winner to the loser.`:'Both players need at least 1 frame owed (or old udhaar) to play a decider.'}</div></div>`;
 }
 const udOf=(s,pid)=>(s.ud||[]).filter(u=>u.pid===pid).reduce((x,u)=>x+u.amt,0);
@@ -2720,23 +2895,70 @@ function decider(id,L){
 function undoSettle(id){
   const t=tbl(id),s=t.s,n=s.snap;s.fl.pop();s.decs=(s.decs||[]).slice(0,-1);s.mark=n.mark;s.carry=n.carry;s.ud=(s.ud||[]).slice(0,n.ud||0);s.xf=n.xf||0;delete s.snap;render();sessM(t);
 }
-function sideLbl(s,x){const a=payerName(s,'A'),b=payerName(s,'B'),n=payerName(s,x);return(!n||/Walk-in/.test(n)||a===b)?'Side '+x:n}
-function frameCnt(s){const c=carryOf(s),p=s.fl.slice(s.mark||0),pa=p.filter(x=>x==='A').length;return{A:c.A+pa,B:c.B+p.length-pa}}
-function frameBar(t){
-  const s=t.s,c=frameCnt(s);
-  return `<div class="fb" onclick="event.stopPropagation()">${['A','B'].map(x=>`<button onclick="cardLost(${t.id},'${x}')" aria-label="${esc(sideLbl(s,x))} lost a frame"><b>${esc(sideLbl(s,x))}</b><small><span class="lw">lost a frame · </span>${c[x]}</small></button>`).join('')}${pend(s)>0?`<button class="fu" onclick="cardUndo(${t.id})" aria-label="Undo last frame" title="Undo last frame">↶</button>`:''}</div>`;
+function scoreName(s,x){
+  const a=sn(s,'A'),b=sn(s,'B');
+  return a===b?'Side '+x+' · '+a:(x==='A'?a:b);
 }
-function cardLost(id,x){const t=tbl(id);if(!t||!t.s||t.s.mode!=='frame')return;delete t.s.ser;t.s.fl.push(x);render();toast(sideLbl(t.s,x)+' lost a frame')}
-function cardUndo(id){const t=tbl(id);if(!t||!t.s)return;if(t.s.ser||pend(t.s)<1){toast('Nothing to undo');return}t.s.fl.pop();render();toast('Last frame undone')}
-function frameLost(id,side){const t=tbl(id);delete t.s.ser;t.s.fl.push(side);render();sessM(t)}
-function undoFrame(id){const t=tbl(id);if(t.s.ser||pend(t.s)<1)return;t.s.fl.pop();render();sessM(t)}
+const opposite=x=>x==='A'?'B':'A';
+function lastResult(s){
+  const lost=s.fl[s.fl.length-1];
+  return 'Last frame · '+esc(scoreName(s,opposite(lost)))+' won · '+esc(scoreName(s,lost))+' lost';
+}
+function scoreControls(t,onFloor){
+  const s=t.s,n=s.fl.length,a=s.fl.filter(x=>x==='A').length;
+  const lost={A:a,B:n-a};
+  const choices=['A','B'].map((x,i)=>{
+    const name=esc(scoreName(s,x)),other=esc(scoreName(s,opposite(x)));
+    const short=onFloor&&s.fmt==='2v2'&&s[x].some(Boolean)&&!name.startsWith('Side '+x)?x+' · '+name:name;
+    const hint=name+' lost · '+other+' won · '+money(unitOf(t))+' charged to '+name;
+    return `<button type="button" class="score-choice btn" data-side="${x}" ${onFloor?'':`data-focus-only data-shortcut="${i+1}" aria-keyshortcuts="${i+1}"`}
+      title="${hint}" aria-label="${esc(t.name)}, record frame ${n+1}. ${hint}" onclick="recordLoss(${t.id},'${x}',${onFloor},this,event)">
+      <b>${onFloor?'':`<kbd>${i+1}</kbd>`}${short}${onFloor?'':' lost'}</b>
+      <small>${lost[opposite(x)]} won · ${lost[x]} lost</small></button>`;
+  }).join('');
+  const undo=pend(s)>0?`<button type="button" class="undo-loss" title="Undo last frame" aria-label="Undo last frame on ${esc(t.name)}" onclick="undoLoss(${t.id},${onFloor},this)">↶ Undo</button>`:'';
+  return `<div class="scoring ${onFloor?'compact-score':'live-score'}" role="group" aria-label="Who lost frame ${n+1}?" data-frame="${n}">
+    <div class="score-question"><strong>Who lost${onFloor?'?':' frame '+(n+1)+'?'}</strong>${undo}</div>
+    <div class="score-pair">${choices}</div>
+  </div>`;
+}
+function scoreTable(id,button){
+  const t=tbl(id),s=t?.s;
+  const box=button.closest('.scoring');
+  if(!button.isConnected||!s||box.session!==s||s.mode!=='frame'||s.fl.length!==+box.dataset.frame){
+    toast('Session changed. Check the table first.');return null;
+  }
+  return t;
+}
+const lastScoreTap=new WeakMap();
+function recordLoss(id,side,onFloor,button,event){
+  const t=scoreTable(id,button);if(!t)return;
+  const s=t.s;
+  if(event.detail){
+    const prev=lastScoreTap.get(s);
+    if(prev?.side===side&&performance.now()-prev.time<450)return;
+    lastScoreTap.set(s,{side,time:performance.now()});
+  }
+  delete s.ser;s.fl.push(side);
+  render();if(!onFloor)sessM(t);
+  toast(t.name+' · '+scoreName(s,opposite(side))+' won · '+scoreName(s,side)+' lost');
+}
+function undoLoss(id,onFloor,button){
+  const t=scoreTable(id,button);if(!t)return;
+  if(t.s.ser||pend(t.s)<1){toast('Nothing to undo');return}
+  lastScoreTap.delete(t.s);t.s.fl.pop();render();if(!onFloor)sessM(t);
+  toast(t.name+' · Last frame undone');
+}
 function togglePause(id){
   const t=tbl(id),s=t.s;
+  quickStarts.delete(t.dbid);
   if(t.status==='paused'){s.last=Date.now();t.status='busy'}else{s.acc=el(s);s.last=0;t.status='paused'}
   render();sessM(t);
 }
 function transfer(id){
   const a=tbl(id),b=tbl(+$('#tt').value);
+  if(!a?.s||!b||b.status!=='free'||b.s){toast('Check the tables before moving');return}
+  quickStarts.delete(a.dbid);
   b.s=a.s;b.status=a.status;a.s=null;a.status='free';
   closeM();toast('Moved to '+b.name);render();
 }
