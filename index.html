@@ -150,6 +150,23 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cb{position:relative}
 .cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);max-height:240px;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .cbl.cbl-portal{z-index:40}
+.cbl div[role=option].hi,#hpList .chk:focus-within{
+  background:color-mix(in srgb,var(--chalk) 13%,var(--panel));
+  box-shadow:inset 3px 0 var(--chalk)}
+.session-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.session-head h2{margin:0}
+.session-keys{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
+.session-keys span{white-space:nowrap}
+.session-head kbd,.session-keys kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:5px;
+  padding:1px 5px;color:var(--accent);font:600 13px/1.35 Barlow,system-ui,sans-serif}
+.session-head kbd{margin-left:6px}
+.session-picker input,.session-picker select{display:block;width:100%}
+.session-picker select{padding:4px;background:var(--panel)}
+.session-picker option{padding:10px 12px;border-radius:6px}
+.session-picker option:checked{background:var(--chalk);color:var(--chalk-t)}
+#hpList .chk:focus-within{border-radius:6px}
+#hp-picked:empty{display:none}
+@media(hover:none) and (pointer:coarse){.session-keys,.session-head kbd,.key-tip{display:none}}
 .cbl.on{display:block}.cbl div{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.cbl div:last-child{border-bottom:0}.cbl div:hover,.cbl div.hi{background:var(--panel2)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:var(--r1);font-weight:500;z-index:30}
 body.auth header,nav:empty{display:none}body.auth main{padding-bottom:24px}
@@ -1268,7 +1285,9 @@ let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
-  $('#main').innerHTML=`<h2>Tables</h2>
+  $('#main').innerHTML=`<div class="session-head"><h2>Tables</h2>
+    <button class="btn sm" aria-keyshortcuts="n" onclick="chooseFreeTable()" ${c.free?'':'disabled'}>New session<kbd aria-hidden="true">N</kbd></button>
+  </div>
   <div class="kpis"><div class="kpi"><span>Playing now</span><b>${c.busy+c.paused}<small> / ${S.tables.length}</small></b></div><div class="kpi"><span>Free tables</span><b>${c.free}</b></div>
   <div class="kpi"><span>Today’s revenue</span><b>${money(rev)}</b></div><div class="kpi"><span>Udhaar owed</span><b>${money(owed)}</b></div></div>
   ${!S.tables.length?'<div class="panel empty"><b>No tables yet</b><button class="btn pri mt" onclick="tab=\'settings\';setOpen(\'tables\')">Add a table</button></div>':''}
@@ -1869,6 +1888,82 @@ function setTRate(id,k,v){
 function setRate(ty,k,v){S.rates[ty][k]=Math.max(0,+v||0);document.querySelectorAll(`[data-base="${ty}-${k}"]`).forEach(i=>i.placeholder=S.rates[ty][k]);save();toast('Rate saved')}
 
 /* ---------- table actions ---------- */
+function chooseFreeTable(initial=''){
+  if(!S.tables.some(t=>t.status==='free')){toast('No free tables right now');return}
+  modal(`<h3>New session</h3>
+    <label for="table-query">Find a table or room by name or number</label>
+    <input type="search" id="table-query" placeholder="Search free tables" autocomplete="off" aria-controls="table-options">
+    <label for="table-options">Free tables and rooms</label>
+    <select id="table-options" size="6"></select>
+    <div class="tip" id="table-note" role="status"></div>
+    <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button>
+      <button class="btn pri sp" id="table-continue">Continue</button></div>`,'session-picker');
+  const query=$('#table-query'),list=$('#table-options'),next=$('#table-continue');
+  let matches=[];
+  function filter(){
+    const q=query.value.trim().toLowerCase();
+    matches=S.tables.filter(t=>{
+      if(t.status!=='free')return false;
+      // Entering 1 must never silently choose table 10.
+      if(/^\d+$/.test(q))return (t.name.match(/\d+/g)||[]).some(n=>Number(n)===Number(q));
+      return t.name.toLowerCase().includes(q);
+    });
+    list.replaceChildren(...matches.map(t=>new Option(t.name+' · '+(isRoom(t)?'Room · ':'')+(t.type==='pool'?'Pool':'Snooker'),t.dbid)));
+    list.size=Math.max(2,Math.min(6,matches.length));
+    list.selectedIndex=matches.length?0:-1;
+    next.disabled=list.disabled=!matches.length;
+    $('#table-note').textContent=matches.length?'Use ↑ and ↓ to choose, then Enter to continue.':'No matching free table or room.';
+  }
+  function choose(){
+    if(next.disabled)return;
+    const chosen=matches[list.selectedIndex],t=chosen&&tbl(chosen.id);
+    if(!t||t.dbid!==chosen.dbid||t.status!=='free'){filter();toast('That table is no longer free');return}
+    tapTable(t.id);
+  }
+  query.value=initial;query.oninput=filter;
+  list.ondblclick=next.onclick=choose;
+  query.onkeydown=list.onkeydown=e=>{
+    if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='Enter'){e.preventDefault();if(!e.repeat)choose()}
+    else if(e.target===query&&['ArrowDown','ArrowUp'].includes(e.key)&&!list.disabled){
+      e.preventDefault();
+      list.selectedIndex=Math.max(0,Math.min(list.length-1,list.selectedIndex+(e.key==='ArrowDown'?1:-1)));
+    }
+  };
+  filter();query.focus();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.shiftKey||!S||tab!=='floor'||!$('#fgrid'))return;
+  const key=e.key.toLowerCase(),box=$('#modal .modal');
+  if(e.repeat&&key==='enter'&&box?.classList.contains('mstart')){e.preventDefault();return}
+  if(e.ctrlKey||e.metaKey){
+    if(box?.classList.contains('mstart')&&key==='enter'){
+      e.preventDefault();
+      if(pickMode==='hour'&&e.target.matches('#hourBox input[type=search]')&&e.target.value.trim()){
+        toast('Press Enter to select a player or clear the search');return;
+      }
+      startS(curT.id);
+    }
+    return;
+  }
+  if(e.target.isContentEditable||e.target.closest('input,select,textarea,[contenteditable]'))return;
+  if(!box){
+    if(key==='n'||/^\d$/.test(key)){
+      e.preventDefault();
+      if(!e.repeat)chooseFreeTable(key==='n'?'':key);
+    }
+    return;
+  }
+  if(!box.classList.contains('mstart')||e.repeat)return;
+  if(key==='h'||key==='w'){
+    e.preventDefault();seg('hour');
+    $(key==='w'?'#ex':'#hourBox input[type=search]').focus();
+  }else if(['f','1','2'].includes(key)){
+    e.preventDefault();seg('frame');fmt(key==='2'?'2v2':'1v1');$('#a1q').focus();
+  }
+});
+
 function tapTable(id){
   const t=tbl(id);openId=id;
   if(t.status==='free')startM(t);
@@ -1876,18 +1971,23 @@ function tapTable(id){
   else sessM(t);
 }
 let pickMode='hour',pickFmt='1v1',pay='cash',sel='',curT=null;
-const slot=(id,lbl)=>`<label for="${id}q">${lbl}</label><div class="cb"><input type="hidden" id="${id}" value=""><input id="${id}q" type="search" autocomplete="off" placeholder="Walk-in. Tap and type a name or phone" onfocus="this.select();cbOpen('${id}')" oninput="cbHi=0;cbOpen('${id}')" onblur="setTimeout(()=>cbClose('${id}'),180)" onkeydown="cbKey(event,'${id}')" style="width:100%"><div class="cbl" id="${id}l"></div></div>`;
+const slot=(id,lbl)=>`<label for="${id}q">${lbl}</label><div class="cb"><input type="hidden" id="${id}" value=""><input id="${id}q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}l" autocomplete="off" placeholder="Walk-in or search by name or phone" onfocus="this.select();cbOpen('${id}',true)" oninput="cbHi=0;cbOpen('${id}')" onblur="setTimeout(()=>cbClose('${id}'),180)" onkeydown="cbKey(event,'${id}')" style="width:100%"><div class="cbl" id="${id}l" role="listbox" aria-label="${lbl}"></div></div>`;
 let cbHi=0,cbL=[];
-function cbOpen(id){
+function cbOpen(id,focus=false){
   const box=$('#'+id+'l'),inp=$('#'+id+'q'),cur=$('#'+id).value,q=inp.value===(cur?nm(cur):'')?'':inp.value;
+  if(focus)document.querySelectorAll('.cbl.on').forEach(l=>{if(l!==box)cbClose(l.id.slice(0,-1))});
   if(!box.classList.contains('cbl-portal')){box.classList.add('cbl-portal');document.body.appendChild(box)}
-  const other=(pickFmt==='2v2'?['a1','a2','b1','b2']:['a1','b1']).filter(x=>x!==id).map(x=>$('#'+x).value).filter(Boolean);
+  const other=frameSlots().filter(x=>x!==id).map(x=>$('#'+x).value).filter(Boolean);
   cbL=[''].concat(plist({q,sort:F.st.sort,owe:false}).filter(p=>!other.includes(p.id)).map(p=>p.id));
   if(q)cbL.shift();
+  if(focus)cbHi=Math.max(0,cbL.indexOf(cur));
   if(cbHi>=cbL.length)cbHi=0;
   // Keep focus on the search field during a press. Scrolling must not select a player.
   box.onmousedown=e=>e.preventDefault();
-  box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div class="${i===cbHi?'hi':''}" onclick="cbPick('${id}','${pid}')">${pid?avatar(player(pid),26)+esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute">No player found. Clear the box for a walk-in.</div>';
+  box.innerHTML=cbL.length?cbL.map((pid,i)=>`<div id="${id}-opt-${i}" role="option" aria-selected="${i===cbHi}" class="${i===cbHi?'hi':''}" onclick="cbPick('${id}','${pid}')">${pid?avatar(player(pid),26)+esc(nm(pid))+(player(pid).phone?` <span class="meta" style="display:inline">${esc(player(pid).phone)}</span>`:'')+owesTag(player(pid)):'<span class="mute">Walk-in (not registered)</span>'}</div>`).join(''):'<div class="mute">No player found. Clear the box for a walk-in.</div>';
+  inp.setAttribute('aria-expanded','true');
+  if(cbL.length)inp.setAttribute('aria-activedescendant',id+'-opt-'+cbHi);
+  else inp.removeAttribute('aria-activedescendant');
   box.classList.add('on');cbPos(id);
   const hi=box.querySelector('.hi');if(hi)box.scrollTop=Math.max(0,hi.offsetTop+hi.offsetHeight-box.clientHeight);
   const md=document.querySelector('#modal .modal');if(md)md.onscroll=()=>cbPos(id);
@@ -1904,17 +2004,74 @@ function placeChoices(){
 }
 window.visualViewport?.addEventListener('resize',placeChoices);
 window.visualViewport?.addEventListener('scroll',placeChoices);
-function cbPick(id,pid){$('#'+id).value=pid;const i=$('#'+id+'q');i.value=pid?nm(pid):'';$('#'+id+'l').classList.remove('on');cbHi=0;i.blur()}
-function cbClose(id){const l=$('#'+id+'l'),i=$('#'+id+'q');if(!l||!i||i===document.activeElement)return;l.classList.remove('on');const cur=$('#'+id).value;if(!i.value.trim())$('#'+id).value='';else i.value=cur?nm(cur):''}
+function cbHide(id){
+  const input=$('#'+id+'q');
+  $('#'+id+'l').classList.remove('on');
+  input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
+}
+function cbPick(id,pid){$('#'+id).value=pid;const i=$('#'+id+'q');i.value=pid?nm(pid):'';cbHide(id);cbHi=0;i.blur()}
+function cbClose(id){
+  const i=$('#'+id+'q');if(!i||i===document.activeElement)return;
+  cbHide(id);
+  if(!i.value.trim())$('#'+id).value='';
+}
+const frameSlots=()=>pickFmt==='2v2'?['a1','a2','b1','b2']:['a1','b1'];
 function cbKey(e,id){
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cbHi=Math.max(0,Math.min(cbL.length-1,cbHi+(e.key==='ArrowDown'?1:-1)));cbOpen(id)}
-  else if(e.key==='Enter'){e.preventDefault();if(cbL.length)cbPick(id,cbL[cbHi])}
-  else if(e.key==='Escape'&&$('#'+id+'l').classList.contains('on')){e.preventDefault();$('#'+id+'l').classList.remove('on')}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  const open=$('#'+id+'l').classList.contains('on');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    if(open)cbHi=Math.max(0,Math.min(cbL.length-1,cbHi+(e.key==='ArrowDown'?1:-1)));
+    cbOpen(id,!open);
+  }else if(e.key==='Enter'){
+    e.preventDefault();
+    if(e.repeat)return;
+    if(!open){cbOpen(id,true);return}
+    if(!cbL.length){toast('Choose a player or clear the field for a walk-in');return}
+    cbPick(id,cbL[cbHi]);
+    const slots=frameSlots(),next=slots[slots.indexOf(id)+1];
+    $(next?'#'+next+'q':'#start-session').focus();
+  }else if(e.key==='Escape'&&open){
+    e.preventDefault();cbHide(id);
+    const cur=$('#'+id).value;e.target.value=cur?nm(cur):'';
+  }
 }
 let HPS=new Set();
-function hpTog(id,on){on?HPS.add(id):HPS.delete(id)}
+function hpTog(id,on){
+  on?HPS.add(id):HPS.delete(id);
+  $('#hp-picked').textContent=HPS.size?'Selected ('+HPS.size+') · '+[...HPS].map(nm).join(', '):'';
+}
+function hourlyKeys(e){
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  const search=$('#hourBox input[type=search]'),walk=$('#ex');
+  if(e.target===walk){
+    if(e.key==='Enter'){e.preventDefault();if(!e.repeat)$('#start-session').focus()}
+    return;
+  }
+  const rows=()=>[...document.querySelectorAll('#hpList input[type=checkbox]')];
+  const items=rows(),i=items.indexOf(e.target);
+  if(i<0&&e.target!==search)return;
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(e.repeat)return;
+    const item=items[Math.max(0,i)];
+    if(!item){toast('No matching player');return}
+    item.click();
+    F.st.q=search.value='';stRows();search.focus();
+  }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const d=e.key==='ArrowDown'?1:-1;
+    if(i<0&&d<0){walk.focus();return}
+    if(items[i+d]){items[i+d].focus();return}
+    const next=$('#hpList .pg '+(d>0?'button:last-child':'button:first-child'));
+    if(next&&!next.disabled){
+      next.click();
+      const page=rows();page[d>0?0:page.length-1]?.focus();
+    }else (d>0?walk:search).focus();
+  }
+}
 function stRows(){
-  const cur=['a1','a2','b1','b2'].map(i=>$('#'+i)?$('#'+i).value:'').filter(Boolean),L=plist(F.st,[...HPS].concat(cur));pgSig('st',F.st.q+'|'+F.st.sort+'|'+F.st.owe);
+  const L=plist(F.st,F.st.q.trim()?null:[...HPS]);pgSig('st',F.st.q+'|'+F.st.sort+'|'+F.st.owe);
   const row=p=>`<label class="chk"><input type="checkbox" ${HPS.has(p.id)?'checked':''} onchange="hpTog('${p.id}',this.checked)">${avatar(p,24)}<span>${esc(p.name)}${owesTag(p)}</span></label>`;
   const draw=n=>{const st=pgStart('st',L.length,n);$('#hpList').innerHTML=(L.slice(st,st+n).map(row).join('')||'<div class="tip">No players match your search.</div>')+pgBar('st',L.length,n,st,'stRows')};
   fitList(modOver,draw,L.length,2,60);
@@ -1926,17 +2083,20 @@ function startM(t){
   pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};HPS=new Set();PS.st=0;previousStarts.st=[];
   const r=rateOf(t);
   modal(`<h3>${esc(t.name)}</h3><div class="mute">${t.type==='snooker'?'Snooker':'Pool'} · ${money(r.hr)}/hour · ${money(r.fr)}/frame</div>
+  <div class="session-keys"><span><kbd>H</kbd> Hourly</span><span><kbd>W</kbd> Walk-ins</span><span><kbd>1</kbd> 1v1</span><span><kbd>2</kbd> 2v2</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Start</span></div>
   <label>How are they paying?</label>
-  <div class="seg" id="seg"><button class="on" onclick="seg('hour')">By the hour</button><button onclick="seg('frame')">By the frame</button></div>
-  <div id="hourBox"><label>Find a regular player</label>${fbar('st','stRows')}<label>Regular players (tick who is playing)</label><div id="hpList"></div>
-  <label for="ex">Other players (walk-ins)</label><input id="ex" type="number" min="0" max="10" value="0" inputmode="numeric" onfocus="this.select()" style="width:100%">
+  <div class="seg" id="seg"><button class="on" aria-keyshortcuts="h" onclick="seg('hour')">By the hour</button><button aria-keyshortcuts="f" onclick="seg('frame')">By the frame</button></div>
+  <div id="hourBox" onkeydown="hourlyKeys(event)"><label>Find a regular player</label>${fbar('st','stRows')}
+  <div id="hp-picked" role="status" class="tip"></div>
+  <label>Regular players <span class="key-tip">· ↑ ↓ to browse, Enter to select</span></label><div id="hpList"></div>
+  <label for="ex">Other players (walk-ins)</label><input id="ex" aria-keyshortcuts="w" type="number" min="0" max="10" value="0" inputmode="numeric" onfocus="this.select()" style="width:100%">
   <div class="tip">2 to 10 players. The loser pays for the whole hour.</div></div>
   <div id="frameBox" style="display:none">
-  <div class="seg mt" id="fmt"><button class="on" onclick="fmt('1v1')">1 v 1</button><button onclick="fmt('2v2')">2 v 2</button></div>
-  <div class="tip" id="ftip"></div>
+  <div class="seg mt" id="fmt"><button class="on" aria-keyshortcuts="1" onclick="fmt('1v1')">1 v 1</button><button aria-keyshortcuts="2" onclick="fmt('2v2')">2 v 2</button></div>
+  <div class="tip"><span id="ftip"></span> <span class="key-tip">Enter picks the highlighted player and moves on. Leave blank for a walk-in.</span></div>
   <div class="sides"><div>${slot('a1','Side A, player 1')}<div id="a2w" style="display:none">${slot('a2','Side A, player 2')}</div></div>
   <div>${slot('b1','Side B, player 1')}<div id="b2w" style="display:none">${slot('b2','Side B, player 2')}</div></div></div></div>
-  <div class="row mt start-actions"><button class="btn" onclick="closeM()">Cancel</button><button class="btn bad" onclick="tbl(${t.id}).status='off';closeM();render()">Out of service</button><button class="btn pri" style="flex:1" onclick="startS(${t.id})">Start session</button></div>`,'mstart');stRows();
+  <div class="row mt start-actions"><button class="btn" onclick="closeM()">Cancel</button><button class="btn bad" onclick="tbl(${t.id}).status='off';closeM();render()">Out of service</button><button class="btn pri" id="start-session" aria-keyshortcuts="Control+Enter Meta+Enter" style="flex:1" onclick="startS(${t.id})">Start session</button></div>`,'mstart');stRows();
 }
 function seg(m){
   pickMode=m;[...$('#seg').children].forEach((b,i)=>b.classList.toggle('on',(i===0)===(m==='hour')));
@@ -1951,11 +2111,19 @@ function fmt(f){
 }
 function startS(id){
   const t=tbl(id),base={acc:0,last:Date.now()};let s;
+  if(!t||t.dbid!==curT.dbid||t.status!=='free'){closeM();render();toast('That table is no longer free');return}
   if(pickMode==='hour'){
-    const pids=[...HPS],extra=Math.max(0,+$('#ex').value||0),n=pids.length+extra;
-    if(n<2||n>10){toast('Hourly games need 2 to 10 players');return}
+    const pids=[...HPS],extra=Number($('#ex').value),n=pids.length+extra;
+    if(!$('#ex').validity.valid||!Number.isInteger(extra)||extra<0||n<2||n>10){toast('Hourly games need 2 to 10 players');return}
     s={mode:'hour',pids,extra,...base};
   }else{
+    for(const slotId of frameSlots()){
+      const field=$('#'+slotId+'q'),pid=$('#'+slotId).value;
+      if(!field.value.trim())$('#'+slotId).value='';
+      else if(!pid||field.value!==nm(pid)){
+        field.focus();toast('Press Enter to choose a player or clear the field for a walk-in');return;
+      }
+    }
     const two=pickFmt==='2v2',g=i=>$(i).value||null;
     const A=[g('#a1')].concat(two?[g('#a2')]:[]),B=[g('#b1')].concat(two?[g('#b2')]:[]);
     const all=A.concat(B).filter(Boolean);
