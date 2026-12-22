@@ -153,6 +153,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cbl div[role=option].hi,#hpList .chk:focus-within{
   background:color-mix(in srgb,var(--chalk) 13%,var(--panel));
   box-shadow:inset 3px 0 var(--chalk)}
+/* Arrow navigation. A dashed ring marks a field before editing. */
+:where(#main,header,#modal,#key-guide) [data-arrow-focus]:focus{
+  outline:3px solid var(--chalk)!important;outline-offset:2px;scroll-margin-block:8px}
+:where(#main,#modal) [data-arrow-field="ready"]:focus{outline-style:dashed!important;caret-color:transparent}
+:where(#main,#modal) [data-arrow-field="ready"]:focus::selection{background:transparent;color:inherit}
+#main :is(.card,.prow,.sitem,.r-box,.asec,tr,[role=button])[data-arrow-focus]:focus{
+  outline-offset:-3px;box-shadow:inset 0 0 0 3px var(--chalk)}
+#arrow-hint{position:fixed;z-index:90;pointer-events:none;max-width:calc(100vw - 16px);
+  font:600 13px/1.45 Barlow,system-ui,sans-serif;padding:4px 9px;border-radius:6px;
+  background:var(--text);color:var(--bg);box-shadow:var(--shadow)}
+#arrow-hint[hidden]{display:none}
+#key-guide .key-intro{margin:8px 0 12px;border-radius:9px;padding:10px 12px;
+  background:var(--panel2);font-size:15px}
 /* Keyboard navigation */
 #key-help{margin-right:-12px}
 #key-help svg{width:23px;height:23px}
@@ -744,9 +757,11 @@ html.snapY:has(.drw){scroll-snap-type:none}
 </header>
 <main id="main"></main>
 <div id="modal"></div>
+<div id="arrow-hint" role="status" hidden></div>
 <dialog id="key-guide" aria-labelledby="key-title">
   <div class="mh"><h2 id="key-title">Keyboard shortcuts</h2>
     <button autofocus class="iconbtn" aria-label="Close shortcuts" onclick="this.closest('dialog').close()">✕</button></div>
+  <div class="key-intro"><b>Arrows and Enter</b> · Move up to the tabs. Use ← → to choose a screen, Enter to open it and ↓ to go inside. Press Enter to edit a field and again to finish.</div>
   <h3>Switch screens</h3>
   <div class="key-tabs"></div>
   <h3>Move and select</h3>
@@ -2208,6 +2223,241 @@ function keyAction(el){
     case 'settings':keySetting(el);break;
   }
 }
+/* Arrows move focus across the app. Enter activates a control or starts editing. */
+const arrowHint=$('#arrow-hint');
+const arrowField='select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=hidden])';
+const arrowRoot=()=>guide.open?guide:$('#modal .modal')||$('.drw')||$('#main');
+const arrowHeader=()=>visibleKeys('button:enabled',$('header'));
+const arrowTab=()=>tab==='settings'?$('header [aria-label=Settings]'):$('#nav .on');
+let selectPreview=null;
+function arrowTip(){
+  const el=document.activeElement,stage=el.dataset?.arrowField;
+  const r=stage&&el.getBoundingClientRect();
+  arrowHint.hidden=!r||r.bottom<0||r.top>innerHeight;
+  if(arrowHint.hidden)return;
+  const pick=el.matches('[role=combobox],#table-query,#hourBox input[type=search],#psq');
+  arrowHint.textContent=stage==='ready'?'Enter to edit':pick?'↑ ↓ choose · Enter select':
+    el.matches('select,[type=number],[type=date]')?'↑ ↓ change · Enter done':'Enter done';
+  const w=arrowHint.offsetWidth,h=arrowHint.offsetHeight;
+  arrowHint.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+  arrowHint.style.top=(r.top>=h+8?r.top-h-5:r.bottom+5)+'px';
+}
+function leaveArrowField(el){
+  if(selectPreview?.el===el){el.selectedIndex=selectPreview.index;selectPreview=null}
+  delete el.dataset.arrowField;
+  arrowHint.hidden=true;
+}
+document.addEventListener('focusout',e=>{
+  const el=e.target;
+  if(el.dataset?.arrowField)leaveArrowField(el);
+  if(el.dataset)delete el.dataset.arrowFocus;
+});
+document.addEventListener('pointerdown',e=>{
+  const el=document.activeElement;
+  if(el?.dataset?.arrowField){
+    leaveArrowField(el);
+    if(e.target===el&&el.matches('[role=combobox]')&&!el.matches('[aria-expanded=true]'))cbOpen(el.id.slice(0,-1),true);
+  }
+  if(el?.dataset)delete el.dataset.arrowFocus;
+},true);
+document.addEventListener('scroll',()=>{if(!arrowHint.hidden)arrowTip()},true);
+addEventListener('resize',()=>{if(!arrowHint.hidden)arrowTip()});
+function arrowFocus(el){
+  if(!el||!el.isConnected)return;
+  el.dataset.arrowFocus='';
+  if(el.matches(arrowField)&&el.id!=='table-options')el.dataset.arrowField='ready';
+  keyFocus(el,el.matches('.asec')?'start':'nearest');
+  if(el===document.activeElement)arrowTip();
+}
+function beginArrowEdit(el){
+  el.dataset.arrowField='edit';
+  if(el.matches('select'))selectPreview={el,index:el.selectedIndex};
+  else{
+    if(el.matches('[role=combobox]'))cbOpen(el.id.slice(0,-1),true);
+    if(el.matches('[type=number],[type=search],[type=text],input:not([type]),[type=tel],[type=email]'))el.select();
+  }
+  arrowTip();
+}
+function finishArrowEdit(el){
+  const root=arrowRoot(),index=visibleKeys(arrowField,root).indexOf(el);
+  const preview=selectPreview;
+  selectPreview=null;
+  if(preview?.el===el&&preview.index!==el.selectedIndex){
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  el.blur();
+  // Settings and billing replace their form when a choice changes.
+  const current=el.isConnected?el:visibleKeys(arrowField,arrowRoot())[index];
+  if(current&&current.getClientRects().length)arrowFocus(current);
+  else arrowTip();
+}
+function arrowRows(root){
+  const extras='.card,.prow,#tdb tr,#tvb tr,.r-summary,.r-table,.r-payments,.r-adjust,.asec,label:has(>input[type=file])';
+  const list=visibleKeys(keyControls+','+extras,root).filter(el=>
+    !el.closest('.adots')&&!el.matches('.card .fb button')&&
+    !el.closest('details:not([open]) > :not(summary)'));
+  // Doubles and rate fields are written column by column. Follow the visible rows.
+  for(const group of root.querySelectorAll('.sides,.scontent>.row')){
+    const fields=list.filter(el=>group.contains(el));
+    if(fields.length<2)continue;
+    const start=list.indexOf(fields[0]);
+    fields.sort((a,b)=>{
+      const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+      return Math.abs(x.top-y.top)<4?x.left-y.left:x.top-y.top;
+    });
+    list.splice(start,fields.length,...fields);
+  }
+  const rows=[];
+  for(const el of list){
+    const r=el.getBoundingClientRect(),y=r.top+r.height/2,prev=rows[rows.length-1];
+    const parent=el.closest('tr,.r-table,.asec');
+    const action=parent&&parent!==el;
+    const sameBill=action&&parent.matches('#tdb tr')&&prev?.items.includes(parent);
+    if(sameBill||(prev&&Math.abs(prev.y-y)<Math.min(18,r.height*.48)&&r.left>prev.lastX+3&&
+       !el.matches('.sitem,.prow,.asec,.r-table,.r-summary,tr')&&!prev.items.includes(parent))){
+      prev.items.push(el);prev.lastX=r.left;
+    }else rows.push({items:[el],y,lastX:r.left});
+  }
+  return rows.map(r=>r.items);
+}
+function moveArrow(dir,el){
+  const root=arrowRoot(),body=root.id==='main',nav=body?arrowHeader():[];
+  const horizontal=dir==='left'||dir==='right',d=dir==='left'||dir==='up'?-1:1;
+  const head=nav.indexOf(el),active=arrowTab();
+  if(head>=0){
+    if(horizontal){arrowFocus(nav[(head+d+nav.length)%nav.length]);return}
+    if(dir==='up')return;
+  }
+  const rows=arrowRows(root);
+  if(!rows.length){if(nav.length)arrowFocus(active);return}
+  if(el.closest('.card .fb'))el=el.closest('.card');
+  const i=rows.findIndex(r=>r.includes(el));
+  if(i<0){
+    if(nav.length&&head<0&&dir!=='down'){
+      const j=Math.max(0,nav.indexOf(active));
+      arrowFocus(horizontal?nav[(j+d+nav.length)%nav.length]:active);return;
+    }
+    if(head>=0&&tab==='settings')arrowFocus(visibleKeys('.sitem.on')[0]||rows[0][0]);
+    else if(head>=0&&tab==='floor')arrowFocus(keyItems().find(c=>c.dataset.navId===keyLast.floor)||keyItems()[0]||rows[0][0]);
+    else if(!body&&dir==='up')arrowFocus(rows[rows.length-1][0]);
+    else arrowFocus(rows[0][0]);
+    return;
+  }
+  const row=rows[i],j=row.indexOf(el);
+  if(horizontal&&row[j+d]){arrowFocus(row[j+d]);return}
+  if(body&&el.matches('.sitem')){
+    if(dir==='right'&&el.classList.contains('on')){
+      const first=rows.flat().find(n=>n.closest('.scontent'));
+      if(first){arrowFocus(first);return}
+    }
+    if(horizontal){arrowFocus(active);return}
+  }
+  const next=rows[i+d];
+  if(body&&el.closest('.scontent')&&d<0&&(!next||next[0].matches('.sitem')||dir==='left')&&visibleKeys('.sitem.on').length){
+    arrowFocus($('.sitem.on'));return;
+  }
+  if(!next){
+    if(nav.length){arrowFocus(active);return}
+    const edge=rows[d>0?0:rows.length-1];
+    arrowFocus(edge[horizontal&&d<0?edge.length-1:0]);return;
+  }
+  if(horizontal){arrowFocus(next[d<0?next.length-1:0]);return}
+  if(next[0].matches('.periods button,.seg button,.fchip')){
+    arrowFocus(next.find(n=>n.matches('.on,[aria-pressed=true]'))||next[0]);return;
+  }
+  if(el.matches('.iconbtn[aria-label=Close]')||next[0].matches('[role=combobox]')&&!el.matches('[role=combobox]')){
+    arrowFocus(next[0]);return;
+  }
+  if(next[0].matches('tr,.prow,.sitem')||row[0].matches('tr')){arrowFocus(next[0]);return}
+  if(el.matches('.card')&&next[0].matches('.card')){
+    arrowFocus(next[Math.min(j,next.length-1)]);return;
+  }
+  const center=n=>{const r=n.getBoundingClientRect();return r.left+r.width/2};
+  const x=center(el);
+  arrowFocus(next.reduce((a,b)=>Math.abs(center(a)-x)<=Math.abs(center(b)-x)?a:b));
+}
+function arrowCommand(e){
+  if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return;
+  const el=e.target;
+  if(!(el instanceof HTMLElement)||el.isContentEditable)return;
+  const dir=({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'})[e.key];
+  const enter=e.key==='Enter',stage=el.dataset.arrowField;
+  const take=()=>{e.preventDefault();e.stopPropagation()};
+  if(!enter&&!dir){
+    // Typing directly into a highlighted field also starts editing.
+    if(stage==='ready'&&(e.key.length===1||['Backspace','Delete'].includes(e.key)))beginArrowEdit(el);
+    if(e.key==='Escape'&&stage==='edit'&&selectPreview?.el===el){
+      take();leaveArrowField(el);arrowFocus(el);
+    }
+    return;
+  }
+  if(enter&&e.repeat){take();return}
+  if(el.matches(arrowField)){
+    if(stage==='ready'){
+      take();
+      if(enter)beginArrowEdit(el);else moveArrow(dir,el);
+      return;
+    }
+    if(el.id==='table-options'){
+      if(dir==='left'||dir==='right'){take();moveArrow(dir,el)}
+      return;
+    }
+    if(selectPreview?.el===el){
+      take();
+      if(enter){finishArrowEdit(el);return}
+      const d=dir==='up'||dir==='left'?-1:1;
+      let index=el.selectedIndex+d;
+      while(el.options[index]?.disabled)index+=d;
+      if(el.options[index])el.selectedIndex=index;
+      return;
+    }
+    if(dir){
+      // Keep native caret movement, numeric stepping and player suggestions.
+      if(el.matches('[type=search]')&&(dir==='left'||dir==='right')){
+        const atEdge=dir==='left'?el.selectionStart===0:el.selectionEnd===el.value.length;
+        if(atEdge){take();moveArrow(dir,el)}
+      }else if(el.matches('select')&&(dir==='left'||dir==='right')){
+        take();moveArrow(dir,el);
+      }else if((dir==='up'||dir==='down')&&el.matches('input:not([type=search],[type=number],[type=date],[type=time])')){
+        take();moveArrow(dir,el);
+      }else if(el.id==='psq'&&dir==='up'){take();moveArrow(dir,el)}
+      return;
+    }
+    if(el.matches('[role=combobox]')&&cbL.length)return;
+    if(el.id==='psq'&&$('#plb .prow'))return;
+    if(el.id==='table-query'&&!$('#table-continue').disabled)return;
+    if(el.matches('#hourBox input[type=search]')&&$('#hpList input'))return;
+    if(el.id==='ex'||(!stage&&el.hasAttribute('onkeydown')&&!el.matches('[type=search]')))return;
+    if(el.matches('select')&&!stage)return;
+    take();finishArrowEdit(el);return;
+  }
+  if(dir){
+    if(el.matches('#hpList input')&&!el.hasAttribute('data-arrow-focus')&&['up','down'].includes(dir))return;
+    take();moveArrow(dir,el);return;
+  }
+  if(el.closest('header')&&el.matches('button')){
+    take();
+    const index=arrowHeader().indexOf(el);
+    el.click();
+    if(!guide.open)arrowFocus(arrowHeader()[index]);
+  }else if(el.matches('.sitem')){
+    take();el.click();
+    const first=visibleKeys(keyControls,$('.scontent')).find(x=>!x.classList.contains('back'));
+    arrowFocus(first||$('.scontent .back'));
+  }else if(el.matches('.scontent .back')){
+    take();keyBackToSettings();
+  }else if(el.matches('input[type=checkbox],input[type=radio]')){
+    if(el.matches('#hpList input')&&!el.hasAttribute('data-arrow-focus'))return;
+    take();el.click();
+  }else if(el.matches('label:has(>input[type=file])')){
+    take();el.querySelector('input').click();
+  }else if(el===arrowRoot()||el===document.body){
+    take();moveArrow('down',el);
+  }
+}
+document.addEventListener('keydown',arrowCommand,true);
+
 // Leave native controls and editor shortcuts alone. Navigation never submits a form.
 document.addEventListener('keydown',e=>{
   if(e.repeat&&e.key==='Enter'&&!e.isComposing&&S&&!document.body.classList.contains('auth')&&
@@ -2267,8 +2517,7 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
-  const dir=({arrowleft:'h',arrowdown:'j',arrowup:'k',arrowright:'l'})[key]||
-    (letterKeys&&['h','j','k','l'].includes(key)?key:null);
+  const dir=letterKeys&&['h','j','k','l'].includes(key)?key:null;
   if(dir){e.preventDefault();keyMove(dir,el,box);return}
   if(key==='pageup'||key==='pagedown'||(letterKeys&&(key==='u'||key==='i'))){
     if(keyPage(key==='i'||key==='pagedown'?1:-1,box))e.preventDefault();
@@ -2301,6 +2550,7 @@ let pickMode='hour',pickFmt='1v1',pay='cash',sel='',curT=null;
 const slot=(id,lbl)=>`<label for="${id}q">${lbl}</label><div class="cb"><input type="hidden" id="${id}" value=""><input id="${id}q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}l" autocomplete="off" placeholder="Walk-in or search by name or phone" onfocus="this.select();cbOpen('${id}',true)" oninput="cbHi=0;cbOpen('${id}')" onblur="setTimeout(()=>cbClose('${id}'),180)" onkeydown="cbKey(event,'${id}')" style="width:100%"><div class="cbl" id="${id}l" role="listbox" aria-label="${lbl}"></div></div>`;
 let cbHi=0,cbL=[];
 function cbOpen(id,focus=false){
+  if($('#'+id+'q')?.dataset.arrowField==='ready')return;
   const box=$('#'+id+'l'),inp=$('#'+id+'q'),cur=$('#'+id).value,q=inp.value===(cur?nm(cur):'')?'':inp.value;
   if(focus)document.querySelectorAll('.cbl.on').forEach(l=>{if(l!==box)cbClose(l.id.slice(0,-1))});
   if(!box.classList.contains('cbl-portal')){box.classList.add('cbl-portal');document.body.appendChild(box)}
