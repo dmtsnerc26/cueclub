@@ -178,7 +178,6 @@ body:has(.toast) #hour-notice:not(:empty){bottom:calc(82px + var(--nb,0px) + env
   body #hour-notice:not(:empty),body:has(.toast) #hour-notice:not(:empty){
     top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;font-size:14px;padding:10px 12px}
 }
-.walk-start small span{white-space:nowrap}
 /* Cashier view and table actions */
 header button[hidden],body.cashier .full-only,body:not(.cashier) .counter-only{display:none!important}
 .counter-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -199,14 +198,22 @@ details.decider{border:1px solid var(--line);border-radius:var(--r2)}
   border-radius:inherit;z-index:1;padding:0;width:100%;height:100%}
 #fgrid .table-open:focus-visible,#fgrid .table-open[data-arrow-focus]:focus{outline-offset:-3px!important;outline:3px solid var(--chalk)}
 .card .walk-start,.card .undo-start,.card .scoring button{position:relative;z-index:2}
-.start-options{margin-top:auto;padding-top:8px;display:grid;gap:5px;align-self:stretch}
-.walk-start{min-height:44px;width:100%;display:flex;gap:5px 8px;align-items:center;justify-content:center;
-  border:1px solid color-mix(in srgb,var(--chalk) 40%,var(--line));border-radius:var(--r1);
-  background:color-mix(in srgb,var(--chalk) 11%,var(--panel));color:var(--accent);font-size:16px;
-  line-height:1.2;font-weight:700;padding:8px;flex-wrap:wrap}
-.walk-start small{font-size:13px;font-weight:500;color:var(--text)}
+.start-options{margin-top:auto;padding-top:7px;display:grid;gap:5px;align-self:stretch;min-width:0}
+.quick-label{font-size:13px;color:var(--mute);font-weight:600;line-height:1.3}
+.quick-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.walk-start{display:flex;min-height:53px;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:1px solid color-mix(in srgb,var(--chalk) 38%,var(--line));border-radius:var(--r1);
+  background:color-mix(in srgb,var(--chalk) 10%,var(--panel));color:var(--accent);
+  line-height:1.16;font-size:16px;font-weight:700;padding:6px 4px}
+.walk-start b{display:flex;align-items:center;gap:6px;font-weight:700}
+.walk-start svg{width:15px;height:15px;fill:currentColor}
+.walk-start small{font-size:13px;font-weight:500;color:var(--text);overflow-wrap:anywhere}
+.walk-start kbd{font:600 12px/1.2 Barlow,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 .walk-start:hover,.walk-start:focus-visible{background:var(--chalk);color:var(--chalk-t)}
 .walk-start:hover small,.walk-start:focus-visible small{color:inherit}
+.no-letter-keys .walk-start kbd{display:none}
+@media(hover:none) and (pointer:coarse){.walk-start kbd{display:none}}
+@container(max-width:265px){.walk-start kbd{display:none}.walk-start small span{display:none}}
 .custom-start{font-size:14px;font-weight:600;color:var(--mute);text-align:center;padding:2px 0}
 .custom-start span{margin-left:4px}.table-open:hover~.start-options .custom-start{color:var(--accent)}
 .hour-cost{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-top:auto}
@@ -234,13 +241,14 @@ details.decider{border:1px solid var(--line);border-radius:var(--r2)}
 .result-note{font-size:14px;font-weight:600;margin:8px 0 0;overflow-wrap:anywhere}
 .result-note span{display:block;font-size:13px;color:var(--mute);font-weight:500}
 @container(max-width:224px){
-  .walk-start{gap:3px 6px;font-size:15px}.walk-start small{flex-basis:100%}
+  .walk-start{font-size:15px}.walk-start b{gap:4px}.quick-pair{gap:5px}
   .compact-score .score-pair{gap:4px}.compact-score .score-choice{padding:6px;font-size:15px}
   .compact-score .score-choice small{font-size:12px;white-space:normal}
 }
 @container(max-width:185px){
   .walk-start svg{display:none}
-  .walk-start{font-size:14px;padding:7px 2px}
+  .walk-start{font-size:14px;padding:6px 1px;min-height:49px}
+  .walk-start small,.quick-label{font-size:12px}
   .compact-score .score-question{font-size:13px}
   .compact-score .score-pair{grid-template-columns:minmax(0,1fr)}
   .compact-score .score-choice{min-height:44px;padding:4px 6px;gap:1px}
@@ -879,7 +887,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
   </div><div>
   <h3>Sessions</h3>
   <dl>
-    <dt><kbd>W</kbd></dt><dd>Start a 1v1 frame for 2 walk-ins on a free table</dd>
+    <dt><kbd>W</kbd> / <kbd>H</kbd></dt><dd>On a free table, start a walk-in frame or hourly session for two.</dd>
     <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Choose a free table by number</dd>
     <dt><kbd>H</kbd> / <kbd>W</kbd> / <kbd>F</kbd></dt><dd>In setup, choose Hourly, hourly Walk-ins or Frame</dd>
     <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Choose 1v1 or 2v2</dd>
@@ -889,7 +897,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
   <dl>
     <dt><kbd>1</kbd> / <kbd>2</kbd></dt><dd>Choose the losing side, A or B. Enter records the loss.</dd>
     <dt><kbd>P</kbd> / <kbd>R</kbd></dt><dd>Choose Pause or Resume, then press Enter.</dd>
-    <dt><kbd>U</kbd></dt><dd>Undo a quick start before scoring (15 seconds)</dd>
+    <dt><kbd>U</kbd></dt><dd>Undo an untouched quick start within 15 seconds</dd>
     <dt><kbd>B</kbd></dt><dd>Review the bill before payment</dd>
   </dl>
   </div></div>
@@ -1462,14 +1470,23 @@ function go(k){
   if(!screenAllowed(k))return;
   aDrawer=0;tab=k;render();window.scrollTo(0,0);
 }
-function render(){
+function render(focusTable=null){
   if(!S)return;
   loadCashier();
   if(!screenAllowed(tab))tab='floor';
   const row=document.activeElement.closest('[data-nav-id]');
   document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();
   ({floor,players,summary,reports,analytics:analyticsView,settings}[tab])();
-  if(row&&((tab==='floor'&&row.matches('.card'))||(tab==='players'&&row.matches('.prow'))))keyHome();
+  if(focusTable&&tab==='floor'){
+    // A scorecard can be taller than its start buttons, changing the page size.
+    const index=S.tables.indexOf(focusTable),card=$('#fgrid').children[index];
+    if(card&&!card.getClientRects().length&&PN.fl){
+      PS.fl=index-index%PN.fl;
+      previousStarts.fl=[];
+      fitFloor();
+    }
+    keyFocus(card?.querySelector('.table-open'));
+  }else if(row&&((tab==='floor'&&row.matches('.card'))||(tab==='players'&&row.matches('.prow'))))keyHome();
   save();
 }
 
@@ -1572,8 +1589,8 @@ let rzT;addEventListener('resize',()=>{
 const quickStarts=new Map();
 function activeQuick(t){
   const q=t&&quickStarts.get(t.dbid);
-  return !!q&&q.session===t.s&&t.status==='busy'&&t.s.mode==='frame'&&
-    !t.s.fl.length&&t.s.last===q.started&&Date.now()<q.until;
+  if(!q||q.session!==t.s||t.status!=='busy'||t.s.last!==q.started||Date.now()>=q.until)return false;
+  return t.s.mode==='frame'?t.s.fl.length===0:t.s.mode==='hour'&&t.s.acc===0;
 }
 function startWalkIns(button,event){
   const card=button.closest('.card'),t=tbl(+card.dataset.table);
@@ -1581,7 +1598,11 @@ function startWalkIns(button,event){
     toast('This table is no longer free');return;
   }
   const now=Date.now();
-  t.s=frameSession('1v1',[null],[null],now);t.status='busy';
+  const kind=button.dataset.quick;
+  if(kind!=='hour'&&kind!=='frame')return;
+  const hourly=kind==='hour';
+  t.s=hourly?hourSession([],2,now):frameSession('1v1',[null],[null],now);
+  t.status='busy';
   const q={session:t.s,started:now,until:now+15000};
   quickStarts.set(t.dbid,q);
   setTimeout(()=>{
@@ -1592,7 +1613,7 @@ function startWalkIns(button,event){
     if(el===document.activeElement)keyFocus(el.closest('.card').querySelector('.table-open'));
     el.remove();
   },15000);
-  render();
+  render(t);
   // The second tap of a double-click must not activate a newly drawn control.
   if(event.detail){
     const grid=$('#fgrid'),x=event.clientX,y=event.clientY;
@@ -1604,7 +1625,8 @@ function startWalkIns(button,event){
     grid.addEventListener('click',guard,true);
     setTimeout(()=>grid.removeEventListener('click',guard,true),450);
   }
-  toast(t.name+' · 1v1 started · '+money(rateOf(t).fr)+'/frame');
+  const rate=rateOf(t);
+  toast(t.name+(hourly?' · Hourly started · '+money(rate.hr)+'/hr':' · 1v1 started · '+money(rate.fr)+'/frame'));
 }
 function undoWalkIns(button){
   const card=button.closest('.card'),t=tbl(+card.dataset.table);
@@ -1612,17 +1634,27 @@ function undoWalkIns(button){
     toast('This start can no longer be undone');return;
   }
   quickStarts.delete(t.dbid);
-  t.s=null;t.status='free';render();toast(t.name+' is free · No charge');
+  t.s=null;t.status='free';render(t);toast(t.name+' is free · No charge');
+}
+function quickUndoButton(){
+  return '<button type="button" class="undo-start" onclick="undoWalkIns(this)" title="Undo this start within 15 seconds">↶ Undo start</button>';
+}
+function quickStartButton(t,kind){
+  const hourly=kind==='hour',key=hourly?'H':'W',label=hourly?'Hourly':'Frame';
+  const rates=rateOf(t),price=money(hourly?rates.hr:rates.fr),unit=hourly?'/hr':'/frame';
+  const description='Start '+(hourly?'hourly play':'a 1v1 frame')+' for 2 walk-ins on '+esc(t.name)+' at '+price+unit;
+  const icon=hourly?'<g stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="7.2"/><path d="M9 5v4l3 2"/></g>':'<path d="M4 3Q4 1 6 2L16 8Q17 9 16 10L6 16Q4 17 4 15Z"/>';
+  return `<button class="walk-start" data-quick="${kind}" type="button" onclick="startWalkIns(this,event)"
+    title="${description}" aria-label="${description}">
+    <b><svg aria-hidden="true" viewBox="0 0 18 18">${icon}</svg>${label}<kbd aria-hidden="true">${key}</kbd></b>
+    <small>${price}<span>${unit}</span></small>
+  </button>`;
 }
 function freeControls(t){
-  const rate=money(rateOf(t).fr)+'/frame';
   return `<div class="start-options">
-    <button class="walk-start" type="button" onclick="startWalkIns(this,event)" title="Start a 1v1 frame for two walk-ins${letterKeys?' (W)':''}"
-      aria-label="Start a 1v1 frame for 2 walk-ins on ${esc(t.name)} at ${rate}">
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z" fill="currentColor"/></svg>
-      <span>Start frame</span><small>2 walk-ins · <span>${rate}</span></small>
-    </button>
-    <span class="custom-start">Hourly or custom <span aria-hidden="true">›</span></span>
+    <span class="quick-label">Quick start · 2 walk-ins</span>
+    <div class="quick-pair">${quickStartButton(t,'frame')}${quickStartButton(t,'hour')}</div>
+    <span class="custom-start">Custom session <span aria-hidden="true">›</span></span>
   </div>`;
 }
 function frameSession(fmt,A,B,last){return{mode:'frame',fmt,A,B,fl:[],acc:0,last}}
@@ -1639,7 +1671,7 @@ function floor(){
   <div class="grid" id="fgrid">${S.tables.map(t=>{
     const s=t.s,live=s&&(t.status==='busy'||t.status==='paused');
     const unavailable=cashier&&t.status==='off';
-    const action=t.status==='free'?'Hourly or custom session':live?'Open session':'Return to service';
+    const action=t.status==='free'?'Custom session':live?'Open session':'Return to service';
     return `<div class="card ${t.status}" data-nav-id="${esc(t.dbid)}" data-table="${t.id}">
       ${unavailable?'':`<button type="button" class="table-open" onclick="tapTable(${t.id})" aria-label="${esc(t.name)} · ${stateLabel[t.status]} · ${action}"></button>`}
       ${tableArt(t)}
@@ -1648,7 +1680,7 @@ function floor(){
       :`<div class="time" data-tm="${t.id}">${hms(el(s))}</div>
       <div class="meta">Hourly · ${s.pids.length===0?s.extra+' walk-ins':esc(who(s))}</div>
       <div class="hour-cost"><div class="amt" data-amt="${t.id}">${money(cost(t))}</div>
-      <span class="hour-badge" data-minute="${t.id}" hidden></span></div>`):t.status==='free'?freeControls(t):`<div class="cta">${cashier?'Unavailable':'Return to service'}</div>`}
+      ${activeQuick(t)?quickUndoButton():''}<span class="hour-badge" data-minute="${t.id}" hidden></span></div>`):t.status==='free'?freeControls(t):`<div class="cta">${cashier?'Unavailable':'Return to service'}</div>`}
     </div>`}).join('')}</div><div id="fpg"></div>`;
   for(const box of document.querySelectorAll('#fgrid .scoring'))box.session=tbl(+box.closest('.card').dataset.table).s;
   updateHourAlerts();
@@ -2701,8 +2733,9 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
-  if(tab==='floor'&&el.matches('.table-open')&&(key==='w'||key==='u')){
-    const action=el.closest('.card').querySelector(key==='w'?'.walk-start':'.undo-start');
+  if(tab==='floor'&&el.matches('.table-open,.walk-start,.undo-start')&&['w','h','u'].includes(key)){
+    const selector=key==='u'?'.undo-start':key==='h'?'[data-quick=hour]':'[data-quick=frame]';
+    const action=el.closest('.card').querySelector(selector);
     if(action){e.preventDefault();action.click()}
     return;
   }
@@ -2962,8 +2995,7 @@ function scoreControls(t,onFloor){
       <b>${onFloor?'':`<kbd>${i+1}</kbd>`}${short}${onFloor?'':' lost'}</b>
       <small>${lost[opposite(x)]} won · ${lost[x]} lost</small></button>`;
   }).join('');
-  const undo=onFloor&&activeQuick(t)?
-    '<button type="button" class="undo-start" onclick="undoWalkIns(this)" title="Undo this start within 15 seconds">↶ Undo start</button>':
+  const undo=onFloor&&activeQuick(t)?quickUndoButton():
     pend(s)>0?`<button type="button" class="undo-loss" title="Undo last frame" aria-label="Undo last frame on ${esc(t.name)}" onclick="undoLoss(${t.id},${onFloor},this)">↶ Undo</button>`:'';
   return `<div class="scoring ${onFloor?'compact-score':'live-score'}" role="group" aria-label="Who lost frame ${n+1}?" data-frame="${n}">
     <div class="score-question"><strong>Who lost${onFloor?'?':' frame '+(n+1)+'?'}</strong>${undo}</div>
@@ -3000,6 +3032,7 @@ function undoLoss(id,onFloor,button){
 }
 function togglePause(id){
   const t=tbl(id),s=t.s;
+  quickStarts.delete(t.dbid);
   updateHourAlerts();
   if(t.status==='paused'){s.last=Date.now();t.status='busy'}else{s.acc=el(s);s.last=0;t.status='paused'}
   render();sessM(t);
