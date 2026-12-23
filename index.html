@@ -245,6 +245,38 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .kpi span,.stat span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .kpi b,.stat div{display:block;font:700 26px/1.2 var(--f-head);font-variant-numeric:tabular-nums;margin-top:2px}
 .kpi small{color:var(--mute);font-size:14px;font-weight:500}
+/* Local Wi-Fi simulator */
+.lan-top,.lan-buttons,[data-lan-strip]{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lan-top strong{font:700 23px/1.15 var(--f-head)}
+.lan-top .tip{margin:2px 0 0}
+.lan-icon{display:grid;place-items:center;background:var(--panel2);width:46px;height:46px;border-radius:var(--r2);color:var(--accent)}
+.lan-top [data-lan-state]{margin-left:auto;font-weight:600;font-size:14px;padding:5px 11px;background:var(--panel2);border-radius:20px}
+[data-lan-state]::before{content:"";display:inline-block;margin-right:6px;width:8px;height:8px;background:currentColor;border-radius:50%;vertical-align:1px}
+[data-lan-state][data-ready="1"]{color:var(--free)}
+.lan-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
+.lan-grid input{display:block;width:100%;min-width:0;margin:5px 0 2px;padding:10px 12px;font-weight:400;font-size:16px}
+.lan-grid label{min-width:0;margin-top:16px;color:var(--text);font-weight:600}
+.lan .chk{margin:10px 0 5px}
+.lan-buttons{margin:16px 0 10px}
+.lan-buttons .btn{min-height:42px}
+.lan-buttons .btn[hidden],[data-lan-strip][hidden],.lan [hidden]{display:none}
+.lan-help{color:var(--text);font-size:15px;font-weight:500;overflow-wrap:anywhere}
+.lan-events{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.lan-events summary,.lan-legacy summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
+.lan-events pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:142px;overflow:auto;color:var(--text);background:var(--panel2);border-radius:var(--r1);margin:8px 0 0;padding:10px;font:13px/1.6 Consolas,monospace}
+[data-lan-strip]{justify-content:space-between;background:var(--panel2);border-radius:var(--r1);margin:0 0 12px;padding:8px 12px;font-size:14px;font-weight:600}
+[data-lan-message]{color:var(--accent)}
+.ls-practice [data-lan-strip]{margin-top:10px}
+.lan-legacy{margin:12px 0 16px}
+.lan-legacy .cu-panel{margin-top:8px}
+@media(max-width:560px){
+ .lan-grid{grid-template-columns:1fr;gap:0}
+ .lan-buttons .btn{flex:1 1 124px;padding-inline:8px}
+ .lan-icon{width:38px;height:38px}
+ .lan-top{gap:8px}
+ .lan-top [data-lan-state]{margin-left:0}
+}
+
 /* USB bench test */
 .cu-head,.cu-actions,#cu-strip{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .cu-head,#cu-strip{justify-content:space-between}
@@ -1250,7 +1282,7 @@ function onRT(k,e){
 
 function msg(t,retry){document.body.classList.add('auth');$('#nav').innerHTML='';$('#sync').textContent='';$('#main').innerHTML=`<div class="panel" style="max-width:420px;margin:40px auto"><div>${esc(t)}</div>${retry?'<button class="btn pri mt" onclick="location.reload()">Try again</button>':''}</div>`}
 function authView(mode){
-  CueUSB.reset();
+  CueUSB.reset();CueLAN.reset();
   mode=mode||'in';const inn=mode==='in';
   $('#nav').innerHTML='';$('#sync').textContent='';
   $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto">${authHead()}<h2>${inn?'Log in':'Create your club account'}</h2>
@@ -1395,13 +1427,13 @@ function settings(){
   const sec=setSec||'club',T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
   const sub={club:CLUB.name,lighting:Lights.summary(),tables:T.length+' table'+(T.length===1?'':'s')+(R.length?' · '+R.length+' room'+(R.length===1?'':'s'):''),rates:'Snooker '+money(S.rates.snooker.hr)+'/hr · '+money(S.rates.snooker.fr)+'/frame',
     device:appearanceSummary(),data:'Players list and backup',account:EMAIL};
-  const desc={lighting:'USB test mode · No physical lights. Enable simulation to mirror club tables, or use Try demo for practice.',rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Manage the club name, receipt logo and contact details.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
+  const desc={lighting:'Enable simulation to mirror your tables. Connect over local Wi-Fi or try a practice session without a bill.',rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Manage the club name, receipt logo and contact details.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
   const body={club:secClub,lighting:Lights.settings,tables:secTables,rates:secRates,device:secDevice,data:secData,account:secAccount}[sec]();
   const title=(SET_SECS.find(x=>x[0]===sec)||[])[1];
   $('#main').innerHTML=`<div class="ph"><h2>Settings</h2></div><div class="sx" data-open="${setSec?1:0}">
   <div class="snav">${SET_SECS.map(([k,l])=>`<button data-section="${k}" aria-current="${k===sec?'page':'false'}" class="sitem ${k===sec?'on':''}" onclick="setOpen('${k}')"><div class="tx"><b>${l}</b><span>${esc(sub[k]||'')}</span></div><i>›</i></button>`).join('')}</div>
   <div class="scontent"><div class="settings-heading"><button class="btn sm back" onclick="setOpen(null)">‹ All settings</button><h2>${title}</h2></div><div class="tip" style="margin:-8px 0 14px">${desc[sec]||''}</div>${body}</div></div>`;
-  CueUSB.paint();
+  CueUSB.paint();CueLAN.paint();
 }
 function secClub(){
   const T=S.tables.filter(t=>!isRoom(t)).length,R=S.tables.length-T;
@@ -1487,7 +1519,7 @@ async function saveNewPw2(){
   closeM();toast('Password changed');
 }
 function setupView(){
-  CueUSB.reset();
+  CueUSB.reset();CueLAN.reset();
   $('#nav').innerHTML='';$('#sync').textContent='';
   $('#main').innerHTML=`<div class="panel" style="max-width:400px;margin:40px auto">${authHead()}<h2>Set up your club</h2>
   <label for="cn">Club name</label><input id="cn" style="width:100%" placeholder="e.g. Royal Cue Club">
@@ -1644,7 +1676,7 @@ function toast(m){$('.toast')?.remove();const d=document.createElement('div');d.
 let dialogTrigger=null;
 function modal(html,cls){
   const old=$('#modal .modal');
-  if(old?.classList.contains('ls-practice'))CueUSB.practice('00');
+  if(old?.classList.contains('ls-practice')){CueUSB.practice('00');CueLAN.practice('00')}
   if(!old)dialogTrigger=document.activeElement;
   const focused=old?.contains(document.activeElement)?document.activeElement:null;
   const prev=old?.scrollTop||0;
@@ -1660,7 +1692,7 @@ function modal(html,cls){
   (next||box).focus({preventScroll:true});
 }
 function closeM(){
-  if($('.ls-practice'))CueUSB.practice('00');
+  if($('.ls-practice')){CueUSB.practice('00');CueLAN.practice('00')}
   document.querySelectorAll('.cbl-portal').forEach(el=>el.remove());
   $('#modal').innerHTML='';openId=null;
   $('header').inert=$('#main').inert=false;
@@ -1854,7 +1886,7 @@ function floor(){
   $('#main').innerHTML=`<div class="session-head">${Lights.title()}
     <button class="btn sm" aria-keyshortcuts="n" onclick="chooseFreeTable()" ${c.free?'':'disabled'}>New session<kbd aria-hidden="true">N</kbd></button>
   </div>
-  ${CueUSB.strip()}
+  ${CueLAN.strip()}${CueUSB.strip()}
   <div class="kpis"><div class="kpi"><span>Playing now</span><b>${c.busy+c.paused}<small> / ${S.tables.length}</small></b></div><div class="kpi"><span>Free tables</span><b>${c.free}</b></div>
   <div class="kpi full-only"><span>Today’s revenue</span><b>${money(rev)}</b></div><div class="kpi full-only"><span>Udhaar owed</span><b>${money(owed)}</b></div></div>
   ${!S.tables.length?'<div class="panel empty"><b>No tables yet</b><button class="btn pri mt full-only" onclick="tab=\'settings\';setOpen(\'tables\')">Add a table</button><div class="tip counter-only">Switch to full view to add a table.</div></div>':''}
@@ -1874,7 +1906,7 @@ function floor(){
     </div>`}).join('')}</div>`;
   for(const box of document.querySelectorAll('#fgrid .scoring'))box.session=tbl(+box.closest('.card').dataset.table).s;
   updateHourAlerts();
-  CueUSB.paint();
+  CueUSB.paint();CueLAN.paint();
   sizeFloor();
 }
 
@@ -3905,11 +3937,267 @@ function cueSerial(currentClub) {
     send(link);
   }
   window.addEventListener('pagehide',()=>{void shut()});
-  return {panel,paint,strip,toggle,pulse,update,practice,clear(){lines=[];lastEvent='';paint()},
+  return {expanded:()=>!!link||!!error,panel,paint,strip,toggle,pulse,update,practice,clear(){lines=[];lastEvent='';paint()},
     reset(){void shut('',true)}};
 }
 
 const CueUSB=cueSerial(()=>CLUB?.id);
+// Stage 3. Local Wi-Fi to the installed CC3 simulator. No relay controls or billing writes.
+const CueLAN=(()=>{
+  const ZERO='0'.repeat(40), enc=new TextEncoder();
+  const hex=arr=>Array.from(new Uint8Array(arr),v=>v.toString(16).padStart(2,'0')).join('');
+  const random=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
+  const bytes=str=>new Uint8Array(str.match(/../g).map(n=>parseInt(n,16)));
+  const id=()=>CLUB?.id&&UID?JSON.stringify([UID,CLUB.id]):'';
+  const valid=ip=>{
+    const nums=ip.split('.');
+    if(nums.length!==4||!nums.every(v=>/^(0|[1-9]\d{0,2})$/.test(v)&&Number(v)<=255))return false;
+    const [a,b]=nums.map(Number);
+    return a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168);
+  };
+  let account='',cached=null,loading=false,active=null,writer='',slots=ZERO,demo='00';
+  let state='Not paired',detail='',record=[],pending=false,saving=false,epoch=0;
+  const current=s=>!!s&&active===s&&s.account===id();
+  const expected=s=>slots+(s.test==='on'||s.test==='wait'?'10':s.test==='off'?'00':demo);
+  const now=()=>new Date().toTimeString().slice(0,8);
+  const log=msg=>{record=[...record.slice(-29),now()+'   '+msg]};
+  const what=i=>i>=40?'Demo '+(i-39):'Output '+String(i+1).padStart(2,'0');
+  const liveCount=bits=>bits.slice(0,40).split('1').length-1;
+  const text=(node,value)=>{if(node&&node.textContent!==value)node.textContent=value};
+  // IndexedDB can store a non-exportable CryptoKey. Only the address is displayed on return.
+  function memory(scope,value){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('cueclub-local-controllers',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('links');
+      req.onerror=req.onblocked=()=>reject(Error('Storage unavailable'));
+      req.onsuccess=()=>{
+        const db=req.result;
+        try{
+          const tx=db.transaction('links',value===undefined?'readonly':'readwrite'),store=tx.objectStore('links');
+          const job=value===undefined?store.get(scope):value===null?store.delete(scope):store.put(value,scope);
+          tx.oncomplete=()=>resolve(job.result);
+          tx.onabort=tx.onerror=()=>reject(Error('Storage unavailable'));
+        }catch(e){reject(e)}finally{db.close()}
+      };
+    });
+  }
+  function panel(){
+    return `<section class="panel lan" aria-label="Local Wi-Fi controller">
+      <div class="lan-top"><span class="lan-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg></span>
+      <div><strong>Local Wi-Fi</strong><div class="tip" id="lan-caption">ESP32 · Simulated outputs</div></div>
+      <span data-lan-state role="status"></span></div>
+      <div id="lan-fields">
+        <div class="lan-grid"><label>Controller IP<input id="lan-ip" autocomplete="off" spellcheck="false" maxlength="15" placeholder="192.168.1.50" value="${esc(cached?.ip||'')}" onkeydown="if(event.key==='Enter')document.getElementById('lan-key').focus()"></label>
+        <label>Pairing key<input type="password" autocomplete="off" spellcheck="false" maxlength="48" id="lan-key" placeholder="Key from USB setup" onkeydown="if(event.key==='Enter')CueLAN.connect()"></label></div>
+        <label class="chk"><input type="checkbox" id="lan-save" ${cached?'checked':''}>Remember and reconnect on this browser</label>
+        <div class="tip">Use the private key from setup_wifi.py. Keep this device on the same network as the controller.</div>
+      </div>
+      <div class="lan-buttons">
+        <button id="lan-start" type="button" class="btn pri sm" onclick="CueLAN.connect()">Connect via Wi-Fi</button>
+        <button id="lan-test" type="button" class="btn sm" disabled onclick="CueLAN.pulse()">Test ON / OFF</button>
+        <button id="lan-stop" type="button" class="btn sm" hidden onclick="CueLAN.disconnect()">Disconnect</button>
+        <button id="lan-forget" type="button" class="btn sm" hidden onclick="CueLAN.forget()">Forget</button>
+      </div>
+      <div id="lan-help" class="lan-help" aria-live="polite"></div>
+      <details class="lan-events"><summary>Controller activity</summary><pre tabindex="0" id="lan-log" class="scroll-list"></pre></details>
+    </section>`;
+  }
+  function strip(){
+    return '<div data-lan-strip hidden><span>Wi-Fi · <span data-lan-state></span></span><span data-lan-message></span></div>';
+  }
+  function paint(){
+    const linked=!!active,good=state==='Connected';
+    document.querySelectorAll('[data-lan-state]').forEach(n=>{text(n,state);n.dataset.ready=good?'1':'0'});
+    document.querySelectorAll('[data-lan-strip]').forEach(n=>{
+      n.hidden=!linked&&!detail;text(n.querySelector('[data-lan-message]'),detail);
+    });
+    const fields=$('#lan-fields');if(!fields)return;
+    fields.hidden=linked;
+    text($('#lan-caption'),active?active.ip+' · Simulated outputs':'ESP32 · Simulated outputs');
+    const start=$('#lan-start'),test=$('#lan-test'),stop=$('#lan-stop'),forget=$('#lan-forget');
+    start.hidden=linked;start.disabled=loading||pending||saving;
+    text(start,pending?'Checking…':cached?'Reconnect':'Connect via Wi-Fi');
+    test.disabled=!good||!active||!!active.test||demo!=='00';
+    text(test,active?.test?'Checking…':'Test ON / OFF');
+    stop.hidden=!linked;forget.hidden=linked||!cached;forget.disabled=pending||saving;
+    const input=$('#lan-key');
+    input.placeholder=cached?'Saved · leave blank to reuse':'Key from USB setup';
+    text($('#lan-help'),detail||'Use one control screen at a time. Testing creates no bill.');
+    const logEl=$('#lan-log'),str=record.join('\n')||'No acknowledgements yet.';
+    if(logEl.textContent!==str){logEl.textContent=str;logEl.scrollTop=logEl.scrollHeight}
+  }
+  function cancelTest(s){
+    if(!s)return;
+    clearTimeout(s.pulse);s.test='';
+  }
+  function stop(){
+    const s=active;active=null;
+    if(s){clearTimeout(s.timer);cancelTest(s);s.abort?.abort()}
+  }
+  function reset(){
+    stop();epoch++;account='';slots=ZERO;demo='00';writer='';cached=null;
+    loading=false;pending=false;saving=false;state='Not paired';detail='';record=[];paint();
+  }
+  async function restore(tag,scope){
+    try{
+      const item=await memory(scope);
+      if(tag!==epoch||scope!==id()||!item||!valid(item.ip)||!item.key)return;
+      cached=item;state='Paired';
+      if($('#lan-ip')&&!$('#lan-ip').value)$('#lan-ip').value=item.ip;
+      if($('#lan-save'))$('#lan-save').checked=true;
+      if(item.auto&&window.isSecureContext&&crypto.subtle)begin(item.ip,item.key,true);
+    }catch{}finally{if(tag===epoch){loading=false;paint()}}
+  }
+  function update(bits){
+    const scope=id();if(!scope){if(account)reset();return}
+    if(scope!==account){reset();account=scope;loading=true;void restore(epoch,scope)}
+    if(bits===slots)return;
+    slots=bits;changed();
+  }
+  function practice(bits){
+    if(demo===bits)return;
+    demo=bits;cancelTest(active);changed();
+  }
+  function changed(){
+    const s=active;
+    if(!current(s)||s.sending||s.offline)return;
+    if(s.ack!==expected(s))void exchange(s);
+  }
+  function begin(ip,key,remember){
+    writer=writer||random();
+    active={ip,key,account,remember,writer,ack:'',sending:false,offline:false,test:'',wasUp:false,confirmed:false};
+    state='Connecting';detail='Allow local network access if prompted.';record=[];
+    paint();void exchange(active);
+  }
+  async function connect(){
+    if(loading||pending||saving||active||!account||id()!==account)return;
+    const tag=epoch,ip=$('#lan-ip').value.trim(),field=$('#lan-key');
+    const code=field.value.trim().toLowerCase().replace(/[ -]/g,''),remember=$('#lan-save').checked;
+    pending=true;
+    try{
+      if(!window.isSecureContext||!crypto.subtle)throw Error('Open CueClub over HTTPS in desktop Chrome.');
+      if(!valid(ip))throw Error('Enter a private IPv4 address, for example 192.168.1.50.');
+      if(!/^[0-9a-f]{32}$/.test(code)&&(code||!cached))throw Error('Paste the 32-character pairing key from the USB setup.');
+      const key=code?await crypto.subtle.importKey('raw',bytes(code),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']):cached.key;
+      if(tag!==epoch||!account||id()!==account)return;
+      field.value='';begin(ip,key,remember);
+    }catch(e){if(tag===epoch)detail=e.message}
+    finally{if(tag===epoch){pending=false;paint()}}
+  }
+  async function save(value){
+    const tag=epoch,scope=account;
+    saving=true;
+    try{await memory(scope,value);if(tag===epoch)cached=value}
+    catch{if(tag===epoch){detail='Could not update saved pairing. Check browser storage permissions.';log(detail)}}
+    finally{if(tag===epoch){saving=false;paint()}}
+  }
+  function disconnect(){
+    const s=active;
+    stop();state='Disconnected';detail='';record=[];
+    if(s?.remember&&s.confirmed)void save({ip:s.ip,key:s.key,auto:false});
+    else if(cached)void save({...cached,auto:false});
+    paint();
+    if($('#lan-ip'))$('#lan-ip').value=s?.ip||cached?.ip||'';
+  }
+  async function forget(){
+    if(active||pending||saving)return;
+    await save(null);
+    if(cached)return;
+    if($('#lan-key')){$('#lan-key').value='';$('#lan-ip').value='';$('#lan-save').checked=false}
+    record=[];state='Not paired';detail='';paint();
+  }
+  async function request(s,msg){
+    const tag=hex(await crypto.subtle.sign('HMAC',s.key,enc.encode(msg)));
+    if(!current(s))throw Error('closed');
+    const abort=s.abort=new AbortController(), limit=setTimeout(()=>abort.abort(),s.confirmed?3500:15000);
+    try{
+      const res=await fetch('http://'+s.ip+'/cueclub/v3',{
+        method:'POST',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',
+        referrerPolicy:'no-referrer',signal:abort.signal,body:msg+' '+tag
+      });
+      if(res.status===403)throw Error('auth');
+      if(res.status===409)throw Error('retry');
+      if(!res.ok||Number(res.headers.get('Content-Length'))>192)throw Error('protocol');
+      const str=await res.text(),body=str.slice(0,-65),sig=str.slice(-64);
+      if(str.length>192||str.at(-65)!==' '||!/^[a-f0-9]{64}$/.test(sig)||
+        !await crypto.subtle.verify('HMAC',s.key,bytes(sig),enc.encode(body)))throw Error('auth');
+      return body;
+    }finally{clearTimeout(limit)}
+  }
+  async function exchange(s){
+    if(!current(s)||s.sending)return;
+    s.sending=true;clearTimeout(s.timer);
+    let delay=4000,sent='';
+    try{
+      if(s.ack!==expected(s)&&!s.offline){state='Syncing';paint()}
+      const nonce=random(),reply=await request(s,'CC3 HELLO '+nonce);
+      if(!current(s))return;
+      const ticket=reply.slice(-32);
+      if(reply!=='CC3 READY '+nonce+' '+ticket||!/^[0-9a-f]{32}$/.test(ticket))throw Error('protocol');
+      sent=expected(s);
+      const auth=ticket+' '+s.writer;
+      const ack=await request(s,'CC3 SET '+auth+' '+sent);
+      if(!current(s))return;
+      if(ack==='CC3 BUSY '+auth)throw Error('busy');
+      if(ack!=='CC3 OK '+auth+' '+sent)throw Error('protocol');
+      if(!s.confirmed){
+        s.confirmed=true;
+        if(s.remember)void save({ip:s.ip,key:s.key,auto:true});
+        else if(cached)void save(null);
+      }
+      const first=!s.wasUp||s.offline;
+      if(first)log('Controller confirmed · '+s.ip);
+      const changes=[];
+      for(let i=0;i<42;i++){
+        if(sent[i]!== (s.ack[i]||'0')){
+          const msg=what(i)+(sent[i]==='1'?' ON':' OFF');changes.push(msg);log(msg);
+        }
+      }
+      if(first||changes.length)detail=changes.length===1?changes[0]+' · Confirmed':
+        'Confirmed · '+liveCount(sent)+' table lights on';
+      s.ack=sent;s.wasUp=true;s.offline=false;s.busySince=0;state='Connected';
+      if(s.test==='on'&&sent.endsWith('10')){
+        s.test='wait';
+        s.pulse=setTimeout(()=>{if(current(s)&&s.test==='wait'){s.test='off';changed()}},2000);
+      }else if(s.test==='off'&&sent.endsWith('00')){
+        s.test='';detail='Passed · ESP32 confirmed ON and OFF';log(detail);
+      }
+      if(expected(s)!==sent)delay=0;
+    }catch(e){
+      if(!current(s))return;
+      const testing=!!s.test;cancelTest(s);
+      if(e.message==='retry'){delay=300}
+      else if(e.message==='busy'){
+        s.busySince=s.busySince||Date.now();
+        detail='Another screen has control. Disconnect there and allow 15 seconds for release.';
+        state='In use';s.offline=true;delay=2500;
+        if(Date.now()-s.busySince>17000){stop();log(detail)}
+      }else if(e.message==='auth'||e.message==='protocol'){
+        stop();state='Check pairing';detail=e.message==='auth'?'Check the IP and pairing key, or run USB setup again.':'Unexpected reply. Check the Stage 3 firmware.';log(detail);
+      }else{
+        state='Unreachable';
+        detail=(testing?'Test interrupted. ':'')+'Check the IP, Wi-Fi and browser permission.';
+        if(s.confirmed||s.remember&&cached&&s.key===cached.key){detail+=' Retrying…';delay=5000}
+        else stop();
+        if(!s.offline)log(detail);
+        s.offline=true;
+      }
+    }finally{
+      s.sending=false;
+      if(current(s))s.timer=setTimeout(()=>exchange(s),delay);
+      if(s.account===id())paint();
+    }
+  }
+  function pulse(){
+    if(!active||active.test||demo!=='00'||state!=='Connected')return;
+    active.test='on';detail='Testing demo channel 1…';paint();changed();
+  }
+  window.addEventListener('pagehide',()=>{if(active){stop();state='Disconnected';detail=''}});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&account&&cached?.auto&&!active)begin(cached.ip,cached.key,true)});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current(active))void exchange(active)});
+  return {panel,strip,paint,update,reset,practice,connect,disconnect,forget,pulse};
+})();
+
 
 /* Stage 1 lighting and optional USB simulation. */
 const Lights=(()=>{
@@ -3919,7 +4207,7 @@ const Lights=(()=>{
   const portName=p=>'Hub '+Math.ceil(p/BANK)+' · '+String(1+(p-1)%BANK).padStart(2,'0');
   let key='',plan=fresh(),known=new Map(),manual=new Map(),pending=new Map(),localOnly=false;
   function reset(){
-    if(key)CueUSB.reset();
+    if(key){CueUSB.reset();CueLAN.reset()}
     key='';plan=fresh();known.clear();manual.clear();pending.clear();localOnly=false;
   }
   function persist(){
@@ -3947,7 +4235,7 @@ const Lights=(()=>{
       const slot=plan.ports[t.dbid];
       if(slot>=1&&slot<=40&&read(t).on)bits[slot-1]='1';
     }
-    CueUSB.update(bits.join(''));
+    CueUSB.update(bits.join(''));CueLAN.update(bits.join(''));
   }
   // Maintain a one-to-one mapping by database ID, independent of labels or sort order.
   function sync(){
@@ -4017,7 +4305,8 @@ const Lights=(()=>{
   function lightingSettings(){
     const paired=plan.enabled,delay=plan.delay;
     const hubCount=new Set(Object.values(plan.ports).map(p=>Math.ceil(p/BANK))).size;
-    return `<div class="panel ls-panel">
+    return `${CueLAN.panel()}
+    <div class="panel ls-panel">
       <div class="ls-head"><div><div class="ls-label">${bulb} Virtual lights</div>
         <b>${paired?summary():'Try automatic lighting'}</b></div>
         <button class="btn sm ${paired?'':'pri'}" id="ls-enable" onclick="Lights.enable()">${paired?'Disable simulation':'Enable simulation'}</button>
@@ -4029,7 +4318,7 @@ const Lights=(()=>{
       ${paired?`<div class="ls-head ls-divider"><label for="ls-delay">Switch off after billing</label>
         <select id="ls-delay" onchange="Lights.delay(this)">${DELAYS.map(d=>`<option value="${d}" ${d===delay?'selected':''}>${d?d+' seconds':'Immediately'}</option>`).join('')}</select></div>`:''}
     </div>
-    ${CueUSB.panel()}
+    <details class="lan-legacy" ${CueUSB.expanded()?"open":""}><summary>USB serial test · Stage 2 firmware only</summary>${CueUSB.panel()}</details>
     ${paired?`<div class="panel ls-panel" id="ls-mapping">
       <div class="ls-head"><b>Output assignments</b><span class="ls-label">${hubCount} virtual hub${hubCount===1?'':'s'}</span></div>
       <p class="ls-copy">Each hub has eight outputs. Select an output to reassign it. Test switches a light on for 5 seconds, then returns to Auto. On and Off last up to 10 minutes or until a session starts or ends.</p>
@@ -4113,7 +4402,7 @@ const Lights=(()=>{
     const rows=[0,1].map(i=>({id:i,dbid:'demo-'+i,name:'Table '+(i+1),type:i?'pool':'snooker',
       status:'free',s:null,until:0}));
     modal(`<h3>Lighting practice</h3><div class="tip">Two sample tables · No bills or session records. Lights turn off 5 seconds after a demo bill.</div>
-      ${CueUSB.strip()}
+      ${CueLAN.strip()}${CueUSB.strip()}
       <div class="ls-demo-grid">${rows.map((t,i)=>`<section class="ls-demo" data-practice="${i}">
         ${scene(t,status(false),true)}
         <b>${t.name}</b><div class="ls-desc"></div>
@@ -4142,11 +4431,11 @@ const Lights=(()=>{
       move.textContent='Move to '+rows[live(rows[0])?1:0].name;
       box.updateLights();
     }
-    CueUSB.paint();
+    CueUSB.paint();CueLAN.paint();
     box.updateLights=()=>{
       const states=rows.map(t=>status(live(t),t.until));
       states.forEach((v,i)=>paint(cards[i].querySelector('.ls-scene'),v));
-      CueUSB.practice(states.map(v=>v.on?'1':'0').join(''));
+      const sample=states.map(v=>v.on?'1':'0').join('');CueUSB.practice(sample);CueLAN.practice(sample);
     };
     move.onclick=()=>{
       const from=rows.find(live),to=rows.find(t=>!live(t));if(!from||!to)return;
