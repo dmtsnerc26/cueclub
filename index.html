@@ -320,7 +320,37 @@ details.decider{border:1px solid var(--line);border-radius:var(--r2)}
 .session-picker select{padding:4px;background:var(--panel)}
 .session-picker option{padding:10px 12px;border-radius:6px}
 .session-picker option:checked{background:var(--chalk);color:var(--chalk-t)}
-#hpList .chk:focus-within{border-radius:6px}
+/* Continuous lists. Only dialogs and individual report panels need inner scrolling. */
+#hpList{max-height:clamp(112px,100dvh - 552px,260px);overflow-y:auto;scroll-padding:6px;
+  padding:2px 8px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel)}
+#hpList .chk{cursor:pointer;min-height:36px;padding:4px 6px;margin:2px 0;border-radius:6px;overflow-wrap:anywhere}
+#hpList .chk:has(:checked){background:color-mix(in srgb,var(--chalk) 10%,var(--panel))}
+#hpList input{scroll-margin-block:12px}
+@media(max-width:700px){
+  #hpList{max-height:clamp(116px,100dvh - 646px,222px)}
+}
+@media(max-width:560px){
+  .ledger-list table,.ledger-list tbody{display:block}
+  .ledger-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #ldgB tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 12px;padding:10px 4px}
+  #ldgB tr+tr{border-top:1px solid var(--line)}
+  #ldgB td{padding:0;border:none;overflow-wrap:anywhere}
+  #ldgB td:first-child{color:var(--mute);font-size:13px}
+  #ldgB td:nth-child(2){grid-row:2;grid-column:1}
+  #ldgB td:nth-child(3){font-weight:600}
+  #ldgB td:nth-child(4){color:var(--mute);font-size:13px}
+  #ldgB td:nth-child(4)::before{content:'Balance '}
+  #ldgB td[colspan]{grid-column:1/-1}
+}
+.scroll-list{overflow:auto;max-height:clamp(168px,52dvh,540px);scrollbar-color:var(--mute) transparent}
+.scroll-list th{position:sticky;top:0;z-index:1;background:var(--panel2);box-shadow:0 1px var(--line)}
+.scroll-list:focus-visible,.scroll-list[data-arrow-focus]:focus{outline:2px solid var(--chalk);outline-offset:-2px!important}
+.r-table .scroll-list{border-radius:0 0 var(--r3) var(--r3)}
+#main .r-table .scroll-list{scroll-margin-block:calc(var(--hh,64px) + 12px) calc(var(--nb,0px) + 12px)}
+@media(min-width:701px){
+  .phead{position:sticky;top:calc(var(--hh,64px) + env(safe-area-inset-top,0px));background:var(--panel);z-index:2;box-shadow:0 1px var(--line)}
+  #main #plb .prow{scroll-margin-top:calc(var(--hh,64px) + 52px)}
+}
 #hp-picked:empty{display:none}
 @media(hover:none) and (pointer:coarse){.session-keys,.session-head kbd,.key-tip{display:none}}
 .cbl.on{display:block}.cbl div{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.cbl div:last-child{border-bottom:0}.cbl div:hover,.cbl div.hi{background:var(--panel2)}
@@ -445,7 +475,6 @@ html.snapY{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,64px) +
 .mf{display:flex;gap:10px;margin-top:14px;align-items:stretch}.mf .btn.pri{flex:2;min-height:50px;font-size:17px}.mf .mv{flex:3}.mf .mv select{min-height:50px}.mf .mv .btn{flex:none;min-height:50px}
 @media(max-height:760px){.modal{padding:14px 16px}.modal h3{font-size:22px}.mst .big{font-size:38px}.mf{margin-top:10px}}
 @media(max-width:700px){.mg{grid-template-columns:1fr;gap:10px}.mf{flex-direction:column;gap:8px}.mf .btn.pri,.mf .mv{flex:none}.mst .big{font-size:40px}}
-.pg{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}.pg span{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}.pg .btn{min-height:42px;min-width:84px}
 .grid.cmp{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.grid.cmp .tart{max-width:clamp(104px,20vh,180px);margin:0 auto 4px}
 @media(min-width:1000px){
   #fgrid:has(>.card:nth-child(6):last-child){
@@ -522,8 +551,6 @@ html:has(.ov,.drw){overflow:hidden}
 .cbl .av{flex:none}.cbl .meta{font-size:13px}
 .methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .methods button{min-height:44px;padding:8px 3px;font-size:15px}
-.pg{gap:10px}.pg .btn{padding:6px 10px;min-width:74px}
-.pg span{font-size:14px;text-align:center}
 .card.off{opacity:1;background:var(--panel2)}.card.off .cta{color:var(--accent)}
 .card .top>div{min-width:0}.card .top{flex-wrap:wrap}.card .top b{overflow-wrap:anywhere}
 .card .time{font-size:clamp(28px,2.55vw,36px)}
@@ -635,7 +662,6 @@ html.snapY:has(.drw){scroll-snap-type:none}
 @media(max-width:560px){.sides{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:365px){
   .clock{display:none}.sync{padding:4px}
-  .pg{gap:6px}.pg span{font-size:13px}.pg .btn{min-width:62px;padding:6px}
   .theme-card{padding:5px}.mode-btn{font-size:13px}
   .grid.cmp .card{padding:8px}.pill{padding:3px 7px;gap:4px;font-size:11px}
   .grid .card .cta{font-size:13px}.grid .card .cta i{display:none}
@@ -777,7 +803,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
 .r-adjust dd{margin-top:3px;font-size:18px;font-weight:700}
 .r-adjust .r-void{color:var(--busy)}
 
-/* Each table has its own heading and page controls. */
+/* Each report has a labelled, scrollable table. */
 .r-table{container-type:inline-size;scroll-margin-top:calc(var(--hh,65px) + 12px)}
 .r-table-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:16px 20px;
   border-bottom:1px solid var(--line);border-radius:var(--r3) var(--r3) 0 0;background:color-mix(in srgb,var(--panel2) 46%,var(--panel))}
@@ -791,9 +817,6 @@ html.snapY:has(.drw){scroll-snap-type:none}
 .r-table .n{white-space:nowrap}
 .r-table .r-value{font-weight:600}
 .r-table .r-none{text-align:center;color:var(--mute);padding:32px 14px}
-.r-table .pg{justify-content:space-between;padding:12px 18px;margin:0;border-top:1px solid var(--line)}
-.r-table .pg .btn{background:var(--panel2);padding:7px 14px}
-.r-table .pg button:hover:enabled{border-color:var(--chalk)}
 .r-cell-label{display:none}
 @container (max-width:520px){
   .r-table-head{padding:14px}
@@ -808,8 +831,6 @@ html.snapY:has(.drw){scroll-snap-type:none}
   .r-table td.n:not(.r-value){font-size:15px}
   .r-cell-label{display:inline;color:var(--mute);font:500 14px Barlow,system-ui,sans-serif}
   .r-table tbody tr td.r-none{grid-column:1/-1;padding-block:12px}
-  .r-table .pg{padding:10px 12px;gap:6px}
-  .r-table .pg .btn{padding:6px 9px;min-width:60px}
 }
 @media(max-width:960px){
   .r-middle{grid-template-columns:minmax(0,1fr)}
@@ -874,7 +895,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
   <dl>
     <dt><kbd>Tab</kbd></dt><dd>Next control. Shift + Tab goes back.</dd>
     <dt><kbd>Esc</kbd></dt><dd>Close a list, go back or return to the tabs</dd>
-    <dt><kbd>PgUp</kbd> / <kbd>PgDn</kbd></dt><dd>Previous or next page</dd>
+    <dt><kbd>PgUp</kbd> / <kbd>PgDn</kbd></dt><dd>Scroll up or down one screen</dd>
     <dt><kbd>?</kbd></dt><dd>Show or hide this guide</dd>
   </dl>
   <h3>Quick actions</h3>
@@ -1478,14 +1499,7 @@ function render(focusTable=null){
   document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();
   ({floor,players,summary,reports,analytics:analyticsView,settings}[tab])();
   if(focusTable&&tab==='floor'){
-    // A scorecard can be taller than its start buttons, changing the page size.
-    const index=S.tables.indexOf(focusTable),card=$('#fgrid').children[index];
-    if(card&&!card.getClientRects().length&&PN.fl){
-      PS.fl=index-index%PN.fl;
-      previousStarts.fl=[];
-      fitFloor();
-    }
-    keyFocus(card?.querySelector('.table-open'));
+    keyFocus($('#fgrid').children[S.tables.indexOf(focusTable)]?.querySelector('.table-open'));
   }else if(row&&((tab==='floor'&&row.matches('.card'))||(tab==='players'&&row.matches('.prow'))))keyHome();
   save();
 }
@@ -1511,79 +1525,19 @@ function tableArt(t){
   let pl='';for(let x=14;x<200;x+=14)pl+=`M${x} 4V96`;
   return `<svg class="tart" viewBox="0 0 200 100" aria-hidden="true"><rect width="200" height="100" rx="10" style="fill:var(--t-room)"/><path d="${pl}" stroke="#000" stroke-opacity=".18" stroke-width=".8"/><rect x="2" y="2" width="196" height="96" rx="8" fill="none" style="stroke:var(--t-roomw)" stroke-width="4"/><rect x="11" y="94" width="22" height="8" style="fill:var(--t-room)"/><path d="M12 98V77" style="stroke:var(--t-roomw)" stroke-width="2.4"/><path d="M12 77A21 21 0 0 1 33 98" fill="none" style="stroke:var(--t-roomw)" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"/><g transform="translate(20 10) scale(.8)">${core}</g></svg>`;
 }
-/* ---------- fit to window: show only what fits, page the rest ---------- */
-const PS={},PN={},PSIG={},previousStarts={};
-const docOver=()=>document.documentElement.scrollHeight>innerHeight+1;
-const modOver=()=>{const m=document.querySelector('#modal .modal');return !!m&&m.scrollHeight>m.clientHeight+1};
-function fitList(over,draw,total,min,max){
-  const limit=Math.max(1,Math.min(total,max));
-  draw(limit);
-  if(limit<=min||!over())return limit;
-  let low=min,high=limit-1;
-  while(low<high){
-    const mid=Math.ceil((low+high)/2);
-    draw(mid);
-    if(over())high=mid-1;else low=mid;
-  }
-  draw(low);
-  return low;
-}
-function pgStart(k,total,n){
-  if((PS[k]||0)>=total){PS[k]=0;previousStarts[k]=[]}
-  PN[k]=n;
-  return PS[k]||0;
-}
-function pgSig(k,sig){
-  if(PSIG[k]!==sig){PSIG[k]=sig;PS[k]=0;previousStarts[k]=[]}
-}
-function pgBar(k,total,n,st,fn){if(total<=n&&!st)return '';const b=Math.min(total,st+n);return `<div class="pg"><button class="btn sm" ${st?'':'disabled'} onclick="pgGo('${k}',-1,'${fn}')" aria-label="Previous page">‹ Prev</button><span aria-live="polite">${st+1}–${b} of ${total}</span><button class="btn sm" ${b<total?'':'disabled'} onclick="pgGo('${k}',1,'${fn}')" aria-label="Next page">Next ›</button></div>`}
-function pgGo(k,d,fn){
-  const history=previousStarts[k]||(previousStarts[k]=[]),start=PS[k]||0;
-  if(d>0){history.push(start);PS[k]=start+(PN[k]||1)}
-  else PS[k]=history.pop()??Math.max(0,start-(PN[k]||1));
-  window[fn]();
-  const host={pl:'plpg',st:'hpList',ld:'ldgP',td:'tdpg',tv:'tdpg',fl:'fpg'}[k]||k+'pg';
-  const bar=document.getElementById(host);
-  if(bar){
-    const btn=bar.querySelector(d>0?'button:last-child:enabled':'button:first-child:enabled')||bar.querySelector('button:enabled');
-    if(btn)btn.focus({preventScroll:true});
-    const report=bar.closest('.r-table');
-    if(report){
-      if(report.getBoundingClientRect().top<$('header').offsetHeight)report.scrollIntoView({block:'start'});
-    }else if(innerWidth<=900&&!bar.closest('.modal')){
-      const first={pl:'#plb',td:'#tdb',tv:'#tvb',fl:'#fgrid'}[k]||'#'+k+'b';
-      const list=$(first);
-      if(list&&list.getBoundingClientRect().top<$('header').offsetHeight)list.scrollIntoView({block:'start'});
-    }
-  }
-}
-function fitFloor(){
-  const g=$('#fgrid');if(!g)return;const cards=[...g.children],pg=$('#fpg');
-  cards.forEach(c=>c.style.display='');g.className='grid';pg.innerHTML='';
-  if(!docOver()){PS.fl=0;previousStarts.fl=[];return}
-  g.className='grid cmp';
-  if(innerWidth<=700||!docOver()){PS.fl=0;previousStarts.fl=[];return}
-  const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').length);let rows=Math.max(1,Math.ceil(cards.length/cols)-1);
-  const draw=r=>{const n=r*cols,st=pgStart('fl',cards.length,n);cards.forEach((c,i)=>c.style.display=(i>=st&&i<st+n)?'':'none');pg.innerHTML=pgBar('fl',cards.length,n,st,'fitFloor')};
-  draw(rows);while(rows>1&&docOver()){rows--;draw(rows)}
+/* Keep every card in the grid. Compact cards use the same artwork and actions. */
+function sizeFloor(){
+  const grid=$('#fgrid');
+  if(!grid)return;
+  grid.classList.remove('cmp');
+  grid.classList.toggle('cmp',innerWidth<=700||document.documentElement.scrollHeight>innerHeight+1);
 }
 let rzT;addEventListener('resize',()=>{
   clearTimeout(rzT);rzT=setTimeout(()=>{
     if(!S||document.body.classList.contains('auth'))return;
-    const active=document.activeElement;
-    const row=active.closest('#tdb tr,#tvb tr');
-    const index=row?.sectionRowIndex;
-    if($('#hpList')&&$('#hourBox').style.display!=='none')stRows();
-    if($('#ldgB'))ldgRows();
-    if(tab==='players'&&$('#plb'))plRows();
-    if(tab==='floor')fitFloor();
-    if(tab==='summary'&&($('#tdb')||$('#tvb')))todayRows();
+    if(tab==='floor')sizeFloor();
     if(tab==='analytics')measureBars();
     placeChoices();
-    if(!guide.open&&!$('#modal .modal')){
-      if(row)keyFocus(keyItems()[index]||keyItems()[0]);
-      else if(active.closest('[data-nav-id]')&&(!active.isConnected||!active.getClientRects().length))keyHome();
-    }
   },150);
 });
 const quickStarts=new Map();
@@ -1681,10 +1635,10 @@ function floor(){
       <div class="meta">Hourly · ${s.pids.length===0?s.extra+' walk-ins':esc(who(s))}</div>
       <div class="hour-cost"><div class="amt" data-amt="${t.id}">${money(cost(t))}</div>
       ${activeQuick(t)?quickUndoButton():''}<span class="hour-badge" data-minute="${t.id}" hidden></span></div>`):t.status==='free'?freeControls(t):`<div class="cta">${cashier?'Unavailable':'Return to service'}</div>`}
-    </div>`}).join('')}</div><div id="fpg"></div>`;
+    </div>`}).join('')}</div>`;
   for(const box of document.querySelectorAll('#fgrid .scoring'))box.session=tbl(+box.closest('.card').dataset.table).s;
   updateHourAlerts();
-  fitFloor();
+  sizeFloor();
 }
 
 function players(){
@@ -1693,7 +1647,7 @@ function players(){
   <div class="sbar"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="psq" aria-label="Search by name or phone" type="search" autocomplete="off" placeholder="Search by name or phone" value="${esc(f.q)}" oninput="F.pl.q=this.value;plRows()" onkeydown="plKey(event)"></div>
   <button class="fchip ${f.owe?'':'on'}" onclick="F.pl.owe=false;players()">All ${S.players.length}</button><button class="fchip ${f.owe?'on':''}" onclick="F.pl.owe=true;players()">Owes udhaar ${nOwe}</button>
   <select aria-label="Sort" onchange="F.pl.sort=this.value;plRows()" style="max-width:170px">${SORTS.map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select><button class="btn pri" onclick="addPM()">+ Add player</button></div>
-  <div class="panel"><div class="tip" id="pcount" style="margin:0 0 4px"></div><div class="phead"><span></span><span>Player</span><span>Last played</span><span class="n">Visits</span><span class="n">Total spent</span><span class="n">Owes</span></div><div id="plb"></div><div id="plpg"></div></div>`;
+  <div class="panel"><div class="tip" id="pcount" style="margin:0 0 4px"></div><div class="phead"><span></span><span>Player</span><span>Last played</span><span class="n">Visits</span><span class="n">Total spent</span><span class="n">Owes</span></div><div id="plb"></div></div>`;
   plRows();
   if(!$('#modal').firstChild&&matchMedia('(pointer:fine)').matches){const i=$('#psq');i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}
 }
@@ -1705,11 +1659,10 @@ function plKey(e){
   }
 }
 function plRows(){
-  const L=plist(F.pl),seen=seenMap();pgSig('pl',F.pl.q+'|'+F.pl.sort+'|'+F.pl.owe);
+  const L=plist(F.pl),seen=seenMap();
   $('#pcount').textContent=(F.pl.q||F.pl.owe)?L.length+' of '+S.players.length+' players':S.players.length+' players. Tap one to open.';
   const row=p=>`<div class="prow" data-nav-id="${esc(p.id)}" role="button" tabindex="0" onclick="profileM('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();profileM('${p.id}')}">${avatar(p,44)}<div class="pmain"><b>${esc(p.name)}</b><span>${esc(p.phone||'No phone')}</span></div><div class="pm"><div class="pc">${seen[p.id]?'<i class="lb">Played </i>'+ago(seen[p.id]):'<span class="zero">Never played</span>'}</div><div class="pc n">${p.visits}<i class="lb"> visits</i></div><div class="pc n">${money(p.spent)}</div></div><div class="pc n ${p.bal?'neg':'zero'}">${money(p.bal)}</div></div>`,empty=`<div class="empty"><b>${S.players.length?'No players match':'No players yet'}</b>${S.players.length?'Check the spelling, or clear the filters.':'Tap “+ Add player” to add your first regular.'}</div>`;
-  const draw=n=>{const st=pgStart('pl',L.length,n);$('#plb').innerHTML=L.length?L.slice(st,st+n).map(row).join(''):empty;$('#plpg').innerHTML=pgBar('pl',L.length,n,st,'plRows')};
-  if(innerWidth<=700)draw(8);else fitList(docOver,draw,L.length,2,80);
+  $('#plb').innerHTML=L.length?L.map(row).join(''):empty;
 }
 function addPM(){
   AVD='';
@@ -1788,8 +1741,6 @@ function addCredit(id){
   p.bal+=a;S.log.push({ts:Date.now(),kind:'credit',pid:id,amount:a,note:n,lid:uid(),by:EMAIL});
   toast('Udhaar added');render();ledger(id);
 }
-let LDG=[];
-function ldgRows(){const L=LDG,draw=n=>{const st=pgStart('ld',L.length,n);$('#ldgB').innerHTML=L.length?L.slice(st,st+n).join(''):'<tr><td colspan="4" class="mute">No udhaar entries yet.</td></tr>';$('#ldgP').innerHTML=pgBar('ld',L.length,n,st,'ldgRows')};fitList(modOver,draw,L.length,2,50)}
 function ledger(id){
   const p=player(id),byK={},rows=[],mine=l=>(l&&l.fx||[]).filter(f=>f.pid===id).reduce((x,f)=>x+f.bal,0);
   S.log.forEach(l=>{const k=lkey(l);if(k)byK[k]=l});
@@ -1805,10 +1756,10 @@ function ledger(id){
   if(run)rows.unshift({ts:0,t:'Earlier balance (before the ledger started)',a:run,open:1}),run=0;
   rows.forEach(r=>{run+=r.a;r.bal=run});
   const dt=ts=>ts?new Date(ts).toLocaleDateString([], {day:'numeric',month:'short'})+', '+new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'–';
-  LDG=rows.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${dt(r.ts)}</td><td>${esc(r.t)}</td><td class="n" style="color:${r.a>0?'var(--busy)':'var(--free)'}">${r.a>0?'+':'−'}${money(Math.abs(r.a))}</td><td class="n">${money(r.bal)}</td></tr>`);PS.ld=0;previousStarts.ld=[];
+  const entries=rows.reverse().map(r=>`<tr><td style="white-space:nowrap">${dt(r.ts)}</td><td>${esc(r.t)}</td><td class="n" style="color:${r.a>0?'var(--busy)':'var(--free)'}">${r.a>0?'+':'−'}${money(Math.abs(r.a))}</td><td class="n">${money(r.bal)}</td></tr>`).join('');
   modal(`<h3>${esc(p.name)} · udhaar</h3><div class="row" style="justify-content:space-between"><span class="mute">${esc(p.phone||'No phone')}</span><span>Owes <b style="color:${p.bal?'var(--busy)':'inherit'}">${money(p.bal)}</b></span></div>
-  <div class="wrap mt"><table><thead><tr><th>Date</th><th>Entry</th><th class="n">Amount</th><th class="n">Balance</th></tr></thead><tbody id="ldgB"></tbody></table><div id="ldgP"></div></div>
-  <div class="row mt"><button class="btn" data-go-back onclick="profileM('${id}')">Back</button><button class="btn" onclick="addCreditM('${id}')">Add udhaar</button>${p.bal?`<button class="btn pri" style="flex:1" onclick="settleM('${id}')">Record payment</button>`:''}</div>`,'mwide');ldgRows();
+  <div class="wrap mt scroll-list ledger-list" role="region" tabindex="0" aria-label="Udhaar ledger"><table><thead><tr><th>Date</th><th>Entry</th><th class="n">Amount</th><th class="n">Balance</th></tr></thead><tbody id="ldgB">${entries||'<tr><td colspan="4" class="mute">No udhaar entries yet.</td></tr>'}</tbody></table></div>
+  <div class="row mt"><button class="btn" data-go-back onclick="profileM('${id}')">Back</button><button class="btn" onclick="addCreditM('${id}')">Add udhaar</button>${p.bal?`<button class="btn pri" style="flex:1" onclick="settleM('${id}')">Record payment</button>`:''}</div>`,'mwide');
 }
 
 function dayLog(){const d=new Date().toDateString();return S.log.filter(l=>new Date(l.ts).toDateString()===d)}
@@ -1818,7 +1769,7 @@ function summary(){
   const mins=ses.reduce((a,l)=>a+(l.mins||0),0),hm=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const cashIn=by.cash+by.card+by.online+set.reduce((a,l)=>a+l.amount,0);
   const rowF=l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!cashier&&!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" style="padding:3px 10px;font-size:12px;margin:4px 0 0 4px" onclick="editM('${k}')">Edit</button>`:''}</div>`:''}</td></tr>`},vrowF=l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`;
-  TD={b:all.slice().reverse().map(rowF),v:vd.slice().reverse().map(vrowF)};
+  const history=TDt==='v';
   const k=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`;
   $('#main').innerHTML=`<h2>Today</h2>
   <div class="stats">${k('Table revenue',money(ses.reduce((a,l)=>a+l.amount,0)))}${k('Money received',money(cashIn))}${k('Sessions',ses.length)}${k('Hours played',(mins/60).toFixed(1))}</div>
@@ -1826,16 +1777,13 @@ function summary(){
   <tr><td>Cash</td><td class="n">${money(by.cash)}</td></tr><tr><td>Card</td><td class="n">${money(by.card)}</td></tr><tr><td>Online (JazzCash, Easypaisa)</td><td class="n">${money(by.online)}</td></tr>
   <tr><td>Put on credit (udhaar)</td><td class="n">${money(by.credit)}</td></tr><tr><td>Old credit collected</td><td class="n">${money(set.reduce((a,l)=>a+l.amount,0))}</td></tr></tbody></table></div>
 </div>
-  <div class="panel wrap"><div class="row" style="margin-bottom:6px"><button class="fchip ${TDt==='b'?'on':''}" onclick="TDt='b';summary()">Bills ${TD.b.length}</button><button class="fchip ${TDt==='v'?'on':''}" onclick="TDt='v';summary()">Voided and edited ${TD.v.length}</button></div>
-  ${TDt==='b'?'<table class="btab"><thead><tr><th>Time</th><th>Table</th><th>Players</th><th>Billing</th><th class="n">Bill</th></tr></thead><tbody id="tdb"></tbody></table>':'<table class="vtab"><thead><tr><th>Time</th><th>Bill</th><th>By</th><th>Reason</th></tr></thead><tbody id="tvb"></tbody></table>'}<div id="tdpg"></div></div></div>`;
-  todayRows();
+  <div class="panel wrap"><div class="row" style="margin-bottom:6px"><button class="fchip ${TDt==='b'?'on':''}" onclick="TDt='b';summary()">Bills ${all.length}</button><button class="fchip ${TDt==='v'?'on':''}" onclick="TDt='v';summary()">Voided and edited ${vd.length}</button></div>
+  ${TDt==='b'?'<table class="btab"><thead><tr><th>Time</th><th>Table</th><th>Players</th><th>Billing</th><th class="n">Bill</th></tr></thead><tbody id="tdb"></tbody></table>':'<table class="vtab"><thead><tr><th>Time</th><th>Bill</th><th>By</th><th>Reason</th></tr></thead><tbody id="tvb"></tbody></table>'}</div></div>`;
+  const rows=history?vd.reverse().map(vrowF):all.reverse().map(rowF);
+  const empty=history?'No bills voided or edited today.':'No sessions billed yet today.';
+  $(history?'#tvb':'#tdb').innerHTML=rows.join('')||`<tr><td colspan="${history?4:5}" class="mute">${empty}</td></tr>`;
 }
-let TD={b:[],v:[]},TDt='b';
-function todayRows(){
-  const v=TDt==='v',A=v?TD.v:TD.b,k=v?'tv':'td',tb=v?'#tvb':'#tdb',cols=v?4:5,e=v?'No bills voided or edited today.':'No sessions billed yet today.';
-  const draw=n=>{const st=pgStart(k,A.length,n);$(tb).innerHTML=A.length?A.slice(st,st+n).join(''):`<tr><td colspan="${cols}" class="mute">${e}</td></tr>`;$('#tdpg').innerHTML=pgBar(k,A.length,n,st,'todayRows')};
-  if(innerWidth>900)fitList(docOver,draw,A.length,2,60);else draw(10);
-}
+let TDt='b';
 
 /* ---------- void bills ---------- */
 const lkey=l=>l.lid||l.bid;
@@ -1996,14 +1944,12 @@ function rDraw(status=''){
   };
   function table(key){
     const {title,info,cols}=RD[key];
-    pgSig(key,[CLUB.id,c.a,c.b].join('|'));
     return `<section class="r-box r-table" aria-labelledby="${key}-heading">
       <div class="r-table-head"><h3 id="${key}-heading">${title}</h3>${info?`<span>${info}</span>`:''}</div>
-      <div class="wrap"><table aria-labelledby="${key}-heading">
+      <div class="wrap scroll-list" role="region" tabindex="0" aria-labelledby="${key}-heading"><table aria-labelledby="${key}-heading">
         <thead><tr>${cols.map((name,i)=>`<th scope="col" class="${i?'n':''}">${name}</th>`).join('')}</tr></thead>
         <tbody id="${key}b"></tbody>
       </table></div>
-      <div id="${key}pg"></div>
     </section>`;
   }
   $('#main').innerHTML=`<div class="reports">
@@ -2049,9 +1995,7 @@ function rDraw(status=''){
   if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
 }
 function reportRows(){
-  // Keep page lengths stable as the sections stack or the viewport changes.
   for(const [key,{rows,cols,value,empty}] of Object.entries(RD)){
-    const n=key==='rd'?5:8,start=pgStart(key,rows.length,n);
     const row=cells=>'<tr>'+cells.map((v,i)=>{
       if(!i)return `<td>${esc(v)}</td>`;
       const credit=key==='rd'&&i===3;
@@ -2061,8 +2005,7 @@ function reportRows(){
       const display=(i===value||credit)?money(v):esc(v);
       return `<td class="${cls}"><span class="r-cell-label" aria-hidden="true">${cols[i]} </span>${display}</td>`;
     }).join('')+'</tr>';
-    $('#'+key+'b').innerHTML=rows.length?rows.slice(start,start+n).map(row).join(''):`<tr><td class="r-none" colspan="${cols.length}">${empty}</td></tr>`;
-    $('#'+key+'pg').innerHTML=pgBar(key,rows.length,n,start,'reportRows');
+    $('#'+key+'b').innerHTML=rows.length?rows.map(row).join(''):`<tr><td class="r-none" colspan="${cols.length}">${empty}</td></tr>`;
   }
 }
 function rCSV(){
@@ -2328,7 +2271,7 @@ let letterKeys=true;
 try{letterKeys=localStorage.getItem('cueclub-letter-keys')!=='off'}catch{}
 const guide=$('#key-guide'),enableKeys=$('#key-enabled');
 const keyRows={floor:'#fgrid .table-open',players:'#plb .prow',summary:'#tdb tr,#tvb tr',
-  reports:'.r-summary,.r-table,.r-payments,.r-adjust',analytics:'.asec',settings:'.snav .sitem'};
+  reports:'.r-summary,.scroll-list,.r-payments,.r-adjust',analytics:'.asec',settings:'.snav .sitem'};
 const keyControls='button:enabled,a[href],summary,input:enabled,textarea:enabled,select:enabled';
 const keyLast={};
 const visibleKeys=(selector,root=document)=>[...root.querySelectorAll(selector)].filter(el=>el.getClientRects().length&&!el.closest('[inert]'));
@@ -2392,17 +2335,34 @@ function keySearch(){
   if(tab!=='players')go('players');
   const field=$('#psq');keyFocus(field);field.select();
 }
-function keyPage(step,box){
-  const focus=document.activeElement;
-  const host=box||focus.closest('.r-table')||({floor:$('#fpg'),players:$('#plpg'),summary:$('#tdpg')})[tab];
-  if(!host)return false;
-  const button=visibleKeys(step>0?'.pg button:last-child:enabled':'.pg button:first-child:enabled',host)[0];
-  if(!button)return false;
-  button.click();
-  if(!box){
-    const rows=keyItems();
-    keyFocus(tab==='reports'?host:rows[step>0?0:rows.length-1]);
+function scrollScreen(row,step){
+  const current=row.getBoundingClientRect();
+  const top=$('header').getBoundingClientRect().bottom+($('.phead')?.offsetHeight||0);
+  const bottom=innerWidth<=700?$('#nav').getBoundingClientRect().top:innerHeight;
+  const start=scrollY;
+  window.scrollBy({top:step*Math.max(80,bottom-top-48),behavior:'instant'});
+  if(start===scrollY)return;
+  // Keep focus in the same column, close to where it was on the screen.
+  let nearest,score=Infinity;
+  for(const item of keyItems()){
+    const rect=item.getBoundingClientRect();
+    if(rect.bottom<=top||rect.top>=bottom)continue;
+    const clipped=rect.top<top||rect.bottom>bottom;
+    const distance=Math.abs(rect.top-current.top)+Math.abs(rect.left-current.left)*0.1+(clipped?innerHeight:0);
+    if(distance<score){nearest=item;score=distance}
   }
+  if(nearest){
+    if(nearest.tabIndex<0)nearest.tabIndex=-1;
+    nearest.focus({preventScroll:true});
+  }
+}
+function scrollList(el,dir){
+  const vertical=dir==='up'||dir==='down',sign=dir==='up'||dir==='left'?-1:1;
+  const pos=vertical?el.scrollTop:el.scrollLeft;
+  const max=vertical?el.scrollHeight-el.clientHeight:el.scrollWidth-el.clientWidth;
+  if(sign<0?pos<=1:pos>=max-1)return false;
+  if(vertical)el.scrollTop+=sign*64;
+  else el.scrollLeft+=sign*80;
   return true;
 }
 /* Arrows move focus across the app. Enter activates a control or starts editing. */
@@ -2475,7 +2435,7 @@ function finishArrowEdit(el){
   else arrowTip();
 }
 function arrowRows(root){
-  const extras='.prow,#tdb tr,#tvb tr,.r-summary,.r-table,.r-payments,.r-adjust,.asec,label:has(>input[type=file])';
+  const extras='.prow,#tdb tr,#tvb tr,.r-summary,.scroll-list,.r-payments,.r-adjust,.asec,label:has(>input[type=file])';
   const list=visibleKeys(keyControls+','+extras,root).filter(el=>
     !el.closest('.adots')&&!el.matches('.card button:not(.table-open)')&&
     !el.closest('details:not([open]) > :not(summary)'));
@@ -2497,7 +2457,7 @@ function arrowRows(root){
     const action=parent&&parent!==el;
     const sameBill=action&&parent.matches('#tdb tr')&&prev?.items.includes(parent);
     if(sameBill||(prev&&Math.abs(prev.y-y)<Math.min(18,r.height*.48)&&r.left>prev.lastX+3&&
-       !el.matches('.sitem,.prow,.asec,.r-table,.r-summary,tr')&&!prev.items.includes(parent))){
+       !el.matches('.sitem,.prow,.asec,.scroll-list,.r-summary,tr')&&!prev.items.includes(parent))){
       prev.items.push(el);prev.lastX=r.left;
     }else rows.push({items:[el],y,lastX:r.left});
   }
@@ -2511,6 +2471,7 @@ function moveArrow(dir,el){
     if(horizontal){arrowFocus(nav[(head+d+nav.length)%nav.length]);return}
     if(dir==='up')return;
   }
+  if(el.matches('.scroll-list')&&scrollList(el,dir))return;
   const rows=arrowRows(root);
   if(!rows.length){if(nav.length)arrowFocus(active);return}
   const card=el.closest('.card');
@@ -2716,8 +2677,9 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
-  if(key==='pageup'||key==='pagedown'){
-    if(keyPage(key==='pagedown'?1:-1,box))e.preventDefault();
+  if(!box&&(key==='pageup'||key==='pagedown')){
+    const row=el.closest('#fgrid .card,#plb .prow,#tdb tr,#tvb tr');
+    if(row){e.preventDefault();scrollScreen(row,key==='pagedown'?1:-1)}
     return;
   }
   if(!letterKeys||e.repeat)return;
@@ -2854,24 +2816,21 @@ function hourlyKeys(e){
     const d=e.key==='ArrowDown'?1:-1;
     if(i<0&&d<0){walk.focus();return}
     if(items[i+d]){items[i+d].focus();return}
-    const next=$('#hpList .pg '+(d>0?'button:last-child':'button:first-child'));
-    if(next&&!next.disabled){
-      next.click();
-      const page=rows();page[d>0?0:page.length-1]?.focus();
-    }else (d>0?walk:search).focus();
+    (d>0?walk:search).focus();
   }
 }
 function stRows(){
-  const L=plist(F.st,F.st.q.trim()?null:[...HPS]);pgSig('st',F.st.q+'|'+F.st.sort+'|'+F.st.owe);
+  const L=plist(F.st,F.st.q.trim()?null:[...HPS]);
   const row=p=>`<label class="chk"><input type="checkbox" ${HPS.has(p.id)?'checked':''} onchange="hpTog('${p.id}',this.checked)">${avatar(p,24)}<span>${esc(p.name)}${owesTag(p)}</span></label>`;
-  const draw=n=>{const st=pgStart('st',L.length,n);$('#hpList').innerHTML=(L.slice(st,st+n).map(row).join('')||'<div class="tip">No players match your search.</div>')+pgBar('st',L.length,n,st,'stRows')};
-  fitList(modOver,draw,L.length,2,60);
+  const list=$('#hpList');
+  list.innerHTML=L.map(row).join('')||'<div class="tip">No players match your search.</div>';
+  list.scrollTop=0;
 }
 function payers(s,x){return s.mode==='frame'?s[x].filter(Boolean):(x?[x]:[])}
 function payerName(s,x){return s.mode==='frame'?s[x].map(nm).join(' & '):nm(x)}
 
 function startM(t){
-  pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};HPS=new Set();PS.st=0;previousStarts.st=[];
+  pickMode='hour';pickFmt='1v1';curT=t;F.st={q:'',sort:'az',owe:false};HPS=new Set();
   const r=rateOf(t);
   modal(`<h3>${esc(t.name)}</h3><div class="mute">${t.type==='snooker'?'Snooker':'Pool'} · ${money(r.hr)}/hour · ${money(r.fr)}/frame</div>
   <div class="session-keys"><span><kbd>H</kbd> Hourly</span><span><kbd>W</kbd> Hourly walk-ins</span><span><kbd>F</kbd> Frame</span><span><kbd>1</kbd> 1v1</span><span><kbd>2</kbd> 2v2</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Start</span></div>
@@ -2879,7 +2838,7 @@ function startM(t){
   <div class="seg" id="seg"><button class="on" aria-keyshortcuts="h" onclick="seg('hour')">By the hour</button><button aria-keyshortcuts="f" onclick="seg('frame')">By the frame</button></div>
   <div id="hourBox" onkeydown="hourlyKeys(event)"><label>Find a regular player</label>${fbar('st','stRows')}
   <div id="hp-picked" role="status" class="tip"></div>
-  <label>Regular players <span class="key-tip">· ↑ ↓ to browse, Enter to select</span></label><div id="hpList"></div>
+  <label>Regular players <span class="key-tip">· ↑ ↓ to browse, Enter to select</span></label><div id="hpList" role="group" aria-label="Regular players"></div>
   <label for="ex">Other players (walk-ins)</label><input id="ex" aria-keyshortcuts="w" type="number" min="0" max="10" value="0" inputmode="numeric" onfocus="this.select()" style="width:100%">
   <div class="tip">2 to 10 players. The loser pays for the whole hour.</div></div>
   <div id="frameBox" style="display:none">
