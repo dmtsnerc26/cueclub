@@ -245,6 +245,79 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .kpi span,.stat span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .kpi b,.stat div{display:block;font:700 26px/1.2 var(--f-head);font-variant-numeric:tabular-nums;margin-top:2px}
 .kpi small{color:var(--mute);font-size:14px;font-weight:500}
+/* Smart lighting simulation */
+.ls-head,.ls-title,.ls-pair,.ls-options,.ls-controls,.ls-target{display:flex;align-items:center;gap:10px;min-width:0}
+.ls-head,.ls-title,.ls-controls,.ls-target{flex-wrap:wrap}
+.ls-head{justify-content:space-between}
+.ls-head>div{flex:1 1 188px;min-width:0}
+.ls-panel .ls-head b{font:700 22px/1.14 var(--f-head)}
+.ls-label,.ls-sign,#ls-count{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--accent)}
+.ls-label{margin-bottom:6px}
+.ls-copy{color:var(--mute);font-size:15px;margin:9px 0 0;max-width:70ch}
+.ls-divider,.ls-row{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.ls-panel label{margin:0;font-weight:600;color:var(--text)}
+.ls-row{display:grid;grid-template-columns:minmax(120px,1fr) auto auto;align-items:center;gap:10px}
+.ls-pair>div{min-width:0}
+.ls-port span{margin-left:6px;color:var(--accent);font-size:18px}
+.ls-pair b,.ls-demo>b{font:700 19px/1.17 var(--f-head)}
+.ls-sign{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.4}
+.ls-sign svg{flex:none}
+.ls-lit .ls-sign{color:var(--pause)}
+.ls-lit .ls-sign svg{fill:#ffd677;stroke:currentColor}
+.ls-options,.ls-controls{gap:7px}
+.ls-row select,.ls-row .btn{min-height:40px}
+.ls-panel .ls-port{white-space:nowrap}
+.ls-panel .ls-manual{min-width:90px}
+.ls-title{gap:2px 13px}
+#ls-count{font-size:13px}
+.ls-target{margin-top:14px;padding:14px;background:var(--panel2);border-radius:var(--r2)}
+.ls-target>div:first-child{width:120px}
+.ls-target>div+div{flex:1 1 118px;min-width:0}
+.ls-demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.modal.ls-practice{max-width:645px}
+.ls-demo{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r2);text-align:center}
+.ls-demo .ls-thumb{max-width:210px;margin:0 auto 10px}
+.ls-desc{color:var(--mute);font-size:14px;margin-bottom:10px}
+.ls-controls .btn{flex:1 0 auto;min-height:42px}
+.ls-practice .ls-head .btn:last-child{margin-left:auto}
+#ls-move[hidden]{display:none}
+.ls-mini{width:66px;flex:none}
+.ls-scene{position:relative;text-align:center;pointer-events:none}
+.ls-scene .ls-sign{justify-content:center;padding-top:5px}
+.ls-picture{position:relative;isolation:isolate;padding-top:14px}
+.ls-felt{display:block;width:100%;filter:brightness(.78) saturate(.66)}
+.ls-lit .ls-felt{filter:brightness(1.25) saturate(1.12) drop-shadow(0 2px 6px #eba93433)}
+.ls-lamp{position:absolute;top:2px;left:21%;width:58%;height:6px;border-radius:4px;background:var(--mute);opacity:.53}
+.ls-lit .ls-lamp{background:linear-gradient(#db992d,#fff2b4);opacity:1;box-shadow:0 1px 7px 1px #ffc35083}
+.ls-lit .ls-picture:after{content:'';position:absolute;inset:7px 0 10%;background:linear-gradient(#ffe99670,#ffe99415 66%,transparent);clip-path:polygon(21% 0,79% 0,100% 100%,0 100%);pointer-events:none}
+#fgrid .card .tart.ls-scene{display:block;filter:none;overflow:visible;align-self:center}
+@media(prefers-reduced-motion:no-preference){
+  .ls-felt{transition:filter .22s ease}
+}
+@media(max-width:1050px){.ls-mini{width:52px}}
+@media(max-width:625px){
+  .ls-row{grid-template-columns:1fr auto;gap:8px 6px}
+  .ls-row .ls-options{grid-column:1/-1}
+  .ls-options>*{flex:1;min-width:0}
+  .ls-row .btn,.ls-row select,.ls-head .btn{min-height:43px}
+  .ls-demo{padding:9px}
+  .ls-controls .btn{padding-inline:5px;min-width:45%}
+  .ls-demo-grid{gap:8px}
+}
+@media(max-width:465px){
+  .ls-mini{display:none}
+  .ls-panel .btn.sm{padding-inline:9px}
+  .ls-controls .btn{min-width:100%}
+  .ls-demo .ls-desc{min-height:2.8em}
+  .ls-title{display:block}
+  #ls-count{font-size:12px}
+  .ls-panel .ls-head>.btn{flex:1 0 100%}
+  .ls-target>div:first-child{width:98px}
+}
+:root:not([data-theme=dark]) :is(.ls-scene,.ls-mini){
+  --t-wood:#976638;--t-rail:#d7a66b;--t-felt-s:#147b50;--t-felt-p:#236d9e;
+  --t-line:#fff;--t-pk:#171718;--t-room:#695746;--t-roomw:#c1ad8e}
+
 /* table cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;min-height:170px;box-shadow:var(--shadow)}
@@ -1141,6 +1214,7 @@ function onRT(k,e){
     else{const n=toPlayer(r),j=canon(fromPlayer(n));if(snap[key]===j)return;
       const i=S.players.findIndex(x=>x.id===r.id);if(i<0)S.players.push(n);else S.players[i]=n;snap[key]=j;ch=true}
   }
+  if(ch&&k==='t')Lights.sync();
   const receipt=$('.receipt-modal');
   if(ch&&receipt&&k==='b'&&r.data?.ref&&r.data.ref===receipt.receiptKey){
     if(r.data.kind==='void'){closeM();render();toast('Bill voided');return}
@@ -1293,14 +1367,14 @@ function setOpen(k){
   setSec=k;render();scrollTo(0,0);
   if(keyboard)keyFocus(visibleKeys('.sitem.on')[0]||$('.scontent .back'));
 }
-const SET_SECS=[['club','Club'],['tables','Tables and rooms'],['rates','Rates and billing'],['device','This device'],['data','Data'],['account','Account']];
+const SET_SECS=[['club','Club'],['tables','Tables and rooms'],['lighting','Smart lighting'],['rates','Rates and billing'],['device','This device'],['data','Data'],['account','Account']];
 function settings(){
   measureBars();
   const sec=setSec||'club',T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
-  const sub={club:CLUB.name,tables:T.length+' table'+(T.length===1?'':'s')+(R.length?' · '+R.length+' room'+(R.length===1?'':'s'):''),rates:'Snooker '+money(S.rates.snooker.hr)+'/hr · '+money(S.rates.snooker.fr)+'/frame',
+  const sub={club:CLUB.name,lighting:Lights.summary(),tables:T.length+' table'+(T.length===1?'':'s')+(R.length?' · '+R.length+' room'+(R.length===1?'':'s'):''),rates:'Snooker '+money(S.rates.snooker.hr)+'/hr · '+money(S.rates.snooker.fr)+'/frame',
     device:appearanceSummary(),data:'Players list and backup',account:EMAIL};
-  const desc={rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Manage the club name, receipt logo and contact details.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
-  const body={club:secClub,tables:secTables,rates:secRates,device:secDevice,data:secData,account:secAccount}[sec]();
+  const desc={lighting:'Simulated lights only. Settings stay on this device for this club.',rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Manage the club name, receipt logo and contact details.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
+  const body={club:secClub,lighting:Lights.settings,tables:secTables,rates:secRates,device:secDevice,data:secData,account:secAccount}[sec]();
   const title=(SET_SECS.find(x=>x[0]===sec)||[])[1];
   $('#main').innerHTML=`<div class="ph"><h2>Settings</h2></div><div class="sx" data-open="${setSec?1:0}">
   <div class="snav">${SET_SECS.map(([k,l])=>`<button data-section="${k}" aria-current="${k===sec?'page':'false'}" class="sitem ${k===sec?'on':''}" onclick="setOpen('${k}')"><div class="tx"><b>${l}</b><span>${esc(sub[k]||'')}</span></div><i>›</i></button>`).join('')}</div>
@@ -1309,6 +1383,7 @@ function settings(){
 function secClub(){
   const T=S.tables.filter(t=>!isRoom(t)).length,R=S.tables.length-T;
   return `<div class="panel"><b>Club name</b><div class="tip">Shown in the app, on receipts and on downloaded reports.</div><div class="row" style="margin-top:8px"><input aria-label="Club name" id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn pri" onclick="renameClub()">Save name</button></div></div>
+  <div class="panel ls-head"><div><b>Smart lighting</b><div class="tip">${Lights.summary()} · This device</div></div><button type="button" class="btn sm" id="ls-open" onclick="setOpen('lighting')">Lighting settings</button></div>
   ${receiptSettings()}
   <div class="stats club-stats"><div class="stat"><span>Tables</span><div>${T}</div></div><div class="stat"><span>Rooms</span><div>${R}</div></div><div class="stat"><span>Players</span><div>${S.players.length}</div></div></div>`;
 }
@@ -1407,6 +1482,7 @@ async function createClub(){
   boot();
 }
 async function signOut(){
+  Lights.reset();
   if(chan)sb.removeChannel(chan);chan=null;
   await sb.auth.signOut();try{localStorage.removeItem(CK)}catch(e){}S=null;CLUB=null;snap={};recent={};authView();
 }
@@ -1625,6 +1701,7 @@ function go(k){
 function render(focusTable=null){
   if(!S)return;
   loadCashier();
+  Lights.sync();
   if(!screenAllowed(tab))tab='floor';
   const row=document.activeElement.closest('[data-nav-id]');
   document.documentElement.classList.toggle('snapY',tab==='analytics');drawNav();
@@ -1719,6 +1796,7 @@ function undoWalkIns(button){
     toast('This start can no longer be undone');return;
   }
   quickStarts.delete(t.dbid);
+  Lights.ended(t,'undo');
   t.s=null;t.status='free';render(t);toast(t.name+' is free · No charge');
 }
 function quickUndoButton(){
@@ -1747,7 +1825,7 @@ function hourSession(pids,extra,last=Date.now()){return{mode:'hour',pids,extra,a
 function floor(){
   const c={free:0,busy:0,paused:0};S.tables.forEach(t=>{if(c[t.status]!==undefined)c[t.status]++});
   const V=voids(),E=edits(),rev=dayLog().filter(l=>l.kind==='session'&&!V[lkey(l)]).reduce((x,l)=>x+eff(l,E).amount,0),owed=S.players.reduce((x,p)=>x+(p.bal||0),0);
-  $('#main').innerHTML=`<div class="session-head"><h2>Tables</h2>
+  $('#main').innerHTML=`<div class="session-head">${Lights.title()}
     <button class="btn sm" aria-keyshortcuts="n" onclick="chooseFreeTable()" ${c.free?'':'disabled'}>New session<kbd aria-hidden="true">N</kbd></button>
   </div>
   <div class="kpis"><div class="kpi"><span>Playing now</span><b>${c.busy+c.paused}<small> / ${S.tables.length}</small></b></div><div class="kpi"><span>Free tables</span><b>${c.free}</b></div>
@@ -1759,7 +1837,7 @@ function floor(){
     const action=t.status==='free'?'Custom session':live?'Open session':'Return to service';
     return `<div class="card ${t.status}" data-nav-id="${esc(t.dbid)}" data-table="${t.id}">
       ${unavailable?'':`<button type="button" class="table-open" onclick="tapTable(${t.id})" aria-label="${esc(t.name)} · ${stateLabel[t.status]} · ${action}"></button>`}
-      ${tableArt(t)}
+      ${Lights.art(t)}
       <div class="top"><div><b>${esc(t.name)}</b><span class="chip">${isRoom(t)?'Room · ':''}${t.type==='snooker'?'Snooker':'Pool'}${live&&s.mode==='frame'?' · '+s.fmt:''}</span></div><span class="pill ${t.status}">${stateLabel[t.status]}</span></div>
       ${live?(s.mode==='frame'?`<div class="frow"><div class="time" data-tm="${t.id}">${s.fl.length+' frame'+(s.fl.length===1?'':'s')}</div><div class="amt" data-amt="${t.id}">${money(cost(t))}</div></div>${scoreControls(t,true)}`
       :`<div class="time" data-tm="${t.id}">${hms(el(s))}</div>
@@ -1994,6 +2072,7 @@ function finishSessionBill(t,bill,rows,split){
   bill.payer=payerSummary(people,bill.parts);
   bill.receipt=details;
   S.log.push(bill);
+  Lights.ended(t,'bill');
   quickStarts.delete(t.dbid);t.s=null;t.status='free';
   closeM();render(t);
   if(bill.amount>0)showReceipt(bill.lid);
@@ -3344,7 +3423,9 @@ function transfer(id){
   const a=tbl(id),b=tbl(+$('#tt').value);
   if(!a?.s||!b||b.status!=='free'||b.s){toast('Check the tables before moving');return}
   quickStarts.delete(a.dbid);
-  b.s=a.s;b.status=a.status;a.s=null;a.status='free';
+  b.s=a.s;b.status=a.status;
+  Lights.ended(a,'move');
+  a.s=null;a.status='free';
   closeM();toast('Moved to '+b.name);render();
 }
 /* Per-player billing. Only the combined session is posted to the ledger. */
@@ -3579,8 +3660,261 @@ function updateHourAlerts(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateHourAlerts()});
 
+/* Virtual outputs only. No billing writes, network requests or physical relays. */
+const Lights=(()=>{
+  const BANK=8,DELAYS=[0,5,15,30,60],OVERRIDE_MS=10*60*1000;
+  const fresh=()=>({enabled:false,delay:15,ports:{},until:{}});
+  const live=t=>!!t?.s&&(t.status==='busy'||t.status==='paused');
+  const portName=p=>'Hub '+Math.ceil(p/BANK)+' · '+String(1+(p-1)%BANK).padStart(2,'0');
+  let key='',plan=fresh(),known=new Map(),manual=new Map(),pending=new Map(),localOnly=false;
+  function reset(){
+    key='';plan=fresh();known.clear();manual.clear();pending.clear();localOnly=false;
+  }
+  function persist(){
+    if(!key)return;
+    try{localStorage.setItem(key,JSON.stringify(plan));localOnly=false}
+    catch{if(!localOnly)toast('Lighting settings will last until this page closes.');localOnly=true}
+  }
+  function load(){
+    const next='cueclub-sim-lights-v1:'+CLUB.id;
+    if(key===next)return;
+    reset();key=next;
+    try{
+      const c=JSON.parse(localStorage.getItem(key));
+      if(!c)return;
+      plan.enabled=c.enabled===true;
+      if(DELAYS.includes(c.delay))plan.delay=c.delay;
+      if(c.ports&&typeof c.ports==='object')plan.ports=c.ports;
+      if(c.until&&typeof c.until==='object')plan.until=c.until;
+    }catch{}
+  }
+  // Maintain a one-to-one mapping by database ID, independent of labels or sort order.
+  function sync(){
+    if(!S||!CLUB?.id){reset();return}
+    load();
+    if(!plan.enabled)return;
+    const now=Date.now(),ports={},used=new Set(),until={},before=JSON.stringify(plan);
+    for(const t of S.tables){
+      const p=plan.ports[t.dbid];
+      if(Number.isInteger(p)&&p>=1&&p<=40&&!used.has(p)){
+        ports[t.dbid]=p;used.add(p);
+      }
+    }
+    let n=1;
+    const states=new Map();
+    for(const t of S.tables){
+      const id=t.dbid,active=live(t);
+      if(!ports[id]){while(used.has(n))n++;ports[id]=n;used.add(n)}
+      states.set(id,active);
+      if((known.has(id)&&known.get(id)!==active)||t.status==='off')manual.delete(id);
+      if(active||t.status!=='free')continue;
+      let expiry=plan.until[id];
+      if(pending.has(id))expiry=pending.get(id);
+      else if(known.get(id))expiry=now+plan.delay*1000;
+      if(Number.isFinite(expiry)&&expiry>now&&expiry<=now+60000)until[id]=expiry;
+    }
+    for(const id of manual.keys())if(!states.has(id))manual.delete(id);
+    plan.ports=ports;plan.until=until;known=states;pending.clear();
+    if(before!==JSON.stringify(plan))persist();
+  }
+  function ended(t,reason){
+    if(!plan.enabled)return;
+    manual.delete(t.dbid);
+    const grace=reason==='undo'?0:reason==='move'?2:plan.delay;
+    pending.set(t.dbid,Date.now()+grace*1000);
+  }
+  function status(active,end,override,now=Date.now()){
+    const seconds=Math.max(0,Math.ceil(((end||0)-now)/1000));
+    if(override&&override.until>now){
+      const on=override.on,testing=override.test;
+      return {on,text:testing?'Test · '+Math.ceil((override.until-now)/1000)+'s':on?'Forced on':'Forced off'};
+    }
+    if(!active&&seconds)return {on:true,text:'Off in '+seconds+'s'};
+    return {on:active,text:active?'Light on':'Light off'};
+  }
+  const read=t=>status(live(t),plan.until[t.dbid],manual.get(t.dbid));
+  const bulb='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6M11 23h2"/></svg>';
+  function sign(state){
+    return `<span class="ls-sign">${bulb}<span>${state.text}</span></span>`;
+  }
+  function scene(t,state,small=false){
+    return `<div class="${small?'ls-thumb':'tart'} ls-scene${state.on?' ls-lit':''}" ${small?'':'data-light="'+t.id+'"'}>
+      <div class="ls-picture"><div class="ls-lamp"></div>${tableArt(t).replace('class="tart"','class="ls-felt"')}</div>${sign(state)}</div>`;
+  }
+  function paint(node,state){
+    node.classList.toggle('ls-lit',state.on);
+    const text=node.querySelector('.ls-sign span');
+    if(text&&text.textContent!==state.text)text.textContent=state.text;
+  }
+  function total(){
+    const count=S.tables.filter(t=>read(t).on).length;
+    return 'Simulation · '+count+' on';
+  }
+  function summary(){return plan.enabled?'Simulating '+S.tables.length+' light'+(S.tables.length===1?'':'s'):'Simulation off'}
+  function title(){return plan.enabled?`<div class="ls-title"><h2>Tables</h2><span id="ls-count">${total()}</span></div>`:'<h2>Tables</h2>'}
+  function lightingSettings(){
+    const paired=plan.enabled,delay=plan.delay;
+    const hubCount=new Set(Object.values(plan.ports).map(p=>Math.ceil(p/BANK))).size;
+    return `<div class="panel ls-panel">
+      <div class="ls-head"><div><div class="ls-label">${bulb} Virtual lights</div>
+        <b>${paired?summary():'Try automatic lighting'}</b></div>
+        <button class="btn sm ${paired?'':'pri'}" id="ls-enable" onclick="Lights.enable()">${paired?'Disable simulation':'Enable simulation'}</button>
+      </div>
+      <p class="ls-copy">${paired?'Start a session to light up its table. Pausing keeps it on. When you move a session, both lights stay on for two seconds.':'Each table and room gets a virtual output automatically. Enable the simulation to see lights on the Tables screen.'}</p>
+      <div class="ls-head ls-divider"><div><b>Practice with two tables</b><div class="tip">Try a session or a transfer without saving a bill.</div></div>
+        <button class="btn sm" id="ls-practice" onclick="Lights.practice()">Try demo</button>
+      </div>
+      ${paired?`<div class="ls-head ls-divider"><label for="ls-delay">Switch off after billing</label>
+        <select id="ls-delay" onchange="Lights.delay(this)">${DELAYS.map(d=>`<option value="${d}" ${d===delay?'selected':''}>${d?d+' seconds':'Immediately'}</option>`).join('')}</select></div>`:''}
+    </div>
+    ${paired?`<div class="panel ls-panel" id="ls-mapping">
+      <div class="ls-head"><b>Output assignments</b><span class="ls-label">${hubCount} virtual hub${hubCount===1?'':'s'}</span></div>
+      <p class="ls-copy">Each hub has eight outputs. Select an output to reassign it. Test switches a light on for 5 seconds, then returns to Auto. On and Off last up to 10 minutes or until a session starts or ends.</p>
+      <div id="ls-rows">${S.tables.map(row).join('')||'<div class="tip">Add a table or room to begin.</div>'}</div>
+      </div>`:''}`;
+  }
+  function row(t){
+    const id=t.id,port=plan.ports[t.dbid],name=esc(t.name),state=read(t);
+    const m=manual.get(t.dbid),choice=m&&!m.test?(m.on?'on':'off'):'auto';
+    return `<div class="ls-row${state.on?' ls-lit':''}" data-light="${id}">
+      <div class="ls-pair"><div class="ls-mini" aria-hidden="true">${tableArt(t).replace('class="tart"','class="ls-felt"')}</div>
+        <div><b>${name}</b>${sign(state)}</div></div>
+      <button class="btn sm ls-port" id="ls-port-${id}" onclick="Lights.pair(${id})" aria-label="Change output for ${name}, ${portName(port)}">${portName(port)} <span aria-hidden="true">›</span></button>
+      <div class="ls-options"><button class="btn sm ls-test" aria-label="Test light for ${name}" onclick="Lights.test(${id})" ${t.status==='off'?'disabled':''}>Test</button>
+      <select class="ls-manual" aria-label="Light control for ${name}" onchange="Lights.control(${id},this.value)" ${t.status==='off'?'disabled':''}>
+       ${[['auto','Auto'],['on','On'],['off','Off']].map(([v,k])=>`<option value="${v}" ${choice===v?'selected':''}>${k}</option>`).join('')}
+      </select></div></div>`;
+  }
+  function enable(){
+    plan.enabled=!plan.enabled;plan.until={};manual.clear();known.clear();pending.clear();
+    sync();persist();window.scrollTo(0,0);
+    refreshSettings('ls-enable');
+  }
+  function refreshSettings(focus){
+    if(tab!=='settings'||setSec!=='lighting')return;
+    settings();
+    document.getElementById(focus)?.focus({preventScroll:true});
+  }
+  function delay(el){
+    if(!DELAYS.includes(+el.value))return;
+    plan.delay=+el.value;persist();
+  }
+  function test(id){
+    const t=tbl(id);if(!t||t.status==='off'||!plan.enabled)return;
+    manual.set(t.dbid,{until:Date.now()+5000,on:true,test:true});
+    const selector=$('#ls-port-'+id)?.closest('.ls-row').querySelector('select');
+    if(selector)selector.value='auto';
+    tick();
+  }
+  function control(id,value){
+    const t=tbl(id);if(!t||t.status==='off'||!plan.enabled)return;
+    if(value==='auto')manual.delete(t.dbid);
+    else manual.set(t.dbid,{on:value==='on',until:Date.now()+OVERRIDE_MS});
+    tick();
+  }
+  function pair(id){
+    const t=tbl(id);if(!t||!plan.enabled)return;
+    const original=plan.ports[t.dbid],owner=p=>S.tables.find(x=>plan.ports[x.dbid]===p);
+    const name=esc(t.name);
+    modal(`<h3>Pair ${name}</h3><div class="tip">Simulation · ${esc(CLUB.name)}</div>
+      <label for="ls-output">Virtual output</label>
+      <select id="ls-output" style="width:100%">${Array.from({length:40},(_,i)=>{
+        const p=i+1,who=owner(p);
+        return `<option value="${p}" ${original===p?'selected':''}>${portName(p)} · ${who?esc(who.name):'Available'}</option>`
+      }).join('')}</select>
+      <div id="ls-target" class="ls-target" aria-live="polite"></div>
+      <div class="row mt"><button class="btn" onclick="closeM()">Cancel</button>
+        <button id="ls-pair-save" class="btn pri" style="flex:1">Save pairing</button></div>`,'ls-dialog');
+    const pick=$('#ls-output'),commit=$('#ls-pair-save');
+    function update(){
+      const p=+pick.value,who=owner(p),swap=!!who&&who!==t;
+      $('#ls-target').innerHTML=`<div>${scene(t,status(true),true)}</div>
+        <div><b>${name} → ${portName(p)}</b>
+        <div class="tip">${swap?esc(who.name)+' moves to '+portName(original)+'.':who?'Current assignment':'Unused output'}</div></div>`;
+      commit.textContent=swap?'Swap outputs':'Save pairing';commit.disabled=p===original;
+    }
+    pick.onchange=update;update();
+    commit.onclick=()=>{
+      const p=+pick.value,who=owner(p);
+      if(!plan.enabled||tbl(id)!==t||!Number.isInteger(p)||p<1||p>40||plan.ports[t.dbid]!==original){
+        closeM();refreshSettings('ls-enable');toast('Check the table assignments again');return;
+      }
+      if(who===t)return;
+      if(who){plan.ports[who.dbid]=original;manual.delete(who.dbid)}
+      plan.ports[t.dbid]=p;manual.delete(t.dbid);
+      persist();closeM();refreshSettings('ls-port-'+id);
+    };
+  }
+  function practice(){
+    // Private sample objects never enter S.tables or the billing workflow.
+    const rows=[0,1].map(i=>({id:i,dbid:'demo-'+i,name:'Table '+(i+1),type:i?'pool':'snooker',
+      status:'free',s:null,until:0}));
+    modal(`<h3>Lighting practice</h3><div class="tip">Two sample tables · No bills or session records. Lights turn off 5 seconds after a demo bill.</div>
+      <div class="ls-demo-grid">${rows.map((t,i)=>`<section class="ls-demo" data-practice="${i}">
+        ${scene(t,status(false),true)}
+        <b>${t.name}</b><div class="ls-desc"></div>
+        <div class="ls-controls"><button class="btn sm pri"></button><button class="btn sm"></button></div>
+      </section>`).join('')}</div>
+      <div class="ls-head mt"><button class="btn" id="ls-move" hidden></button><button class="btn" onclick="closeM()">Done</button></div>`,'ls-practice');
+    const box=$('.ls-practice'),move=$('#ls-move'),cards=[...box.querySelectorAll('.ls-demo')];
+    function draw(){
+      rows.forEach((t,i)=>{
+        const card=cards[i],active=live(t),name=t.s?.mode==='hour'?'Hourly':'Frame';
+        card.querySelector('.ls-desc').textContent=active?name+(t.status==='paused'?' · Paused':' · Playing'):'Free';
+        const buttons=card.querySelectorAll('button');
+        buttons[0].textContent=active?(t.status==='paused'?'Resume':'Pause'):'Frame';
+        buttons[1].textContent=active?'Close bill':'Hourly';
+        buttons.forEach((b,k)=>{
+          b.setAttribute('aria-label',b.textContent+' · '+t.name);
+          b.onclick=()=>{
+            if(!live(t)){t.s={mode:k?'hour':'frame'};t.status='busy';t.until=0}
+            else if(!k)t.status=t.status==='paused'?'busy':'paused';
+            else{t.s=null;t.status='free';t.until=Date.now()+5000}
+            draw();
+          };
+        });
+      });
+      move.hidden=live(rows[0])===live(rows[1]);
+      move.textContent='Move to '+rows[live(rows[0])?1:0].name;
+      box.updateLights();
+    }
+    box.updateLights=()=>rows.forEach((t,i)=>paint(cards[i].querySelector('.ls-scene'),status(live(t),t.until)));
+    move.onclick=()=>{
+      const from=rows.find(live),to=rows.find(t=>!live(t));if(!from||!to)return;
+      to.s=from.s;to.status=from.status;to.until=0;
+      from.s=null;from.status='free';from.until=Date.now()+2000;
+      draw();cards[to.id].querySelector('button').focus();
+    };
+    draw();
+  }
+  function tick(){
+    if(!S||!CLUB)return;
+    $('.ls-practice')?.updateLights?.();
+    if(!plan.enabled)return;
+    const now=Date.now();
+    let expired=false;
+    for(const id of Object.keys(plan.until))if(plan.until[id]<=now){delete plan.until[id];expired=true}
+    if(expired)persist();
+    for(const [id,m] of manual)if(m.until<=now){
+      manual.delete(id);
+      const t=S.tables.find(x=>x.dbid===id);
+      const sel=t&&$('#ls-port-'+t.id)?.closest('.ls-row').querySelector('select');
+      if(sel)sel.value='auto';
+    }
+    for(const node of document.querySelectorAll('[data-light]')){
+      const t=tbl(+node.dataset.light);
+      if(t)paint(node,read(t));
+    }
+    const count=$('#ls-count');
+    if(count){const v=total();if(v!==count.textContent)count.textContent=v}
+  }
+  return {sync,reset,summary,settings:lightingSettings,title,enable,pair,control,delay,test,practice,tick,ended,
+    art:t=>plan.enabled?scene(t,read(t)):tableArt(t)};
+})();
+
 /* ---------- live tick ---------- */
 function tick(){
+  Lights.tick();
   updateHourAlerts();
   const activeBill=$('#player-bill');
   if(activeBill?.context?.session.mode==='hour')pricePlayerBill(activeBill);
