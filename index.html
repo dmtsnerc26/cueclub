@@ -72,6 +72,86 @@ button:disabled{opacity:.38;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
 a{color:var(--accent)}
 .mt{margin-top:14px}.mute{color:var(--mute)}.sp{flex:1}.wrap{overflow-x:auto}
+/* Receipt settings and optional walk-in names */
+.rc-settings input:not([type=file]),.rc-guests input{width:100%;min-width:0;margin-top:5px}
+.rc-upload{margin-top:14px}
+#rc-mark{width:72px;height:64px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:white}
+.rc-image{display:block;object-fit:contain;width:62px;height:52px;flex:none}
+.rc-guests{margin:12px 0 0;border:1px solid var(--line);border-radius:var(--r1)}
+.rc-guests summary{font-weight:600;cursor:pointer;padding:10px 12px;font-size:15px}
+.rc-guests summary span{color:var(--mute);float:right;font-size:13px;font-weight:500}
+.rc-guests>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:10px;padding:0 12px 10px}
+.rc-guests label{margin:0;min-width:0}
+.bill-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;margin-top:5px}
+.bill-actions .btn{padding:4px 9px;font-size:13px;min-height:32px}
+.bill-actions .rc-open{color:var(--accent);background:var(--panel2)}
+@media(max-width:700px){.bill-actions{justify-content:flex-start}.bill-actions .btn{margin:0!important;min-height:40px!important}}
+/* Print the customer copy, with enough contrast even on monochrome printers. */
+.modal.receipt-modal{width:100%;max-width:506px;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.rc-view{overflow-y:auto;overscroll-behavior:contain;background:white;min-height:0}
+.rc-actions{display:flex;gap:10px;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.rc-actions .btn{flex:1;min-height:44px}
+.rc-actions .pri{flex:1.65}
+.rc-paper{color-scheme:light;background:#fff;color:#172220;--rc-dim:#50605d;--rc-rule:#cfd8d5;
+  font:400 15px/1.35 Barlow,Arial,sans-serif;font-variant-numeric:tabular-nums;
+  padding:1.55em 1.9em 1.25em;border-top:5px solid var(--rc-accent);overflow-wrap:anywhere;text-align:left}
+.rc-brand{display:flex;align-items:center;gap:.9em;border-bottom:1px solid var(--rc-rule);padding-bottom:1em}
+.rc-brand .logo{height:3.2em;width:3.2em;border-radius:24%;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rc-brand .logo svg{height:70%;width:70%}
+.rc-brand .rc-image{width:4.4em;height:3.8em}
+.rc-name{font:700 1.95em/1.08 "Barlow Condensed",Arial,sans-serif;letter-spacing:.002em}
+.rc-contact,.rc-caption{font-size:.9em;color:var(--rc-dim);margin-top:.2em}
+.rc-heading,.rc-id,.rc-line{display:flex;align-items:baseline;justify-content:space-between;gap:.35em 1em}
+.rc-heading{align-items:center;margin-top:1em}
+.rc-paper .rc-heading h3,.rc-label{font:700 .86em/1.3 Barlow,Arial,sans-serif;margin:0;text-transform:uppercase;letter-spacing:.105em;color:var(--rc-accent)}
+.rc-status{color:#106247;flex:none;border:1.2px solid currentColor;border-radius:4px;padding:.21em .65em;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;font-size:.81em}
+.rc-status.rc-credit{color:#834611}
+.rc-id{flex-wrap:wrap;color:var(--rc-dim);font-size:.93em;font-weight:500;margin-top:.35em}
+.rc-id span:first-child{font-weight:600;letter-spacing:.035em;color:#263d36}
+.rc-session{display:grid;gap:.38em;padding:1em 0;margin:0}
+.rc-session>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:.8em;align-items:baseline}
+.rc-session dt{color:var(--rc-dim)}
+.rc-session dd{font-weight:600;margin:0}
+.rc-amounts{padding-top:.9em;border-top:1px dashed #a0afac}
+.rc-line strong{font-weight:600;text-align:right;white-space:nowrap}
+.rc-line+.rc-line,.rc-caption+.rc-line{margin-top:.36em}
+.rc-paper .rc-total{font-size:1.25em;font-weight:700;align-items:center;border-block:1.4px solid #233730;margin-top:.6em;padding:.45em 0}
+.rc-total strong{font-size:1.35em;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.rc-pay{padding-top:.9em}
+.rc-label{margin-bottom:.5em}
+.rc-balance{border-top:1px solid var(--rc-rule);margin-top:.6em;padding-top:.5em}
+.rc-thanks{text-align:center;border-top:1px dashed #a0afac;margin-top:1em;padding-top:.85em;color:var(--rc-dim);font-weight:500;font-size:.92em}
+@media screen and (max-width:520px){
+  .rc-paper{font-size:14px;padding:1.2em 1.1em}
+  .rc-id{font-size:.9em}
+  .rc-actions{padding-inline:12px}
+  .rc-actions .btn{font-size:15px;padding-inline:8px}
+}
+@media print{
+  @page{size:auto;margin:6mm}
+  html:has(.receipt-modal),body:has(.receipt-modal){display:block!important;height:auto!important;min-height:0!important;
+    overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important;color-scheme:light}
+  body:has(.receipt-modal)>:not(#modal),.receipt-modal .rc-actions{display:none!important}
+  #modal:has(.receipt-modal),#modal .ov:has(.receipt-modal),#modal .receipt-modal,#modal .rc-view{
+    display:block!important;position:static!important;overflow:visible!important;max-height:none!important;height:auto!important;
+    min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+    border:none!important;border-radius:0!important;box-shadow:none!important;background:white!important}
+  .rc-paper{max-width:132mm;margin:0 auto;padding:4mm 1mm 0;font-size:11pt;
+    color:#000;--rc-accent:#111!important;--rc-dim:#232323;--rc-rule:#777;border-width:2pt}
+  .rc-status,.rc-status.rc-credit{color:#000}
+  .rc-brand,.rc-heading,.rc-session>div,.rc-amounts,.rc-pay,.rc-line{break-inside:avoid}
+  .rc-heading,.rc-label{break-after:avoid}
+}
+@media print and (max-width:105mm){
+  .rc-paper{font-size:9.5pt;padding:2.5mm 0 0}
+  .rc-name{font-size:1.6em}.rc-session>div{grid-template-columns:4.3em minmax(0,1fr);gap:.4em}
+  .rc-id{display:grid;gap:.1em}.rc-heading{gap:.4em}
+  .rc-line{gap:.4em;flex-wrap:wrap}.rc-line strong{margin-left:auto}
+  .rc-total strong{font-size:1.2em}.rc-status{padding:.18em .4em}
+}
+
+
 /* header + navigation */
 header{display:flex;align-items:center;gap:12px 24px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;font:700 22px/1.05 var(--f-head);letter-spacing:.02em}
@@ -920,6 +1000,7 @@ html.snapY:has(.drw){scroll-snap-type:none}
     <dt><kbd>P</kbd> / <kbd>R</kbd></dt><dd>Choose Pause or Resume, then press Enter.</dd>
     <dt><kbd>U</kbd></dt><dd>Undo an untouched quick start within 15 seconds</dd>
     <dt><kbd>B</kbd></dt><dd>Review the bill before payment</dd>
+    <dt><kbd>P</kbd></dt><dd>Print the open receipt or save it as a PDF</dd>
   </dl>
   </div></div>
   <label class="chk"><input type="checkbox" id="key-enabled"> Enable single-key shortcuts on this device</label>
@@ -1016,6 +1097,11 @@ function onRT(k,e){
       const i=S.tables.findIndex(x=>x.dbid===r.id);if(i<0){S.tables.push(n);S.tables.sort((a,b)=>a.id-b.id)}else S.tables[i]=n;snap[key]=j;ch=true}
     else{const n=toPlayer(r),j=canon(fromPlayer(n));if(snap[key]===j)return;
       const i=S.players.findIndex(x=>x.id===r.id);if(i<0)S.players.push(n);else S.players[i]=n;snap[key]=j;ch=true}
+  }
+  const receipt=$('.receipt-modal');
+  if(ch&&receipt&&k==='b'&&r.data?.ref&&r.data.ref===receipt.receiptKey){
+    if(r.data.kind==='void'){closeM();render();toast('Bill voided');return}
+    if(r.data.kind==='edit'){showReceipt(receipt.receiptKey);return}
   }
   if(ch&&$('#modal').innerHTML===''&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render();
 }
@@ -1166,7 +1252,7 @@ function settings(){
   const sec=setSec||'club',T=S.tables.filter(t=>!isRoom(t)),R=S.tables.filter(isRoom);
   const sub={club:CLUB.name,tables:T.length+' table'+(T.length===1?'':'s')+(R.length?' · '+R.length+' room'+(R.length===1?'':'s'):''),rates:'Snooker '+money(S.rates.snooker.hr)+'/hr · '+money(S.rates.snooker.fr)+'/frame',
     device:appearanceSummary(),data:'Players list and backup',account:EMAIL};
-  const desc={rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Your club’s name and a quick overview.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
+  const desc={rates:'Prices per hour and per frame, special rates for individual tables, and hourly rounding.',club:'Manage the club name, receipt logo and contact details.',tables:'Add, rename, change the type of, or remove tables and private rooms.',device:'These choices apply to this phone, tablet or PC only.',data:'Download your records for safekeeping or to open in Excel.',account:'Your login for this club.'};
   const body={club:secClub,tables:secTables,rates:secRates,device:secDevice,data:secData,account:secAccount}[sec]();
   const title=(SET_SECS.find(x=>x[0]===sec)||[])[1];
   $('#main').innerHTML=`<div class="ph"><h2>Settings</h2></div><div class="sx" data-open="${setSec?1:0}">
@@ -1175,7 +1261,8 @@ function settings(){
 }
 function secClub(){
   const T=S.tables.filter(t=>!isRoom(t)).length,R=S.tables.length-T;
-  return `<div class="panel"><b>Club name</b><div class="tip">Shown at the top of the app and on downloaded reports.</div><div class="row" style="margin-top:8px"><input aria-label="Club name" id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn pri" onclick="renameClub()">Save name</button></div></div>
+  return `<div class="panel"><b>Club name</b><div class="tip">Shown in the app, on receipts and on downloaded reports.</div><div class="row" style="margin-top:8px"><input aria-label="Club name" id="cname" value="${esc(CLUB.name)}" maxlength="60" style="flex:1;min-width:160px"><button class="btn pri" onclick="renameClub()">Save name</button></div></div>
+  ${receiptSettings()}
   <div class="stats club-stats"><div class="stat"><span>Tables</span><div>${T}</div></div><div class="stat"><span>Rooms</span><div>${R}</div></div><div class="stat"><span>Players</span><div>${S.players.length}</div></div></div>`;
 }
 function secTables(){
@@ -1325,10 +1412,11 @@ function sideAmts(t,dc,pick){
   amt.A=n?Math.round(tot*fr.A/n):0;amt.B=tot-amt.A;return{fr,amt,tot};
 }
 const el=s=>s.acc+(s.last?Date.now()-s.last:0);
-function cost(t){
+const billedMinutes=(minutes,block)=>Math.max(block,Math.ceil(minutes/block)*block);
+function cost(t,ms=el(t.s)){
   const s=t.s,r=rateOf(t);
   if(s.mode==='frame')return (nFr(s)+(s.xf||0))*r.fr*(s.fmt==='2v2'?2:1);
-  const q=S.round,m=el(s)/60000,mins=Math.max(q,Math.ceil(m/q)*q);
+  const mins=billedMinutes(ms/60000,S.round);
   return Math.round(mins/60*r.hr);
 }
 const rateOf=t=>{const d=S.rates[t.type],o=(S.rates.tables||{})[t.dbid]||{};return{hr:o.hr!=null?o.hr:d.hr,fr:o.fr!=null?o.fr:d.fr}};
@@ -1768,7 +1856,7 @@ function summary(){
   const by={cash:0,card:0,online:0,credit:0};ses.forEach(l=>(l.parts||[{amount:l.amount,method:l.method}]).forEach(q=>by[q.method]+=q.amount));
   const mins=ses.reduce((a,l)=>a+(l.mins||0),0),hm=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const cashIn=by.cash+by.card+by.online+set.reduce((a,l)=>a+l.amount,0);
-  const rowF=l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Paid by '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!cashier&&!v&&k?`<div><button class="btn" style="padding:3px 10px;font-size:12px;margin-top:4px" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" style="padding:3px 10px;font-size:12px;margin:4px 0 0 4px" onclick="editM('${k}')">Edit</button>`:''}</div>`:''}</td></tr>`},vrowF=l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`;
+  const rowF=l=>{const k=lkey(l),v=V[k];return `<tr style="${v?'opacity:.55':''}"><td>${hm(l.ts)}</td><td>${esc(l.table)}</td><td>${esc(l.who)}<div class="meta">${v?'Voided by '+esc(v.by||'?')+': '+esc(v.reason):'Billed to '+esc(l.payer)+(l.dc?' · discount '+money(l.dc):'')}${!v&&l.ed?'<br>Edited by '+esc(l.ed.by||'?')+': '+esc(l.ed.reason)+' (was '+money(l.ed.was)+')':''}</div></td><td>${l.mode==='frame'?l.frames+' frame'+(l.frames===1?'':'s'):Math.round(l.mins)+' min'}</td><td class="n"><span style="${v?'text-decoration:line-through':''}">${money(l.amount)}</span>${!v&&k?`<div class="bill-actions"><button class="btn rc-open" data-bill="${esc(k)}" onclick="showReceipt(this.dataset.bill)">Receipt</button>${!cashier?`<button class="btn" onclick="voidM('${k}')">Void</button>${l.fx?`<button class="btn" onclick="editM('${k}')">Edit</button>`:''}`:''}</div>`:''}</td></tr>`},vrowF=l=>`<tr><td>${hm(l.ts)}</td><td>${l.kind==='edit'?'Edited':'Voided'} · ${esc(l.table||'')} · ${money(l.was||0)}${l.kind==='edit'?' → '+money(l.total):''}</td><td>${esc(l.by||'?')}</td><td>${esc(l.reason)}</td></tr>`;
   const history=TDt==='v';
   const k=(l,v)=>`<div class="stat"><span>${l}</span><div>${v}</div></div>`;
   $('#main').innerHTML=`<h2>Today</h2>
@@ -1784,6 +1872,166 @@ function summary(){
   $(history?'#tvb':'#tdb').innerHTML=rows.join('')||`<tr><td colspan="${history?4:5}" class="mute">${empty}</td></tr>`;
 }
 let TDt='b';
+
+/* ---------- Customer receipts ---------- */
+function receiptMark(src){
+  // Display only a saved raster image, or use the club manager's snooker mark.
+  return typeof src==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(src)
+    ?`<img class="rc-image" alt="Club logo" src="${src}">`:LOGO;
+}
+function receiptSettings(){
+  const b=S.rates.receiptBrand||{};
+  return `<div class="panel rc-settings"><b>Receipts</b>
+    <div class="tip">Use the club name above. Add a logo and contact details for customers.</div>
+    <div class="row rc-upload">
+      <div id="rc-mark">${receiptMark(b.logo)}</div>
+      <button type="button" class="btn sm" onclick="$('#rc-file').click()">Choose logo</button>
+      <input id="rc-file" type="file" accept="image/png,image/webp,image/jpeg" hidden onchange="readReceiptLogo(this)">
+      <button type="button" id="rc-remove" class="btn sm" onclick="clearReceiptLogo()" ${b.logo?'':'hidden'}>Reset logo</button>
+    </div>
+    <div class="tip">PNG, JPG or WebP up to 5 MB. Reprints use the current logo.</div>
+    <label for="rc-address">Club address (optional)</label>
+    <input id="rc-address" value="${esc(b.address||'')}" maxlength="120" autocomplete="off">
+    <label for="rc-phone">Club phone (optional)</label>
+    <input id="rc-phone" type="tel" value="${esc(b.phone||'')}" maxlength="36" autocomplete="off">
+    <div class="row mt"><button class="btn pri" id="rc-save" onclick="saveReceiptBrand()">Save receipt details</button></div>
+  </div>`;
+}
+function clearReceiptLogo(){
+  $('#rc-mark').innerHTML=LOGO;$('#rc-remove').hidden=true;
+}
+async function readReceiptLogo(input){
+  const f=input.files[0];if(!f)return;
+  input.value='';
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>5*1024*1024){toast('Choose a PNG, JPG or WebP up to 5 MB');return}
+  const saveButton=$('#rc-save'),reset=$('#rc-remove'),url=URL.createObjectURL(f);
+  input.disabled=saveButton.disabled=reset.disabled=true;
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    if(!input.isConnected)return;
+    const scale=Math.min(1,300/Math.max(img.naturalWidth,img.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const src=canvas.toDataURL('image/jpeg',.91);
+    $('#rc-mark').innerHTML=receiptMark(src);reset.hidden=false;
+  }catch{toast('Could not read this image. Try a different logo.')}
+  finally{URL.revokeObjectURL(url);input.disabled=saveButton.disabled=reset.disabled=false}
+}
+function saveReceiptBrand(){
+  S.rates.receiptBrand={address:$('#rc-address').value.trim(),phone:$('#rc-phone').value.trim(),
+    logo:$('#rc-mark img')?.getAttribute('src')||''};
+  save();toast('Receipt details saved');
+}
+function receiptGuests(s){
+  const field=(id,label)=>`<label>${esc(label)}<input type="text" data-guest id="${id}" placeholder="Walk-in" maxlength="60" autocomplete="off" value="${esc($('#'+id)?.value||'')}"></label>`;
+  let fields='';
+  if(s.mode==='frame'){
+    for(const x of ['A','B'])s[x].forEach((pid,i)=>{
+      if(!pid)fields+=field('guest-'+x+i,'Side '+x+(s[x].length>1?' · Player '+(i+1):''));
+    });
+  }else if(!sel)fields=field('guest-payer','Customer name');
+  return fields?`<details class="rc-guests" ${$('.rc-guests[open]')?'open':''}><summary>${s.mode==='frame'?'Walk-in names':'Walk-in payer'} <span>Optional</span></summary>
+    <div>${fields}</div></details>`:'';
+}
+function receiptGuest(id){return $('#guest-'+id)?.value.trim()||'Walk-in'}
+function receiptTeam(s,x){return s[x].map((pid,i)=>pid?nm(pid):receiptGuest(x+i)).join(' & ')}
+function receiptStamp(ts){
+  const d=new Date(ts);
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' · '+
+    d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+}
+// Store the billing facts once. Printing and reopening never change a bill.
+function finishSessionBill(t,bill){
+  const s=t.s,frame=s.mode==='frame',brand=S.rates.receiptBrand||{};
+  const details={club:CLUB.name,address:brand.address||'',phone:brand.phone||'',issued:receiptStamp(bill.ts),
+    game:t.type==='pool'?'Pool':'Snooker',rate:frame?unitOf(t):rateOf(t).hr};
+  if(frame){
+    details.format=s.fmt;details.sides={A:receiptTeam(s,'A'),B:receiptTeam(s,'B')};
+    details.counts=sideFr(s);details.extra=s.xf||0;
+    bill.who=details.sides.A+' vs '+details.sides.B;
+    bill.payer=bill.parts.map(q=>details.sides[q.side]+(bill.parts.length>1?' '+money(q.amount):'')).join(' + ')||'No charge';
+  }else{
+    details.billed=billedMinutes(bill.mins,S.round);
+    if(!sel)bill.payer=receiptGuest('payer');
+  }
+  bill.receipt=details;
+  S.log.push(bill);
+  quickStarts.delete(t.dbid);t.s=null;t.status='free';
+  closeM();render(t);showReceipt(bill.lid);
+}
+function receiptNumber(l){
+  const id=String(lkey(l)).replace(/[^a-z0-9]/gi,'').slice(0,12).toUpperCase();
+  return 'CC-'+id;
+}
+function receiptPaper(original,l){
+  const d=l.receipt||{},brand=S.rates.receiptBrand||{};
+  const frame=l.mode==='frame',total=l.amount,parts=partsOf(l);
+  const credit=parts.filter(p=>p.method==='credit').reduce((v,p)=>v+p.amount,0);
+  const received=total-credit;
+  const status=!total?'No charge':!credit?'Paid':received?'Part paid':'On credit';
+  const method={cash:'Cash',card:'Card',credit:'Udhaar',online:'Online'};
+  const plural=(n,what)=>n+' '+what+(n===1?'':'s');
+  const line=(name,value,cls='')=>`<div class="rc-line ${cls}"><span>${esc(name)}</span><strong>${esc(value)}</strong></div>`;
+  const row=(k,v)=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
+  const participants=d.sides?row('Side A',d.sides.A)+row('Side B',d.sides.B):
+    row('Players',l.who||'Walk-in')+(!frame&&l.payer?row('Billed to',l.payer):'');
+  const table=[l.table,d.game,frame?d.format:'Hourly'].filter(Boolean).join(' · ');
+  const play=frame?plural(l.frames||0,'frame'):Math.ceil(l.mins||0)+' min';
+  const charge=original.amount+(original.dc||0),adjustment=total-original.amount;
+  const pricing=d.rate==null?'':frame
+    ?plural((l.frames||0)+(d.extra||0),'frame')+' × '+money(d.rate)
+    :d.billed+' min billed at '+money(d.rate)+'/hr';
+  const payment=parts.map(q=>{
+    const name=q.side?'Side '+q.side+(d.counts?' · '+plural(d.counts[q.side],'frame'):''):'';
+    return line([name,method[q.method]||q.method||'Payment'].filter(Boolean).join(' · '),money(q.amount));
+  }).join('');
+  const club=d.club||CLUB.name,contact=[d.address,d.phone].filter(Boolean);
+  return `<article class="rc-paper" style="--rc-accent:${PALETTES[palette][1]}">
+    <div class="rc-brand">${receiptMark(brand.logo)}
+      <div><div class="rc-name">${esc(club)}</div>${contact.map(s=>`<div class="rc-contact">${esc(s)}</div>`).join('')}</div>
+    </div>
+    <div class="rc-heading"><h3>${l.ed?'Revised receipt':'Session receipt'}</h3>
+      <span class="rc-status ${credit?'rc-credit':''}">${status}</span></div>
+    <div class="rc-id"><span>${esc(receiptNumber(l))}</span><span>${esc(d.issued||receiptStamp(l.ts))}</span></div>
+    <dl class="rc-session">${row('Session',table)}${participants}${row(frame?'Played':'Duration',play)}</dl>
+    <div class="rc-amounts">
+      ${line(frame?'Frame charges':'Table charge',money(charge))}
+      ${pricing?`<div class="rc-caption">${esc(pricing)}</div>`:''}
+      ${d.extra?`<div class="rc-caption">Includes ${plural(d.extra,'additional frame')} for decider credit.</div>`:''}
+      ${original.dc?line('Discount','−'+money(original.dc)):''}
+      ${adjustment?line('Bill adjustment',(adjustment>0?'+':'−')+money(Math.abs(adjustment))):''}
+      ${line('Total',money(total),'rc-total')}
+    </div>
+    ${total?`<div class="rc-pay"><div class="rc-label">Payment</div>${payment}
+      ${credit?`<div class="rc-balance">${line('Received',money(received))}${line('Added to udhaar',money(credit))}</div>`:''}
+    </div>`:''}
+    <div class="rc-thanks">Thank you for playing with us.</div>
+  </article>`;
+}
+function showReceipt(key){
+  const bill=S.log.find(l=>l.kind==='session'&&lkey(l)===key);
+  if(!bill||voids()[key]){toast('Receipt unavailable for this bill');return}
+  const current=eff(bill);
+  modal(`<div class="rc-view">${receiptPaper(bill,current)}</div>
+    <div class="rc-actions"><button class="btn" id="rc-done" onclick="closeM()">Done</button>
+      <button class="btn pri" id="rc-print" data-shortcut="p" aria-keyshortcuts="p">Print / Save PDF</button></div>`,'receipt-modal');
+  const box=$('.receipt-modal');
+  box.receiptKey=key;
+  $('#rc-print').onclick=async()=>{
+    const img=box.querySelector('.rc-image');
+    if(img)await img.decode().catch(()=>{});
+    if(!box.isConnected)return;
+    if(voids()[key]){closeM();render();toast('Bill voided');return}
+    if(eff(bill).ed!==current.ed){showReceipt(key);toast('Bill changed. Review the new receipt.');return}
+    window.print();
+  };
+  $('#rc-done').focus({preventScroll:true});
+}
+
 
 /* ---------- void bills ---------- */
 const lkey=l=>l.lid||l.bid;
@@ -2467,6 +2715,7 @@ function moveArrow(dir,el){
   const root=arrowRoot(),body=root.id==='main',nav=body?arrowHeader():[];
   const horizontal=dir==='left'||dir==='right',d=dir==='left'||dir==='up'?-1:1;
   const head=nav.indexOf(el),active=arrowTab();
+  if(!horizontal&&root.classList.contains('receipt-modal')&&scrollList(root.querySelector('.rc-view'),dir))return;
   if(head>=0){
     if(horizontal){arrowFocus(nav[(head+d+nav.length)%nav.length]);return}
     if(dir==='up')return;
@@ -2658,7 +2907,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(!box&&tab==='summary'&&el.matches('#tdb tr,#tvb tr')&&(key==='enter'||key===' ')){
-    const action=el.querySelector('button:last-child');
+    const action=el.querySelector('.rc-open')||el.querySelector('button:last-child');
     if(action){e.preventDefault();keyFocus(action)}
     return;
   }
@@ -2676,6 +2925,10 @@ document.addEventListener('keydown',e=>{
       seg('frame');fmt(key==='2'?'2v2':'1v1');$('#a1q').focus();
     }
     return;
+  }
+  if(box?.classList.contains('receipt-modal')&&(key==='pageup'||key==='pagedown')){
+    e.preventDefault();const view=box.querySelector('.rc-view');
+    view.scrollTop+=(key==='pageup'?-1:1)*Math.max(48,view.clientHeight-36);return;
   }
   if(!box&&(key==='pageup'||key==='pagedown')){
     const row=el.closest('#fgrid .card,#plb .prow,#tdb tr,#tvb tr');
@@ -3015,7 +3268,7 @@ function billS(id,reset,pick){
     <div class="seg methods" style="flex-wrap:wrap;margin-top:6px">${[['cash','Cash'],['card','Card'],['online','Online'],['credit','Credit']].map(([k,l])=>`<button class="${k===sm[x]?'on':''}" ${k==='credit'&&!can?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="sm['${x}']='${k}';billS(${id})">${l}</button>`).join('')}</div></div>`}).join('');
   const who_=`<div class="tip">Each side pays for the frames it lost${c.A+c.B?', including frames settled by deciders':''}.</div>`;
   modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${n} frame${n===1?'':'s'}${s.fmt==='2v2'?' at double rate':''}</div>
-  ${who_}${rows}
+  ${who_}${rows}${receiptGuests(s)}
   <label for="dc">Discount (Rs, shared in proportion)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billUpd(${id})" style="width:100%">
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total</span><span class="big" id="ftot" style="margin:0">${money(tot)}</span></div>
   <div class="row mt"><button class="btn" data-go-back onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="payS(${id})">Confirm payment</button></div>`);
@@ -3031,8 +3284,7 @@ function payS(id){
     ps.forEach(pid=>{const q=player(pid),share=Math.round(amt[x]/ps.length);if(q){q.spent+=share;if(sm[x]==='credit')q.bal+=share;fx.push({pid,pi:parts.length-1,spent:share,bal:sm[x]==='credit'?share:0})}});
   });
   s.A.concat(s.B).filter(Boolean).forEach(pid=>{const q=player(pid);if(q)q.visits++});
-  S.log.push({ts:Date.now(),kind:'session',table:t.name,who:who(s),payer:names.join(' + '),mode:'frame',frames:nFr(s),mins:el(s)/60000,amount:tot,method:parts[0]?parts[0].method:'cash',parts,lid:uid(),by:EMAIL,dc,fx,vis:s.A.concat(s.B).filter(Boolean),ud:(s.ud||[]).map(u=>{const q=player(u.pid);if(!q)return null;const a=Math.min(q.bal,u.amt);q.bal-=a;return a>0?{pid:u.pid,amt:a}:null}).filter(Boolean)});
-  t.s=null;t.status='free';closeM();toast('Paid '+money(tot)+' · '+t.name+' is free');render();
+  finishSessionBill(t,{ts:Date.now(),kind:'session',table:t.name,who:who(s),payer:names.join(' + '),mode:'frame',frames:nFr(s),mins:el(s)/60000,amount:tot,method:parts[0]?parts[0].method:'cash',parts,lid:uid(),by:EMAIL,dc,fx,vis:s.A.concat(s.B).filter(Boolean),ud:(s.ud||[]).map(u=>{const q=player(u.pid);if(!q)return null;const a=Math.min(q.bal,u.amt);q.bal-=a;return a>0?{pid:u.pid,amt:a}:null}).filter(Boolean)});
 }
 function billM(id,pick){
   if(tbl(id).s.mode==='frame')return billS(id,pick===undefined);
@@ -3042,7 +3294,7 @@ function billM(id,pick){
   const opts=fr?`<div class="seg"><button class="${sel==='A'?'on':''}" onclick="billM(${id},'A')">Side A</button><button class="${sel==='B'?'on':''}" onclick="billM(${id},'B')">Side B</button></div><div class="tip">${esc(payerName(s,sel))} pays for all ${n} frame${n===1?'':'s'}.</div>`
   :`<select style="width:100%" onchange="billM(${id},this.value)"><option value="">Walk-in / other player</option>${s.pids.map(p=>`<option value="${p}" ${sel===p?'selected':''}>${esc(nm(p))}${player(p)&&player(p).bal?' · owes '+money(player(p).bal):''}</option>`).join('')}</select>`;
   modal(`<h3>Bill · ${esc(t.name)}</h3><div class="mute">${esc(who(s))} · ${fr?n+' frame'+(n===1?'':'s')+(s.fmt==='2v2'?' at double rate':''):Math.ceil(el(s)/60000)+' min played'}</div>
-  <label>Who lost and pays?</label>${opts}
+  <label>Who lost and pays?</label>${opts}${receiptGuests(s)}
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Table charge</span><b data-amt="${id}">${money(cost(t))}</b></div>
   <label for="dc">Discount (Rs)</label><input id="dc" type="number" min="0" inputmode="numeric" placeholder="0" value="${keep||''}" oninput="billTot(${id})" style="width:100%">
   <div class="row" style="justify-content:space-between;margin-top:12px"><span>Total to pay</span><span class="big" id="tot" data-table="${id}" style="margin:0"></span></div>
@@ -3052,15 +3304,14 @@ function billM(id,pick){
   <div class="row mt"><button class="btn" data-go-back onclick="sessM(tbl(${id}))">Back</button><button class="btn pri" style="flex:1" onclick="pay_(${id})">Confirm payment</button></div>`);
   billTot(id);
 }
-function discount(t){return Math.min(cost(t),Math.max(0,+($('#dc')||{}).value||0))}
+function discount(t,charge=cost(t)){return Math.min(charge,Math.max(0,+($('#dc')||{}).value||0))}
 function billTot(id){$('#tot').textContent=money(cost(tbl(id))-discount(tbl(id)))}
 function setPay(k,b){pay=k;[...$('#pm').children].forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 function pay_(id){
-  const t=tbl(id),s=t.s,amt=cost(t)-discount(t),ps=payers(s,sel),fx=[],vis=(s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean);
+  const t=tbl(id),s=t.s,ms=el(s),charge=cost(t,ms),dc=discount(t,charge),amt=charge-dc,ps=payers(s,sel),fx=[],vis=(s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean);
   (s.mode==='frame'?s.A.concat(s.B):s.pids).filter(Boolean).forEach(pid=>{const p=player(pid);if(p)p.visits++});
   ps.forEach(pid=>{const p=player(pid),share=Math.round(amt/ps.length);if(p){p.spent+=share;if(pay==='credit')p.bal+=share;fx.push({pid,pi:0,spent:share,bal:pay==='credit'?share:0})}});
-  S.log.push({ts:Date.now(),kind:'session',table:t.name,who:s.mode==='frame'?who(s):s.pids.map(nm).concat(s.extra?[s.extra+' walk-in'+(s.extra>1?'s':'')]:[]).join(', '),payer:payerName(s,sel),mode:s.mode,frames:s.fl?s.fl.length:0,mins:el(s)/60000,amount:amt,method:pay,lid:uid(),by:EMAIL,dc:discount(t),fx,vis});
-  t.s=null;t.status='free';closeM();toast('Paid '+money(amt)+' · '+t.name+' is free');render();
+  finishSessionBill(t,{ts:Date.now(),kind:'session',table:t.name,who:s.mode==='frame'?who(s):s.pids.map(nm).concat(s.extra?[s.extra+' walk-in'+(s.extra>1?'s':'')]:[]).join(', '),payer:payerName(s,sel),mode:s.mode,frames:s.fl?s.fl.length:0,mins:ms/60000,amount:amt,method:pay,lid:uid(),by:EMAIL,dc,fx,vis});
 }
 
 /* ---------- 30-minute reminders for hourly play ---------- */
